@@ -2,14 +2,16 @@
 
 [![CI](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml/badge.svg)](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml)
 
-A team of four AI agents that changes a Unity Tower Defence game from a plain-text task. The planner reads the
-project and writes a plan with acceptance checks. The artist draws textures with a local FLUX.2 model and puts
-them on the model. The coder edits C# and scene/prefab data. QA compiles the game, has a bot play a match and
-looks at the screenshots. If QA rejects the work, the team gets the QA notes and tries again; after three failed
+A team of AI agents that changes a Unity Tower Defence game from a plain-text task. The planner reads the
+project, writes a plan with acceptance checks and picks who does the work. The artist draws textures with a local
+FLUX.2 model and turns concept pictures into 3D models with Hunyuan3D. The coder edits C# and scene/prefab data.
+The balancer tunes numbers by having a bot play the game until the result is in a target band. QA compiles the
+game, has a bot play a match and looks at the screenshots. If the task contradicts itself, the planner stops and
+asks a question before anything changes. If QA rejects the work, the team gets the QA notes and tries again; after three failed
 attempts the project is rolled back to where it was before the task.
 
 Tasks can go into a queue that several teams work on at once, each in its own copy of the project; a failed try
-on a cheap model is repeated on a stronger one. Before each task the planner looks up similar past tasks in the
+on a cheap model is repeated on a stronger one. A router can pick the model for every role from the task itself. Before each task the planner looks up similar past tasks in the
 team's memory and sees what worked and what QA complained about.
 
 Ukrainian version with more detail: [README.md](README.md)
@@ -32,9 +34,20 @@ the agents: it reads the scene and prefab data, runs the bot, and adds hidden NU
 Reports with a full trace per task are in [reports/](reports/model_comparison.md) (open a run's `index.html`).
 Cost is what the Claude Agent SDK reports at API prices.
 
-This task set is easy: all three models solve all of it, so it separates them only on cost and time. A useful
-comparison needs a few harder tasks, such as a click-to-upgrade LV1 → LV2 tower with price and UI, a bug report
-with no hint about where the bug is, or a task with conflicting requirements.
+This set turned out to be easy: all three models solve all of it, so it separates them only on cost and time.
+I added seven harder tasks after these runs; the table will be redone with all 15 tasks:
+
+| task | what makes it hard | graded by |
+|---|---|---|
+| `armor_tank` | new C# field and rule plus prefab data | hidden NUnit test, data |
+| `tower_upgrade` | click to upgrade LV1 → LV2: input, price, UI tag, sell refund | hidden tests on the rules, playtest |
+| `double_reward_bug` | a bug report with no hint where the bug is (an enemy can die twice) | hidden test |
+| `conflicting_prices` | the request contradicts itself | the right answer is a question and no change |
+| `crystal_tower` | a new tower with a generated 3D model | data, triangle count, playtest |
+| `balance_waves` | make the game harder for a good player but not unwinnable | two bot playtests |
+| `lava_skin` | generated, tileable texture with glow | image facts, data, QA's eyes |
+
+All new graders were checked to fail on the untouched game.
 
 ## How it works
 
@@ -46,7 +59,7 @@ with no hint about where the bug is, or a task with conflicting requirements.
   ([tdagents/memory_server.py](tdagents/memory_server.py): semantic search). Tools a role does not have are removed
   with `disallowed_tools`, and a `PreToolUse` hook keeps file tools inside the working copy and away from
   `.unity`/`.prefab` text and the test harness.
-- The orchestrator ([tdagents/orchestrator.py](tdagents/orchestrator.py)) is about 150 lines of plain Python:
+- The orchestrator ([tdagents/orchestrator.py](tdagents/orchestrator.py)) is about 200 lines of plain Python:
   retries, the budget and the rollback are decided by code from the QA verdict, which makes them easy to read
   in a trace and to test.
 - Every event goes to `trace.jsonl`; [tdagents/viewer.py](tdagents/viewer.py) turns it into one static HTML page
@@ -89,6 +102,54 @@ material dropped out of the data dump once nothing used it. I fixed the dump and
 checks passed (the `regraded` field in `results.json` says so). Traces:
 [accepted run](reports/20261219-161602-haiku-art4/lava_skin/trace.html),
 [first rejected run](reports/20261219-152916-haiku-art/lava_skin/trace.html).
+
+### 3D models
+
+The artist can now replace a tower's look with a generated 3D model. It draws a concept picture with FLUX.2
+(one object, white background), then `generate_model` sends it to
+[Hunyuan3D-2mini](https://huggingface.co/tencent/Hunyuan3D-2mini) (Tencent, turbo variant, 3.8 GB) through
+ComfyUI's built-in Hunyuan3D nodes. On an M1 Max the sampling takes about 30 s; a call with a cold model takes
+4 to 5 minutes. The generator only returns a dense shape (about 500k triangles), so
+[tdagents/art3d.py](tdagents/art3d.py) does the rest in plain code: it whites out the paper and the soft ground
+shadow before generation, keeps the main part, cuts the flat sheet a shadow leaves under the model, reduces it to
+a triangle budget, stands it on the ground with height 1 and paints it by projecting the concept from the front.
+The result is an OBJ and a PNG that Unity imports without packages. A new bridge op `add_model` puts the model
+into the prefab where the old meshes stood, at their height; the old creature's renderers are hidden, its bones
+and fire point stay. A live check on Unity (no agents) turned a copy of Ice LV1 into a stone-and-crystal tower of
+5,986 triangles. Tests use a procedural shape instead of the model.
+
+I chose a local open model on purpose: the paid services (Meshy, Tripo, Rodin) give the API only on paid plans
+or a few free credits, and an eval that depends on them cannot be repeated by someone else.
+
+### Router and review gate
+
+[tdagents/router.py](tdagents/router.py) classifies a task (kind and difficulty) with one cheap Haiku call and
+looks up the models for every role in a table: a price change goes to Haiku everywhere, a hard code task gets
+Sonnet for planning, coding and QA. When QA rejects an attempt, the worker moves one tier up (Haiku → Sonnet →
+Opus). Without an LLM (tests, CI) a keyword classifier does the same job. `--route` turns it on in evals.
+
+The planner has a `blocking_question` field. When the task contradicts itself (make Ice cheaper than Base, keep
+Base the cheapest), the run stops after planning, nothing in the project changes and the question goes to the user.
+The `conflicting_prices` task checks exactly this.
+
+### Balancer
+
+Balance tasks name a play result, not numbers: "a good player wins with 5 to 15 lives left, a weaker player
+loses". The planner hands such tasks to the balancer instead of the coder. It measures first, changes one lever per
+step and plays again, and reports a table of its measurements. The bot has no randomness: on the untouched game
+two runs gave the same kills, gold and lives. In a close game the result still moves by a few lives (most likely frame timing at 6x),
+so the balancer aims for the middle of the band. `bot_skill` sets the
+share of gold the bot spends on towers (1 = all, 22 towers in the untouched game; 0.5 = half, 11 towers).
+In the untouched game both win without losing a life; with 0.35 (6 towers) the bot loses.
+
+Live run on Haiku 5.5 (all roles): the planner handed the task to the balancer by itself. The balancer measured
+both bots (20 lives each), then raised health and counts in the last waves over six steps. Accepted on the first
+try, 14.3 min, $0.05, 8/8 checks: the good bot wins with 14 lives, the weaker one loses in wave 7
+([trace](reports/20261219-222334-haiku-balance/balance_waves/trace.html)). Two things showed up in the trace. The
+balancer measured 11 lives on its final data, while QA and the grader measured 14 on the same data. It also used
+all its playtests and never measured the weaker bot on the final data; QA and the grader did. The balancer now
+aims for the middle of the band and must measure every bot level on the final data.
+82% of the run's input tokens came from the prompt cache.
 
 ### Task queue
 
@@ -139,9 +200,11 @@ itself is not in this repository: it uses Asset Store packages whose license doe
 
 macOS on Apple Silicon, Python 3.11+, Unity 6 (tested with 6000.6.2f1), a Claude subscription or an API key,
 and [mflux](https://github.com/filipstrand/mflux) or a local ComfyUI server (`TD_ART_BACKEND=comfyui`) for the artist.
+3D models need ComfyUI with `hunyuan3d-dit-v2-mini-turbo.safetensors` (from `tencent/Hunyuan3D-2mini`) in
+`models/checkpoints`.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -e ".[dev,memory]"
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev,memory,3d]"
 ```
 
 ```bash
@@ -150,6 +213,10 @@ scripts/login.sh && scripts/setup_workspace.sh /path/to/UnityProject
 
 ```bash
 .venv/bin/python -m tdagents.eval --model claude-sonnet-5-5 --label sonnet-5-5
+```
+
+```bash
+.venv/bin/python -m tdagents.eval --route --tasks balance_waves,tower_upgrade
 ```
 
 ```bash
@@ -166,8 +233,11 @@ TD_BACKEND=fake .venv/bin/python -m pytest -q
 
 - Small tasks on one game that I made myself; the prompts know its structure.
 - One run per model, so run-to-run variance is not measured.
-- The bot plays a simple strategy. It checks that the game does not break and new content shows up, not balance.
-- The artist makes textures and materials, not 3D models. For seamless tiling the model draws a slightly larger
-  image and the extra margin is cross-faded into the opposite edge, so the pattern can look doubled in that strip.
-- The artist, the queue and the memory came after the three-model eval runs; the full eval has not been re-run
-  with them yet. They were tested live on Haiku with single tasks (see above).
+- The bot plays one simple strategy (towers next to the path, in turn). Balance is measured against it and its
+  weaker variant, not against real players.
+- 3D models get one texture projected from the front, so the back repeats the front, and Hunyuan3D-2mini makes
+  shape only. Round props look fine; a character would not. For seamless tiling the image model draws a slightly
+  larger image and the margin is cross-faded into the opposite edge, so the pattern can look doubled in that strip.
+- The artist, the queue, the memory, the router, the balancer and the seven harder tasks came after the
+  three-model eval runs; the full eval has not been re-run with them yet. They were tested live on Haiku with
+  single tasks (see above). Failures found along the way: [docs/postmortems.md](docs/postmortems.md).

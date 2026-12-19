@@ -54,8 +54,17 @@ the op.
 The first weak bot kept a gold reserve and bought a tower only with twice its price. Its game was identical
 to the strong bot's, tower for tower: gold in this game piles up faster than towers can be placed, so a
 reserve changes nothing. A weak player is now one who spends only part of the gold (bot_skill 0.5 = half):
-11 towers instead of 22. Two identical runs of the strong bot gave identical results (kills, gold, lives),
-so the balancer can treat one playtest per setting as a measurement.
+11 towers instead of 22. Two identical runs of the strong bot on the untouched game gave identical results
+(kills, gold, lives).
+
+## 5. balance_waves: the balancer and QA measured different numbers
+
+The live Haiku run passed, but the trace shows two weak spots. On its final data the balancer measured
+11 lives; QA and the grader measured 14 on the same data. In a close game the bot is not perfectly repeatable,
+most likely because at 6x speed frame timing decides which enemy a tower hits first (not proven yet). The balancer had also used all eight
+playtests and never measured the weaker bot on the final data, so its own report did not show that both
+targets held (QA and the grader did measure it). Fix: the balancer aims for the middle of the band, has ten
+playtests and must spend the last ones measuring every bot level on the final data.
 
 The same check found a small probe bug: an empty screenshot list made the bot crash on start
 (`FormatException`). Empty items are skipped now.

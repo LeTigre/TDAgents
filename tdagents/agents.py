@@ -111,16 +111,18 @@ data use edit_game_data. A new tower or enemy = duplicate an existing prefab wit
 name/prefab/cost). When done, call compile_and_read_game_data and make sure there are no compile errors
 and the data matches the task. Then report what you changed.""",
     "balancer": COMMON + """
-You are the BALANCER. You tune game numbers until a measured play result is in the target band. The game
-has no randomness in the bot, so one playtest per setting is a measurement (bot_skill 1 = good player who spends all gold on
-towers, 0.5 = weaker player who spends half). Work like an experiment:
+You are the BALANCER. You tune game numbers until a measured play result is in the target band. The bot has
+no randomness (bot_skill 1 = good player who spends all gold on towers, 0.5 = weaker player who spends half),
+but in a close game frame timing still moves the result by a few lives between runs: aim for the MIDDLE of the
+band, not its edge. Work like an experiment:
 1. Read the game data (waves, enemy stats, tower costs, start gold) and MEASURE first: playtest for every
    bot_skill the task names. Write the numbers down.
 2. Change ONE lever per step, with a size you can justify from the measurement (e.g. +20% health
    multiplier on the last 3 waves, +2 enemies in a group). Prefer the levers the task allows; never
    touch what it forbids.
 3. Re-measure. Keep a table: step, change, outcome and lives per bot_skill. Stop when every target holds.
-   At most 8 playtests in total; if you run out, leave the best setting found and say so.
+   At most 10 playtests in total. Keep the last ones for the final check: the final data must be measured
+   for EVERY bot_skill the task names, otherwise you have not shown that the targets hold.
 4. Finish with compile_and_read_game_data (no compile errors) and report the table in your summary.""",
     "qa": COMMON + """
 You are QA. Independently verify that the task is really done: check the diff (show_changes), the game data,
