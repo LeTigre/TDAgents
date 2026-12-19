@@ -132,6 +132,39 @@ class UnityBackend:
             res = {"ok": False, "error": "Unity did not write the PNG"}
         return res
 
+    def set_level(self, corners: list) -> dict:
+        """Rebuild the road from corner cells (validated by tdagents.level first): path points, no-build
+        boxes, terrain paint and the decor along the road, in one Unity session."""
+        from . import level as lv
+        d = self.compile_and_dump()
+        if not d["ok"]:
+            return {"ok": False, "error": "scripts do not compile, fix them first", "compile_errors": d["compile_errors"]}
+        errs = lv.validate(d["data"]["level"], corners)
+        if errs:
+            return {"ok": False, "problems": errs}
+        args = Path(tempfile.mkstemp(suffix=".txt", dir=self.out)[1])
+        args.write_text(";".join(f"{int(c)},{int(r)}" for c, r in corners))
+        r = self._run_editor("SetLevel", ["-bridgeArgs", str(args)])
+        self._dump_cache = None
+        res = r["result"] or {"ok": False, "error": "no result from Unity"}
+        if res.get("ok") and "level" in res:
+            res["level"] = lv.describe(res["level"])
+        return res
+
+    def level_preview(self) -> dict:
+        """The build field from straight above with the walking line drawn on it (PNG, ~30 s, no build)."""
+        from . import level as lv
+        png = self.out / f"level-{int(time.time() * 1000)}.png"
+        r = self._run_editor("LevelPreview", ["-previewOut", str(png)])
+        if r["compile_errors"]:
+            return {"ok": False, "error": "scripts do not compile", "compile_errors": r["compile_errors"]}
+        res = r["result"] or {"ok": False, "error": "no result from Unity"}
+        if res.get("ok") and not png.exists():
+            res = {"ok": False, "error": "Unity did not write the PNG"}
+        if res.get("ok") and "level" in res:
+            res["level"] = lv.describe(res["level"])
+        return res
+
     def build(self) -> dict:
         app = self.ws / "Builds" / "TD.app"
         r = self._run_editor("Build", ["-buildPath", str(app)], timeout=3600)

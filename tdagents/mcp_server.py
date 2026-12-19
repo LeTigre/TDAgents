@@ -92,6 +92,36 @@ def preview_prefab(prefab: str) -> str:
 
 
 @mcp.tool()
+def show_level() -> str:
+    """The level layout as a grid map (# road, + corner, . buildable; > entry and exit), its corner cells,
+    numbers (road length in the build field, buildable cells, cells next to the road) and whether the terrain
+    paint follows the road (paint_map: # road painted, ? road not painted, ! paint where no road)."""
+    from . import level as lv
+    d = backend.compile_and_dump()
+    if not d["ok"]:
+        return _short({"ok": False, "compile_errors": d["compile_errors"]})
+    info = lv.describe(d["data"]["level"])
+    info["rules"] = lv.__doc__.split("Rules that keep")[1].strip()
+    return _short(info)
+
+
+@mcp.tool()
+def set_level_path(corners: list[list[int]]) -> str:
+    """Rebuild the enemies' road from a list of corner cells [[col, row], ...] (cols 0..11 left to right,
+    rows 0..7 bottom to top). Changes the path points, the no-build zones, the terrain paint and the decor
+    together (~40-60 s). The layout is checked first; if it breaks a rule nothing changes and the problems
+    are returned. Call show_level first for the grid, the entry/exit rows and the rules."""
+    return _short(backend.set_level(corners))
+
+
+@mcp.tool()
+def level_preview() -> str:
+    """Render the build field from straight above (~30 s, no build) with the walking line drawn in orange
+    and the grid border in white. Open the returned png path with Read to look at the road."""
+    return _short(backend.level_preview())
+
+
+@mcp.tool()
 def run_unity_tests(test_filter: str = "") -> str:
     """Run EditMode tests with the Unity Test Framework (tests live in Assets/Tests/Editor)."""
     return _short(backend.run_tests(test_filter or None))

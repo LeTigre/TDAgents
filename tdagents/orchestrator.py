@@ -104,8 +104,9 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
         tracer.emit("needs_clarification", "planner", question=question)
         return await _finish(task, tracer, backend, base, results, t0, False, 0, None, "needs clarification",
                              memory=None, plan=None, question=question, route=route_info)
-    # the planner matches the task to an agent: code/content -> coder, a measured play target -> balancer
-    worker = plan.output.get("worker") if plan.output.get("worker") in ("coder", "balancer") else "coder"
+    # the planner matches the task to an agent: code/content -> coder, a measured play target -> balancer,
+    # a new map layout -> level_designer
+    worker = plan.output.get("worker") if plan.output.get("worker") in ("coder", "balancer", "level_designer") else "coder"
     tracer.emit("assign", "planner", worker=worker)
     art_brief = (plan.output.get("art_brief") or "").strip()
     art = None

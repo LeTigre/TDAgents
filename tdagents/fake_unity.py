@@ -73,6 +73,33 @@ class FakeBackend:
         Image.new("RGB", (512, 512), (38, 43, 61)).save(png)
         return {"ok": True, "png": str(png)}
 
+    def set_level(self, corners: list) -> dict:
+        """Same checks as the real bridge; the fake 'paints' the terrain perfectly."""
+        from . import level as lv
+        self.calls.append("set_level")
+        lev = self.data["level"]
+        errs = lv.validate(lev, corners)
+        if errs:
+            return {"ok": False, "problems": errs}
+        pts = lev["path_points"]
+        lev["path_points"] = [pts[0]] + [list(lv.center(lev, c, r)) for c, r in corners] + [pts[-1]]
+        road = set(lv.road_cells(lev, corners))
+        w, h = lev["grid_size"]
+        lev["paint_map"] = ["".join("#" if (c, r) in road else "." for c in range(w)) for r in range(h - 1, -1, -1)]
+        lev["paint_agrees"] = 1
+        lev["no_build_boxes"] = len(corners) + 1
+        return {"ok": True, "log": [f"path: {len(corners)} corners"], "level": lv.describe(lev)}
+
+    def level_preview(self) -> dict:
+        from PIL import Image
+        from . import level as lv
+        self.calls.append("level_preview")
+        out = self.ws.parent / "out"
+        out.mkdir(parents=True, exist_ok=True)
+        png = out / "level-preview.png"
+        Image.new("RGB", (840, 560), (60, 40, 40)).save(png)
+        return {"ok": True, "png": str(png), "level": lv.describe(self.data["level"])}
+
     def _component(self, target: str, comp: str) -> dict:
         if target == "scene":
             return self.data[comp]
@@ -178,6 +205,11 @@ class FakeBackend:
             p0, t0 = self._balance_numbers(self._commits["baseline"])
             p, t = self._balance_numbers(self.data)
             ratio = 0.5 * (p / p0) / ((t / t0) * max(0.1, min(1.0, bot_skill)))
+            if "level" in self.data:   # a longer road gives the towers more time: easier
+                from . import level as lv
+                base = lv.metrics(self._commits["baseline"]["level"], lv.corners_now(self._commits["baseline"]["level"]))
+                now = lv.metrics(self.data["level"], lv.corners_now(self.data["level"]))
+                ratio *= base["road_length_in_field"] / now["road_length_in_field"]
             lives = max(0, min(20, round(20 * (1.5 - ratio))))
         return {"ok": True, "outcome": "victory" if lives > 0 else "defeat", "wave_reached": len(waves),
                 "wave_count": len(waves), "lives_left": lives, "bot_skill": bot_skill if bot else None,

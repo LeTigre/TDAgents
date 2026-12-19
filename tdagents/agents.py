@@ -33,7 +33,7 @@ def mcp_name(tool: str) -> str:
 
 
 ROLE_TOOLS = {
-    "planner": (["Read", "Glob", "Grep"], ["project_overview", "compile_and_read_game_data", "search_memory"]),
+    "planner": (["Read", "Glob", "Grep"], ["project_overview", "compile_and_read_game_data", "show_level", "search_memory"]),
     "artist": (["Read", "Glob"],
                ["project_overview", "compile_and_read_game_data", "edit_game_data", "preview_prefab", "generate_image",
                 "make_emission_mask", "generate_model"]),
@@ -41,9 +41,13 @@ ROLE_TOOLS = {
               ["project_overview", "compile_and_read_game_data", "edit_game_data", "run_unity_tests", "show_changes",
                "search_memory"]),
     "qa": (["Read", "Glob", "Grep"],
-           ["compile_and_read_game_data", "playtest", "preview_prefab", "run_unity_tests", "show_changes"]),
+           ["compile_and_read_game_data", "playtest", "preview_prefab", "show_level", "level_preview", "run_unity_tests",
+            "show_changes"]),
     "balancer": (["Read", "Glob", "Grep"],
                  ["compile_and_read_game_data", "edit_game_data", "playtest", "show_changes"]),
+    "level_designer": (["Read", "Glob"],
+                       ["compile_and_read_game_data", "show_level", "set_level_path", "level_preview", "playtest",
+                        "show_changes"]),
     "router": ([], []),
 }
 
@@ -75,7 +79,8 @@ Use it only for a real conflict; if a reasonable default exists, pick it and say
 Otherwise blocking_question is an empty string.
 worker: who implements the plan. "coder" for code, content and fixed data changes; "balancer" when the goal is
 a measured play result (win/lose, lives left, difficulty for a strong or weak player) and the right numbers
-must be found by playing, not given in the task.
+must be found by playing, not given in the task; "level_designer" when the map layout changes (the road the
+enemies walk, where towers can be built; show_level shows the current layout and its rules).
 If SIMILAR PAST TASKS are given, reuse what worked there (paths, edit ops, pitfalls), but plan for THIS task.
 search_memory finds more past tasks or the C# code that implements something (kind="code").""",
     "artist": COMMON + """
@@ -124,6 +129,20 @@ band, not its edge. Work like an experiment:
    At most 10 playtests in total. Keep the last ones for the final check: the final data must be measured
    for EVERY bot_skill the task names, otherwise you have not shown that the targets hold.
 4. Finish with compile_and_read_game_data (no compile errors) and report the table in your summary.""",
+    "level_designer": COMMON + """
+You are the LEVEL DESIGNER. You change the map layout: the road the enemies walk through the build field.
+A layout is a list of corner cells; set_level_path rebuilds everything that belongs to the road at once (path
+points, no-build zones, terrain paint, pebbles and decor), so never edit those objects with other tools.
+1. show_level: the grid map, the entry and exit rows, the rules and the current numbers. Measure the current
+   game with playtest if the task has a play target.
+2. Design on paper first: draw the grid in your head, count road cells and turns, check the rules (legs
+   alternate horizontal/vertical, no crossing, a free cell between parallel legs). Good layouts give towers
+   spots that cover two legs at once and keep the buildable cells spread out, not one big empty block.
+3. set_level_path with your corners. If it returns problems, fix the layout and try again.
+4. level_preview and look at the PNG with Read: the orange line must run on the painted road, no decor on it.
+5. playtest for every bot_skill the task names. If a target fails, change the layout (longer or shorter road,
+   other turns) and measure again. At most 6 playtests.
+6. Report the final corners, the numbers from show_level and the measurements in your summary.""",
     "qa": COMMON + """
 You are QA. Independently verify that the task is really done: check the diff (show_changes), the game data,
 that everything compiles, and run playtest when the task affects gameplay or new content (look at least at
@@ -132,7 +151,9 @@ judge against the task and acceptance checks, not against style. Do not change a
 If the task has art (images in Assets/Art/Generated), open the images and a preview_prefab of the changed model
 with Read and judge whether they match the task. Textures generated with tileable=true are seamless by
 construction (seam_error in the artist report; up to ~15 is fine). show_changes lists every game-data change
-since the task started: use it to confirm that nothing else changed. Set redo_art=true only when the images themselves are wrong
+since the task started: use it to confirm that nothing else changed. If the level layout changed, call show_level (rules hold, terrain_paint_agrees_with_road close to 1) and look at
+level_preview with Read: the road must look like one clean road with the line on it.
+Set redo_art=true only when the images themselves are wrong
 (then the artist runs again); problems in code or data go to the coder.""",
 }
 
@@ -141,7 +162,7 @@ SCHEMAS = {
                 "required": ["summary", "steps", "acceptance_checks", "needs_playtest", "art_brief", "blocking_question", "worker"],
                 "properties": {"summary": {"type": "string"}, "art_brief": {"type": "string"},
                                "blocking_question": {"type": "string"},
-                               "worker": {"type": "string", "enum": ["coder", "balancer"]},
+                               "worker": {"type": "string", "enum": ["coder", "balancer", "level_designer"]},
                                "steps": {"type": "array", "items": {"type": "string"}},
                                "acceptance_checks": {"type": "array", "items": {"type": "string"}},
                                "needs_playtest": {"type": "boolean"}}},
@@ -168,6 +189,16 @@ SCHEMAS = {
                                     "properties": {"step": {"type": "integer"}, "change": {"type": "string"},
                                                    "bot_skill": {"type": "number"}, "outcome": {"type": "string"},
                                                    "lives_left": {"type": "integer"}}}}}},
+    "level_designer": {"type": "object", "additionalProperties": False,
+                       "required": ["summary", "corners", "numbers", "measurements"],
+                       "properties": {"summary": {"type": "string"},
+                                      "corners": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+                                      "numbers": {"type": "string"},
+                                      "measurements": {"type": "array", "items": {
+                                          "type": "object", "additionalProperties": False,
+                                          "required": ["bot_skill", "outcome", "lives_left"],
+                                          "properties": {"bot_skill": {"type": "number"}, "outcome": {"type": "string"},
+                                                         "lives_left": {"type": "integer"}}}}}},
     "qa": {"type": "object", "additionalProperties": False,
            "required": ["passed", "checks", "problems", "redo_art"],
            "properties": {"passed": {"type": "boolean"}, "redo_art": {"type": "boolean"},
@@ -184,7 +215,7 @@ from .router import CLASSIFY_PROMPT as _ROUTER_PROMPT, SCHEMA as _ROUTER_SCHEMA 
 PROMPTS["router"] = _ROUTER_PROMPT
 SCHEMAS["router"] = _ROUTER_SCHEMA
 
-MAX_TURNS = {"router": 2, "balancer": 60, "planner": 25, "artist": 35, "coder": 60, "qa": 30}
+MAX_TURNS = {"router": 2, "level_designer": 50, "balancer": 60, "planner": 25, "artist": 35, "coder": 60, "qa": 30}
 
 ALL_MCP_TOOLS = sorted({t for _, tools in ROLE_TOOLS.values() for t in tools})
 

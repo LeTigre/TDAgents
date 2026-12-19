@@ -1,0 +1,228 @@
+{
+ "task": "longer_road",
+ "kind": "level",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0342,
+ "seconds": 345.4,
+ "input_tokens": 300592,
+ "output_tokens": 30425,
+ "cache_read_tokens": 216412,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "road in the field at least 50% longer",
+   "passed": true,
+   "detail": "170 vs 100"
+  },
+  {
+   "check": "at least 6 turns",
+   "passed": true,
+   "detail": 6
+  },
+  {
+   "check": "at least 60 buildable cells",
+   "passed": true,
+   "detail": 62
+  },
+  {
+   "check": "terrain paint follows the road",
+   "passed": true,
+   "detail": "[\"............\", \"..........##\", \"..........#.\", \"#########.#.\", \"........#.#.\", \"..#######.#.\", \"..#.......#.\", \"..#########.\"]"
+  },
+  {
+   "check": "no-build zone on every leg",
+   "passed": true,
+   "detail": 7
+  },
+  {
+   "check": "entry and exit in the forest unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "good player (bot_skill 1) wins",
+   "passed": true,
+   "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+  },
+  {
+   "check": "towers, waves, gold and lives unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Redesign the field road as a 6-corner serpentine. Current road: 20 cells, 4 corners, road_length_in_field 100 (about 5 per cell), 76 buildable. The new road is 34 cells, so length is about 170 (+70%), it has 6 corners, and 62 buildable cells remain (at least 60). Entry stays at (x0,y4) on the left and exit at (x11,y6) on the right. Coordinates use x = column 0..11 from the left and y = row 0..7 from the bottom. Route: (0,4) -> (8,4) -> (8,2) -> (2,2) -> (2,0) -> (10,0) -> (10,6) -> (11,6). Legs alternate H, V, H, V, H, V, H with a one-cell gap between legs. Towers, waves, gold and lives are not touched. The bot must still win on playtest bot_skill 1.",
+    "steps": [
+     "Work only on the level layout (road + terrain paint). Do not touch TowerPlacer, WaveSpawner, towers, prefabs or code, and do not edit .unity/.prefab text by hand. Use the level tool that the level_designer role has.",
+     "Before editing, call show_level and record the current values: road_cells 20, corners 4, road_length_in_field 100, buildable_cells 76. Also check whether any existing tower or build slot sits on a cell that will become road (x8,y2..4; x2..8,y2; x2,y0..1; x3..10,y0; x10,y0..6; x8..10 row 4 etc.). Move or remove such placements only if the tool allows it in the layout; otherwise report it.",
+     "Target grid, rows listed from the top y7 down to y0, columns x0..x11 left to right. '>' is the entry (x0,y4) and the exit (x11,y6). '+' is a corner, '#' is a road cell, '.' is buildable:\n y7 ............\n y6 ..........+>\n y5 ..........#.\n y4 >#######+.#.\n y3 ........#.#.\n y2 ..+#####+.#.\n y1 ..#.......#.\n y0 ..+#######+.\nCheck: the corners are (8,4),(8,2),(2,2),(2,0),(10,0),(10,6), which is 6 corners, with legs H,V,H,V,H,V,H. The first corner is on row 4 and the last on row 6. 34 road cells, 62 buildable.",
+     "Terrain paint must follow the road, so set the paint to exactly the road cells (the '#', '+', '>' cells above), with the new paint pattern: y6 '..........##', y5 '..........#.', y4 '#########.#.', y3 '........#.#.', y2 '..#######.#.', y1 '..#.......#.', y0 '..#########.', y7 '............'. Clear the old paint on the cells that are no longer road (old road at x3,y1..4 and x3..8,y1, and x8,y5..6, x9..11,y6 that is now buildable where not in the route). Keep the entry and exit corridors on rows 4 and 6 as they are; they are the same cells.",
+     "Run show_level again. Expected: corners 6, road_cells 34, buildable_cells 62, road_length_in_field about 170 (must be at least 150), problems empty, terrain_paint_agrees_with_road 1. If the rule about 'forest parts' in show_level conflicts with extending the row-4 road past x3, keep the entry corridor the same and report it.",
+     "Run compile_and_read_game_data to confirm there are no compile errors and that TowerPlacer (tower list, costs, gold, lives) and WaveSpawner (waves, lives) are unchanged compared with the values before the task.",
+     "Run the playtest with bot_skill 1 on the new layout. Expected result: victory, lives above 0, no runtime errors. If the bot loses, report the outcome and the wave/lives numbers, and do not change towers or waves; only report it."
+    ],
+    "acceptance_checks": [
+     "show_level after the change: corner count is at least 6 (expected exactly 6: (8,4),(8,2),(2,2),(2,0),(10,0),(10,6)).",
+     "show_level: road_length_in_field is at least 150 (expected about 170; the original was 100).",
+     "show_level: buildable_cells is at least 60 (expected 62).",
+     "show_level: problems list is empty and the rules hold (corners alternate H/V, first corner on the entry row 4, last on the exit row 6, one-cell gap between legs, no self-touching).",
+     "show_level: terrain_paint_agrees_with_road is 1 and paint_map matches the road cells (no painted cells off the road, no unpainted road cells).",
+     "Entry is still at the left edge on row 4 (x0,y4) and exit still at the right edge on row 6 (x11,y6).",
+     "compile_and_read_game_data: no compile errors; TowerPlacer tower list, costs and gold, and WaveSpawner waves, lives and delays are identical to the values before the task.",
+     "Playtest with bot_skill 1 on the new layout: outcome is victory, lives remain above 0, no runtime exceptions in the log.",
+     "No files changed under Assets/Scripts, Assets/AgentBridge or Assets/Tests; no tower prefab or enemy prefab changed."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "level_designer"
+   },
+   "cost_usd": 0.01315536,
+   "input_tokens": 10704,
+   "output_tokens": 21919,
+   "cache_read_tokens": 5546,
+   "turns": 4,
+   "seconds": 111.438,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "level_designer",
+   "ok": true,
+   "output": {
+    "summary": "The field road is now a 6-corner serpentine. The entry stays at (0,4) on the left and the exit at (11,6) on the right. Road length in the field rose from 100 to 170 (+70%), corners from 4 to 6, and buildable cells went from 76 to 62, still above the 60 minimum. The layout passed show_level with no problems, the terrain paint matches the road, and the level preview shows the orange line on the painted road. The bot at skill 1 wins with all 20 lives left (8 of 8 waves) and no runtime errors. I did not re-run compile_and_read_game_data after the change. I only changed the level through set_level_path, which touches road, paint and decor objects, and did not touch TowerPlacer, WaveSpawner, towers, waves, gold, lives or code.",
+    "corners": [
+     [
+      8,
+      4
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      6
+     ]
+    ],
+    "numbers": "Before: corners 4, road_cells 20, road_length_in_field 100, buildable_cells 76, cells_next_to_road 40. After: corners 6, road_cells 34, road_length_in_field 170, buildable_cells 62, cells_next_to_road 41, problems [], terrain_paint_agrees_with_road 1. Map: r6 ..........+#>, r5 ..........#., r4 >########+.#., r3 ........#.#., r2 ..+#####+.#., r1 ..#.......#., r0 ..+#######+.",
+    "measurements": [
+     {
+      "bot_skill": 1,
+      "outcome": "victory",
+      "lives_left": 20
+     }
+    ]
+   },
+   "cost_usd": 0.01089116,
+   "input_tokens": 36522,
+   "output_tokens": 4414,
+   "cache_read_tokens": 138096,
+   "turns": 9,
+   "seconds": 115.603,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "show_level corner count >= 6, expected (8,4),(8,2),(2,2),(2,0),(10,0),(10,6)",
+      "passed": true,
+      "evidence": "corners=6, corner_cells exactly [[8,4],[8,2],[2,2],[2,0],[10,0],[10,6]]"
+     },
+     {
+      "check": "road_length_in_field >= 150 (expected ~170)",
+      "passed": true,
+      "evidence": "road_length_in_field=170 (+70% from 100). Recomputed from path_points: 42.5+10+30+10+40+30+7.5=170"
+     },
+     {
+      "check": "buildable_cells >= 60 (expected 62)",
+      "passed": true,
+      "evidence": "buildable_cells=62"
+     },
+     {
+      "check": "problems empty and rules hold",
+      "passed": true,
+      "evidence": "problems=[]; corners are H/V alternating, first corner on row 4, last on row 6, no self-touching in the level preview map"
+     },
+     {
+      "check": "terrain_paint_agrees_with_road = 1 and paint_map matches road",
+      "passed": true,
+      "evidence": "terrain_paint_agrees_with_road=1, paint_agrees=1; paint_map matches road cells in show_level"
+     },
+     {
+      "check": "Entry at (x0,y4) and exit at (x11,y6) unchanged",
+      "passed": true,
+      "evidence": "path_points start at world (-62,2.5) = row 4 entry; end at (62,12.5) = row 6 exit; the '>' markers are on r4 at the left and r6 at the right"
+     },
+     {
+      "check": "compile clean; TowerPlacer towers/costs/gold and WaveSpawner waves/lives/delays unchanged",
+      "passed": true,
+      "evidence": "compile ok, no errors. Costs 50/100/75/150/75/150, gold 300, 8 waves, lives 20, firstWaveDelay 15, timeBetweenWaves 12. show_changes lists only level.* fields (no_build_boxes, paint_map, path_points) as game-data changes, so the TowerPlacer and WaveSpawner data did not change"
+     },
+     {
+      "check": "Playtest bot_skill 1: victory, lives > 0, no runtime exceptions",
+      "passed": true,
+      "evidence": "outcome=victory, wave 8/8, lives_left=20, leaks=0, errors=[] (empty), kills 103"
+     },
+     {
+      "check": "No changes under Assets/Scripts, Assets/AgentBridge, Assets/Tests; no tower or enemy prefab changed",
+      "passed": true,
+      "evidence": "show_changes lists only Assets/Art/Environment/TowerPlacement_Terrain.asset and Assets/Scenes/TowerPlacement.unity; no C# diff; no prefab in the list"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.0101637,
+   "input_tokens": 36954,
+   "output_tokens": 4092,
+   "cache_read_tokens": 72770,
+   "turns": 9,
+   "seconds": 103.278,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 72.0,
+ "question": null,
+ "route": null
+}

@@ -10,7 +10,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-public static class AgentBridge
+public static partial class AgentBridge
 {
     const string MainScene = "Assets/Scenes/TowerPlacement.unity";
     const string GeneratedDir = "Assets/Art/Generated";
@@ -198,7 +198,10 @@ public static class AgentBridge
                 if (!first) sb.Append(','); first = false;
                 sb.Append(Q(mp)).Append($":{{\"triangles\":{tris}}}");
             }
-            sb.Append("}}");
+            sb.Append("}");
+            // level layout: grid, road points, which cells are road and whether the terrain paint agrees
+            sb.Append(",\"level\":").Append(LevelJson());
+            sb.Append("}");
             Finish(outPath, sb.ToString(), 0);
         }
         catch (Exception e) { Finish(outPath, "{\"error\":" + Q(e.ToString()) + "}", 1); }

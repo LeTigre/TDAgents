@@ -9,7 +9,8 @@ from pathlib import Path
 
 from .tracing import load
 
-COLORS = {"planner": "#7c5cff", "artist": "#d6457a", "coder": "#1f9d74", "qa": "#e07a1f", None: "#888"}
+COLORS = {"planner": "#7c5cff", "artist": "#d6457a", "coder": "#1f9d74", "balancer": "#2f6fd6",
+          "level_designer": "#b8860b", "qa": "#e07a1f", "router": "#5b6472", None: "#888"}
 
 CSS = """
 body{font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
@@ -116,7 +117,7 @@ def render(events: list[dict], run_dir: Path, title: str = "Agent run") -> str:
             out = res.get("output", "")
             body = (f"<details><summary>input / output ({len(out)} chars)</summary><pre>{_e(_fmt(inp))}</pre>"
                     f"<pre>{_e(out)}</pre></details>")
-            if tool.endswith(("playtest", "preview_prefab", "generate_image")):
+            if tool.endswith(("playtest", "preview_prefab", "generate_image", "generate_model", "level_preview")):
                 body += "".join(f"<img class=shot src='{s_}'>" for s_ in _copy_shots(out, run_dir))
         elif k == "assistant_text":
             body = f"<div style='margin:4px 0 0 68px;color:#374151'>{_e(e.get('text'))}</div>"

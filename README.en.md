@@ -151,6 +151,47 @@ all its playtests and never measured the weaker bot on the final data; QA and th
 aims for the middle of the band and must measure every bot level on the final data.
 82% of the run's input tokens came from the prompt cache.
 
+### Level designer
+
+The road the enemies walk is several things that must agree: the path points (`EnemyPath`), invisible no-build
+zones, the terrain paint (cobblestone over the field ground), pebbles along the road edges and small decor on the
+field. The agent describes a layout as the list of cells where the road turns on the 12x8 grid, and the
+`set_level_path` tool rebuilds all of it in one Unity session
+([AgentBridge.Level.cs](unity_bridge/Editor/AgentBridge.Level.cs)). The new paint is copied from a straight piece
+of the old road at the same distance from its middle, so the new road gets the same stones and edges. Where the old
+road was, the field ground comes back, copied from the cleanest field cell. The field corners have grass painted
+into them, and the first version carried a strip of it onto the old road.
+
+[tdagents/level.py](tdagents/level.py) checks a layout before anything changes: entry and exit stay on their rows,
+every corner is a real turn, the road never crosses or runs right next to itself. A broken rule comes back to the
+agent as a sentence and the project stays as it was. `show_level` prints the map as text and `level_preview`
+renders the field from above with the walking line on it. The data dump checks that the paint follows the road by
+reading the terrain layer at the centre of every cell.
+
+Live run on Haiku 5.5 (all roles), task `longer_road`: the road in the field at least 50% longer, at least 6 turns,
+at least 60 cells left for towers, the good bot still wins. The planner handed the task to the level designer by
+itself. It laid out a spiral with 6 turns, looked at the top view and played a game. Accepted on the first try,
+5.8 min, $0.03, 11/11 checks: road 170 instead of 100, 62 buildable cells, the bot won with all 20 lives
+([trace](reports/20261219-231626-haiku-level/longer_road/trace.html)).
+
+| top view the agent rendered | the same map in the game |
+|---|---|
+| ![](docs/level_longer_road_top.jpg) | ![](docs/level_longer_road_game.jpg) |
+
+### Playground
+
+`python -m tdagents.playground` serves a page at http://127.0.0.1:8790. Type a task or pick an eval task, choose a
+model per role (or let the router choose) and press Run. Trace events show up as soon as an agent writes them: the
+plan, tool calls with their results, screenshots, the QA verdict, the cost. Stop ends the run and puts the project
+back where it was before the task; Undo reverts an accepted change. Past runs open from a list. With `--demo` the
+same page runs scripted agents on the fake game, with no Claude and no Unity. It is standard-library Python and runs
+one task at a time, because Unity allows one editor per project.
+
+Live run from the page: `ice_cheaper` on Haiku, accepted on the first try in 83 s for $0.019, then Undo put the
+price back.
+
+![Playground](docs/playground.jpg)
+
 ### Task queue
 
 [tdagents/taskqueue.py](tdagents/taskqueue.py) keeps jobs in one SQLite file. A worker claims a job with a single

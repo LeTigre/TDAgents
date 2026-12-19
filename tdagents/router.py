@@ -17,22 +17,26 @@ TIERS = [HAIKU, SONNET, OPUS]
 # difficulty -> models per role. Planner and QA decide what "done" means, so they get the stronger model
 # earlier than the coder; data edits are cheap and well covered by tools.
 ROUTES = {
-    "easy":   {"planner": HAIKU,  "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "qa": HAIKU},
-    "medium": {"planner": SONNET, "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "qa": SONNET},
-    "hard":   {"planner": SONNET, "artist": SONNET, "coder": SONNET, "balancer": SONNET, "qa": SONNET},
+    "easy":   {"planner": HAIKU,  "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "level_designer": HAIKU,  "qa": HAIKU},
+    "medium": {"planner": SONNET, "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "level_designer": HAIKU,  "qa": SONNET},
+    "hard":   {"planner": SONNET, "artist": SONNET, "coder": SONNET, "balancer": SONNET, "level_designer": SONNET, "qa": SONNET},
 }
 
 CLASSIFY_PROMPT = """You route tasks for a team of agents that changes a Unity Tower Defence game.
 Classify the task. kind: data (numbers in scene/prefab data), content (new tower/enemy/wave from existing parts),
 code (new C# logic), bugfix (find and fix a bug), art (new images/look), balance (tune numbers until a
-measured play result is reached: too easy/hard, win rate, lives left), judgement (the request is unclear or
+measured play result is reached: too easy/hard, win rate, lives left), level (change the map layout: the
+road the enemies walk, where towers can be built, a new level or map), judgement (the request is unclear or
 contradicts itself). difficulty: easy (one or two values), medium (several related changes or one small code
 change), hard (new mechanic across C# + data + UI, a bug without a hint where it is, or anything risky).
 Do not read files, answer from the task text."""
 
+KINDS = ["data", "content", "code", "bugfix", "art", "balance", "level", "judgement"]
+DIFFICULTIES = ["easy", "medium", "hard"]
+
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["kind", "difficulty", "reason"],
-          "properties": {"kind": {"type": "string", "enum": ["data", "content", "code", "bugfix", "art", "balance", "judgement"]},
-                         "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
+          "properties": {"kind": {"type": "string", "enum": KINDS},
+                         "difficulty": {"type": "string", "enum": DIFFICULTIES},
                          "reason": {"type": "string"}}}
 
 
@@ -42,7 +46,7 @@ class Route:
     difficulty: str
     models: dict
     reason: str
-    by: str = "keywords"                 # "llm" or "keywords"
+    by: str = "keywords"                 # "llm", "local" (fine-tuned model) or "keywords"
     cost_usd: float = 0.0
     extra: dict = field(default_factory=dict)
 
@@ -71,11 +75,14 @@ _ART = re.compile(r"\b(texture|look|art|icon|image|material|skin|model)\b", re.I
 _NEW = re.compile(r"\b(add|new|create)\b", re.I)
 
 
+_LEVEL = re.compile(r"\b(level layout|map|enemy path|road|waypoints?|new level|build cells|chokepoint)\b", re.I)
 _BALANCE = re.compile(r"\b(balance|retune|too easy|too hard|lives left|bot_skill|win rate)\b", re.I)
 
 
 def classify_keywords(task: str) -> tuple[str, str, str]:
     words = len(task.split())
+    if _LEVEL.search(task):
+        return "level", "hard", "level layout words"
     if _BALANCE.search(task):
         return "balance", "hard" if words > 40 else "medium", "balance words"
     if re.search(r"\b(bug report|fix|fixed|broken)\b", task, re.I):
@@ -90,7 +97,15 @@ def classify_keywords(task: str) -> tuple[str, str, str]:
 
 
 async def route(task: str, tracer=None, use_llm: bool | None = None) -> Route:
-    """use_llm=None: LLM unless TD_BACKEND=fake (tests, CI)."""
+    """use_llm=None: LLM unless TD_BACKEND=fake (tests, CI). TD_ROUTER=local: the fine-tuned local model
+    (tdagents/finetune.py) instead of Haiku: no API call, no cost."""
+    if use_llm is not False and os.environ.get("TD_ROUTER") == "local":
+        import asyncio
+        from .finetune import LocalRouter
+        kind, diff, why = await asyncio.to_thread(lambda: LocalRouter.get().classify(task))
+        rt = Route(kind, diff, plan_models(diff, kind), why, "local")
+        _emit(tracer, rt)
+        return rt
     if use_llm is None:
         use_llm = os.environ.get("TD_BACKEND", "unity") != "fake"
     if use_llm:

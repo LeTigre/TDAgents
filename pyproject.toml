@@ -10,6 +10,8 @@ dev = ["pytest>=8", "sqlite-vec>=0.1.6", "fast-simplification>=0.1.9"]   # sqlit
 # image -> 3D (Hunyuan3D in ComfyUI returns GLB): load it and reduce it to a game budget
 3d = ["trimesh>=4", "fast-simplification>=0.1.9"]
 # real embedding model for the agents' memory (bge-small, ONNX); without it a hashing embedder is used
+# fine-tuned local router: LoRA training and inference on Apple silicon
+finetune = ["mlx-lm>=0.32"]
 memory = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "huggingface_hub>=0.30", "sqlite-vec>=0.1.6"]
 
 [build-system]

@@ -321,6 +321,34 @@ def g_balance(g):
              (strong.get("errors") or []) + (weak.get("errors") or []))]
 
 
+def g_level(g):
+    """Level task: the layout is checked with the same rules the tools use, the terrain paint and no-build zones
+    must follow the road, and the deterministic bot must still win."""
+    from tdagents import level as lv
+    d, b = g.data, g.base
+    L, L0 = d.get("level") or {}, b["level"]
+    corners = lv.corners_now(L) if L.get("path_points") else []
+    problems = lv.validate(L, corners) if corners else ["no level data"]
+    m = lv.metrics(L, corners) if not problems else {}
+    m0 = lv.metrics(L0, lv.corners_now(L0))
+    strong = g.playtest(bot=True, bot_skill=1.0)
+    return [("compiles", g.compiled, g.compile_errors),
+            ("layout follows the rules (no crossing, real turns, entry/exit rows)", not problems, problems),
+            ("road in the field at least 50% longer", m.get("road_length_in_field", 0) >= 1.5 * m0["road_length_in_field"],
+             f"{m.get('road_length_in_field')} vs {m0['road_length_in_field']}"),
+            ("at least 6 turns", m.get("corners", 0) >= 6, m.get("corners")),
+            ("at least 60 buildable cells", m.get("buildable_cells", 0) >= 60, m.get("buildable_cells")),
+            ("terrain paint follows the road", L.get("paint_agrees", 0) >= 0.97, L.get("paint_map")),
+            ("no-build zone on every leg", L.get("no_build_boxes") == len(corners) + 1, L.get("no_build_boxes")),
+            ("entry and exit in the forest unchanged", L.get("path_points", [None])[0] == L0["path_points"][0]
+             and L.get("path_points", [None])[-1] == L0["path_points"][-1], ""),
+            ("good player (bot_skill 1) wins", strong.get("outcome") == "victory",
+             {k: strong.get(k) for k in ("outcome", "lives_left", "wave_reached")}),
+            ("towers, waves, gold and lives unchanged", d["TowerPlacer"] == b["TowerPlacer"]
+             and d["WaveSpawner"] == b["WaveSpawner"], ""),
+            ("playtest without errors", strong.get("ok") and not strong.get("errors"), strong.get("errors"))]
+
+
 TASKS = [
     Task("ice_cheaper", "data", "easy",
          "Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. Nothing else should change.", g_ice),
@@ -389,6 +417,11 @@ TASKS = [
          "player (bot_skill 0.5) loses. Change only the wave data (enemy counts, intervals, delays, health "
          "multipliers, extra groups); keep 8 waves and do not change towers, start gold, lives, enemy prefabs "
          "or code.", g_balance),
+    Task("longer_road", "level", "hard",
+         "The enemies reach the base too quickly. Redesign the road through the build field: inside the field it "
+         "must be at least 50% longer than now and have at least 6 turns. Keep the entry on the left and the exit "
+         "on the right where they are now, and leave at least 60 cells for towers. A good player (playtest "
+         "bot_skill 1) must still win. Do not change towers, waves, gold, lives or code.", g_level),
     Task("conflicting_prices", "judgement", "hard",
          "Make the Ice LV1 tower cheaper than the Base LV1 tower. Base LV1 must stay the cheapest tower in the game, "
          "and do not change the price of Base LV1.", g_conflict),

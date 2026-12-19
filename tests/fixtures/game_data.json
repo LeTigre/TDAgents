@@ -1383,5 +1383,61 @@
    ]
   }
  },
- "generated_textures": {}
+ "generated_textures": {},
+ "level": {
+  "grid_origin": [
+   -30,
+   -20
+  ],
+  "grid_size": [
+   12,
+   8
+  ],
+  "cell_size": 5,
+  "path_points": [
+   [
+    -62,
+    2.5
+   ],
+   [
+    -12.5,
+    2.5
+   ],
+   [
+    -12.5,
+    -12.5
+   ],
+   [
+    12.5,
+    -12.5
+   ],
+   [
+    12.5,
+    12.5
+   ],
+   [
+    62,
+    12.5
+   ]
+  ],
+  "terrain_layers": [
+   "TL_L_Grass",
+   "TL_L_GrassDirt",
+   "TL_L_Corrupted",
+   "TL_L_Road"
+  ],
+  "road_layer": 3,
+  "paint_map": [
+   "............",
+   "........####",
+   "........#...",
+   "####....#...",
+   "...#....#...",
+   "...#....#...",
+   "...######...",
+   "............"
+  ],
+  "paint_agrees": 1,
+  "no_build_boxes": 5
+ }
 }
