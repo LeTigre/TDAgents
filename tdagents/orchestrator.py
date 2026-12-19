@@ -32,6 +32,7 @@ class TaskResult:
     seconds: float
     input_tokens: int
     output_tokens: int
+    cache_read_tokens: int
     commit: str | None
     rolled_back: bool
     qa_verdict: dict | None
@@ -103,6 +104,9 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
         tracer.emit("needs_clarification", "planner", question=question)
         return await _finish(task, tracer, backend, base, results, t0, False, 0, None, "needs clarification",
                              memory=None, plan=None, question=question, route=route_info)
+    # the planner matches the task to an agent: code/content -> coder, a measured play target -> balancer
+    worker = plan.output.get("worker") if plan.output.get("worker") in ("coder", "balancer") else "coder"
+    tracer.emit("assign", "planner", worker=worker)
     art_brief = (plan.output.get("art_brief") or "").strip()
     art = None
 
@@ -114,9 +118,9 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
             tracer.emit("budget_stop", None, spent=spent(), budget=budget_usd)
             break
         tracer.emit("attempt", None, n=attempt)
-        if route and attempt > 1 and "coder" not in (models or {}):
-            chosen = escalate(chosen, "coder")
-            tracer.emit("escalate", "router", role="coder", model=chosen["coder"], attempt=attempt)
+        if route and attempt > 1 and worker not in (models or {}):
+            chosen = escalate(chosen, worker)
+            tracer.emit("escalate", "router", role=worker, model=chosen[worker], attempt=attempt)
         if art_brief and (attempt == 1 or (verdict or {}).get("redo_art")):
             artist_prompt = f"TASK:\n{task}\n\nART BRIEF (from the planner):\n{art_brief}"
             if attempt > 1:
@@ -129,12 +133,12 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
         if feedback:
             coder_prompt += ("\n\nThis is attempt %d. QA rejected the previous attempt. The previous changes "
                              "are still in the project; fix them. QA problems:\n%s" % (attempt, feedback))
-        coder = await agent("coder", coder_prompt)
+        coder = await agent(worker, coder_prompt)
         qa_prompt = (f"TASK:\n{task}\n\nACCEPTANCE CHECKS (from the planner):\n{_j(plan.output.get('acceptance_checks'))}"
                      f"\nPlanner says playtest needed: {plan.output.get('needs_playtest')}")
         if art is not None:
             qa_prompt += f"\n\nARTIST REPORT:\n{_j(art.output) if art.output else art.error}"
-        qa_prompt += f"\n\nCODER REPORT:\n{_j(coder.output) if coder.output else coder.error}\n\nVerify the task."
+        qa_prompt += f"\n\n{worker.upper()} REPORT:\n{_j(coder.output) if coder.output else coder.error}\n\nVerify the task."
         qa = await agent("qa", qa_prompt)
         verdict = qa.output
         tracer.emit("verdict", "qa", attempt=attempt, verdict=verdict, error=qa.error)
@@ -165,6 +169,7 @@ def _finish_sync(task, tracer, backend, base, results, t0, success, attempts, ve
                    cost_usd=round(sum(x.cost_usd for x in results), 4), seconds=round(time.time() - t0, 1),
                    input_tokens=sum(x.input_tokens + x.cache_read_tokens for x in results),
                    output_tokens=sum(x.output_tokens for x in results),
+                   cache_read_tokens=sum(x.cache_read_tokens for x in results),
                    commit=commit, rolled_back=rolled, qa_verdict=verdict,
                    agents=[{k: v for k, v in asdict(x).items() if k not in ("text", "extra")} for x in results],
                    error=error, question=question, route=route)

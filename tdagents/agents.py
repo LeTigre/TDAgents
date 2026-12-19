@@ -42,6 +42,8 @@ ROLE_TOOLS = {
                "search_memory"]),
     "qa": (["Read", "Glob", "Grep"],
            ["compile_and_read_game_data", "playtest", "preview_prefab", "run_unity_tests", "show_changes"]),
+    "balancer": (["Read", "Glob", "Grep"],
+                 ["compile_and_read_game_data", "edit_game_data", "playtest", "show_changes"]),
     "router": ([], []),
 }
 
@@ -71,6 +73,9 @@ If the task contradicts itself, or cannot be done without a decision only the us
 write the question for the user in blocking_question (name the conflicting requirements) and leave steps empty.
 Use it only for a real conflict; if a reasonable default exists, pick it and say so in the summary.
 Otherwise blocking_question is an empty string.
+worker: who implements the plan. "coder" for code, content and fixed data changes; "balancer" when the goal is
+a measured play result (win/lose, lives left, difficulty for a strong or weak player) and the right numbers
+must be found by playing, not given in the task.
 If SIMILAR PAST TASKS are given, reuse what worked there (paths, edit ops, pitfalls), but plan for THIS task.
 search_memory finds more past tasks or the C# code that implements something (kind="code").""",
     "artist": COMMON + """
@@ -105,6 +110,18 @@ data use edit_game_data. A new tower or enemy = duplicate an existing prefab wit
 (op duplicate_prefab), change its stats, and for towers add an entry to TowerPlacer.towers (resize + set
 name/prefab/cost). When done, call compile_and_read_game_data and make sure there are no compile errors
 and the data matches the task. Then report what you changed.""",
+    "balancer": COMMON + """
+You are the BALANCER. You tune game numbers until a measured play result is in the target band. The game
+has no randomness in the bot, so one playtest per setting is a measurement (bot_skill 1 = good player who spends all gold on
+towers, 0.5 = weaker player who spends half). Work like an experiment:
+1. Read the game data (waves, enemy stats, tower costs, start gold) and MEASURE first: playtest for every
+   bot_skill the task names. Write the numbers down.
+2. Change ONE lever per step, with a size you can justify from the measurement (e.g. +20% health
+   multiplier on the last 3 waves, +2 enemies in a group). Prefer the levers the task allows; never
+   touch what it forbids.
+3. Re-measure. Keep a table: step, change, outcome and lives per bot_skill. Stop when every target holds.
+   At most 8 playtests in total; if you run out, leave the best setting found and say so.
+4. Finish with compile_and_read_game_data (no compile errors) and report the table in your summary.""",
     "qa": COMMON + """
 You are QA. Independently verify that the task is really done: check the diff (show_changes), the game data,
 that everything compiles, and run playtest when the task affects gameplay or new content (look at least at
@@ -119,9 +136,10 @@ since the task started: use it to confirm that nothing else changed. Set redo_ar
 
 SCHEMAS = {
     "planner": {"type": "object", "additionalProperties": False,
-                "required": ["summary", "steps", "acceptance_checks", "needs_playtest", "art_brief", "blocking_question"],
+                "required": ["summary", "steps", "acceptance_checks", "needs_playtest", "art_brief", "blocking_question", "worker"],
                 "properties": {"summary": {"type": "string"}, "art_brief": {"type": "string"},
                                "blocking_question": {"type": "string"},
+                               "worker": {"type": "string", "enum": ["coder", "balancer"]},
                                "steps": {"type": "array", "items": {"type": "string"}},
                                "acceptance_checks": {"type": "array", "items": {"type": "string"}},
                                "needs_playtest": {"type": "boolean"}}},
@@ -137,6 +155,17 @@ SCHEMAS = {
               "properties": {"summary": {"type": "string"},
                              "changed_files": {"type": "array", "items": {"type": "string"}},
                              "compiles": {"type": "boolean"}}},
+    "balancer": {"type": "object", "additionalProperties": False,
+                 "required": ["summary", "changed_files", "compiles", "measurements"],
+                 "properties": {"summary": {"type": "string"},
+                                "changed_files": {"type": "array", "items": {"type": "string"}},
+                                "compiles": {"type": "boolean"},
+                                "measurements": {"type": "array", "items": {
+                                    "type": "object", "additionalProperties": False,
+                                    "required": ["step", "change", "bot_skill", "outcome", "lives_left"],
+                                    "properties": {"step": {"type": "integer"}, "change": {"type": "string"},
+                                                   "bot_skill": {"type": "number"}, "outcome": {"type": "string"},
+                                                   "lives_left": {"type": "integer"}}}}}},
     "qa": {"type": "object", "additionalProperties": False,
            "required": ["passed", "checks", "problems", "redo_art"],
            "properties": {"passed": {"type": "boolean"}, "redo_art": {"type": "boolean"},
@@ -153,7 +182,7 @@ from .router import CLASSIFY_PROMPT as _ROUTER_PROMPT, SCHEMA as _ROUTER_SCHEMA 
 PROMPTS["router"] = _ROUTER_PROMPT
 SCHEMAS["router"] = _ROUTER_SCHEMA
 
-MAX_TURNS = {"router": 2, "planner": 25, "artist": 35, "coder": 60, "qa": 30}
+MAX_TURNS = {"router": 2, "balancer": 60, "planner": 25, "artist": 35, "coder": 60, "qa": 30}
 
 ALL_MCP_TOOLS = sorted({t for _, tools in ROLE_TOOLS.values() for t in tools})
 

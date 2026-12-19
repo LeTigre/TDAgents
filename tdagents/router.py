@@ -17,20 +17,21 @@ TIERS = [HAIKU, SONNET, OPUS]
 # difficulty -> models per role. Planner and QA decide what "done" means, so they get the stronger model
 # earlier than the coder; data edits are cheap and well covered by tools.
 ROUTES = {
-    "easy":   {"planner": HAIKU,  "artist": HAIKU,  "coder": HAIKU,  "qa": HAIKU},
-    "medium": {"planner": SONNET, "artist": HAIKU,  "coder": HAIKU,  "qa": SONNET},
-    "hard":   {"planner": SONNET, "artist": SONNET, "coder": SONNET, "qa": SONNET},
+    "easy":   {"planner": HAIKU,  "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "qa": HAIKU},
+    "medium": {"planner": SONNET, "artist": HAIKU,  "coder": HAIKU,  "balancer": HAIKU,  "qa": SONNET},
+    "hard":   {"planner": SONNET, "artist": SONNET, "coder": SONNET, "balancer": SONNET, "qa": SONNET},
 }
 
 CLASSIFY_PROMPT = """You route tasks for a team of agents that changes a Unity Tower Defence game.
 Classify the task. kind: data (numbers in scene/prefab data), content (new tower/enemy/wave from existing parts),
-code (new C# logic), bugfix (find and fix a bug), art (new images/look), judgement (the request is unclear or
+code (new C# logic), bugfix (find and fix a bug), art (new images/look), balance (tune numbers until a
+measured play result is reached: too easy/hard, win rate, lives left), judgement (the request is unclear or
 contradicts itself). difficulty: easy (one or two values), medium (several related changes or one small code
 change), hard (new mechanic across C# + data + UI, a bug without a hint where it is, or anything risky).
 Do not read files, answer from the task text."""
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["kind", "difficulty", "reason"],
-          "properties": {"kind": {"type": "string", "enum": ["data", "content", "code", "bugfix", "art", "judgement"]},
+          "properties": {"kind": {"type": "string", "enum": ["data", "content", "code", "bugfix", "art", "balance", "judgement"]},
                          "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
                          "reason": {"type": "string"}}}
 
@@ -55,7 +56,7 @@ def plan_models(difficulty: str, kind: str) -> dict:
     return m
 
 
-def escalate(models: dict, role: str = "coder") -> dict:
+def escalate(models: dict, role: str = "coder") -> dict:  # also used for the balancer
     """One tier up for a role after QA rejected the attempt (Haiku -> Sonnet -> Opus)."""
     m = dict(models)
     cur = m.get(role, HAIKU)
@@ -70,9 +71,14 @@ _ART = re.compile(r"\b(texture|look|art|icon|image|material|skin|model)\b", re.I
 _NEW = re.compile(r"\b(add|new|create)\b", re.I)
 
 
+_BALANCE = re.compile(r"\b(balance|retune|too easy|too hard|lives left|bot_skill|win rate)\b", re.I)
+
+
 def classify_keywords(task: str) -> tuple[str, str, str]:
     words = len(task.split())
-    if _BUG.search(task) and re.search(r"\b(bug|fix)\b", task, re.I):
+    if _BALANCE.search(task):
+        return "balance", "hard" if words > 40 else "medium", "balance words"
+    if re.search(r"\b(bug report|fix|fixed|broken)\b", task, re.I):
         return "bugfix", "hard" if words > 25 else "medium", "bug report"
     if _ART.search(task) and re.search(r"\b(generate|texture|art|look)\b", task, re.I):
         return "art", "medium", "art words"

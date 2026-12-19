@@ -145,19 +145,22 @@ class UnityBackend:
         return res
 
     def playtest(self, bot: bool = True, max_game_seconds: int = 600, shots: str = "20,90",
-                 timescale: float = 6, rebuild: bool = True) -> dict:
-        """Build the player, run it hidden with the AgentProbe bot, return state.json."""
-        if rebuild:
+                 timescale: float = 6, rebuild: bool = True, bot_skill: float = 1.0) -> dict:
+        """Build the player (skipped when nothing in Assets changed since the last build), run it hidden
+        with the AgentProbe bot, return state.json."""
+        app0 = self.ws / "Builds" / "TD.app"
+        if rebuild and not (getattr(self, "_built_key", None) == self._state_key() and app0.exists()):
             b = self.build()
             if not b["ok"]:
                 return {"ok": False, "stage": "build", "build": b}
+            self._built_key = self._state_key()
         app = self.ws / "Builds" / "TD.app"
         run_dir = self.out / f"probe-{int(time.time() * 1000)}"
         run_dir.mkdir()
         cmd = ["open", "-g", "-j", "-n", "-W", str(app), "--args",
                "-agentprobe", str(run_dir), "-probe-bot", "on" if bot else "off",
                "-probe-maxtime", str(max_game_seconds), "-probe-shots", shots,
-               "-probe-timescale", str(timescale),
+               "-probe-timescale", str(timescale), "-probe-bot-skill", str(bot_skill),
                "-screen-fullscreen", "0", "-screen-width", "1280", "-screen-height", "720",
                "-logFile", str(run_dir / "player.log")]
         t0 = time.time()

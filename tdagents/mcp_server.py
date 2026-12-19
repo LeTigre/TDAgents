@@ -72,13 +72,16 @@ def edit_game_data(edits: list[dict]) -> str:
 
 
 @mcp.tool()
-def playtest(bot: bool = True, max_game_seconds: int = 600) -> str:
-    """Build the macOS player (~1-3 min) and run it hidden at 6x speed. With bot=true a simple bot
-    places LV1 towers next to the path whenever it has gold; with bot=false nobody builds towers.
+def playtest(bot: bool = True, max_game_seconds: int = 600, bot_skill: float = 1.0) -> str:
+    """Build the macOS player (~1-3 min; skipped if nothing changed since the last build) and run it hidden
+    at 6x speed. With bot=true a simple bot places LV1 towers next to the path whenever it has gold; with
+    bot=false nobody builds towers. bot_skill = the share of its gold the bot spends on towers: 1 = all of it
+    as soon as it can (a good player), 0.5 = only half (a weaker player). The bot has no randomness: the same
+    game data always gives the same result.
     Waves start back to back. Returns state JSON: outcome (victory/defeat/timeout), wave reached,
     lives left, kills, leaks, spawned enemies per type, runtime errors/exceptions, events, and
     paths of PNG screenshots (open them with the Read tool to look at the game)."""
-    return _short(backend.playtest(bot=bot, max_game_seconds=max_game_seconds))
+    return _short(backend.playtest(bot=bot, max_game_seconds=max_game_seconds, bot_skill=bot_skill))
 
 
 @mcp.tool()

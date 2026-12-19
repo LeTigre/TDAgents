@@ -30,6 +30,8 @@ public class AgentProbe : MonoBehaviour
 
     string dir;
     float timeScale, maxTime;
+    float botSkill = 1f;   // share of its gold the bot spends on towers: 1 = everything, 0.5 = half (a weaker player)
+    int botSpent;
     bool bot;
     List<float> shotTimes;
     readonly List<string> errors = new List<string>();
@@ -56,7 +58,8 @@ public class AgentProbe : MonoBehaviour
         timeScale = float.Parse(Arg("-probe-timescale", "6"), inv);
         maxTime = float.Parse(Arg("-probe-maxtime", "600"), inv);
         bot = Arg("-probe-bot", "on") == "on";
-        shotTimes = Arg("-probe-shots", "20,90").Split(',').Select(s => float.Parse(s, inv)).OrderBy(x => x).ToList();
+        botSkill = Mathf.Clamp(float.Parse(Arg("-probe-bot-skill", "1"), inv), 0.1f, 1f);
+        shotTimes = Arg("-probe-shots", "20,90").Split(',').Where(s => s.Trim().Length > 0).Select(s => float.Parse(s, inv)).OrderBy(x => x).ToList();
         Application.logMessageReceived += (msg, stack, type) =>
         {
             if ((type == LogType.Error || type == LogType.Exception || type == LogType.Assert) && errors.Count < 30)
@@ -131,13 +134,14 @@ public class AgentProbe : MonoBehaviour
         }
         if (lv1.Count == 0) return;
         int idx = lv1[nextType % lv1.Count];
-        if (placer.Gold < placer.Cost(idx)) return;
+        int cost = placer.Cost(idx);
+        if (placer.Gold < cost || botSpent + cost > botSkill * (placer.Gold + botSpent)) return;
         fSelected.SetValue(placer, idx);
         foreach (var c in cells)
         {
             if (!placer.CanBuild(c, out _)) continue;
             mPlace.Invoke(placer, new object[] { c });
-            placed++; nextType++;
+            placed++; nextType++; botSpent += cost;
             events.Add($"t={Time.time:0} bot placed tower #{idx} at {c}, gold left {placer.Gold}");
             break;
         }
@@ -189,6 +193,7 @@ public class AgentProbe : MonoBehaviour
             sb.Append(",\"lives_left\":").Append(spawner.Lives);
         }
         if (placer != null) sb.Append(",\"gold_left\":").Append(placer.Gold);
+        sb.Append(",\"bot_skill\":").Append(bot ? botSkill.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "null");
         sb.Append(",\"towers_placed_by_bot\":").Append(placed).Append(",\"kills\":").Append(kills).Append(",\"leaks\":").Append(leaked);
         sb.Append(",\"spawned\":{").Append(string.Join(",", spawnedByType.Select(kv => Q(kv.Key) + ":" + kv.Value))).Append('}');
         sb.Append(",\"errors\":[").Append(string.Join(",", errors.Select(Q))).Append(']');

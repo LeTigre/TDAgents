@@ -110,6 +110,7 @@ async def run_eval(task_ids: list[str] | None, label: str, attempts: int, memory
         row = {"task": task.id, "kind": task.kind, "difficulty": task.difficulty, "passed": passed,
                "qa_passed": qa_passed, "attempts": res.attempts, "cost_usd": res.cost_usd,
                "seconds": res.seconds, "input_tokens": res.input_tokens, "output_tokens": res.output_tokens,
+               "cache_read_tokens": res.cache_read_tokens,
                "checks": checks, "agents": res.agents, "error": res.error, "grade_seconds": grade_s,
                "question": res.question, "route": res.route}
         rows.append(row)
@@ -136,6 +137,8 @@ def summarize(rows, eval_id):
         "median_minutes": round(statistics.median(r["seconds"] for r in rows) / 60, 1) if n else 0,
         "total_minutes": round(sum(r["seconds"] for r in rows) / 60, 1),
         "tokens_in": sum(r["input_tokens"] for r in rows), "tokens_out": sum(r["output_tokens"] for r in rows),
+        # input tokens served from the prompt cache (system prompt, tool list, earlier turns): ~10% of the price
+        "cache_share": round(sum(r.get("cache_read_tokens", 0) for r in rows) / max(1, sum(r["input_tokens"] for r in rows)), 3),
         "first_try": sum(1 for r in ok if r["attempts"] == 1),
         "qa_agreement": round(sum(r["qa_passed"] == r["passed"] for r in rows) / n, 3) if n else 0,
         "qa_false_accepts": sum(1 for r in rows if r["qa_passed"] and not r["passed"]),
@@ -148,7 +151,8 @@ def report_md(s, rows) -> str:
            f"{s['first_try']} on the first attempt. Total cost ${s['total_cost_usd']} "
            f"(${s['cost_per_task_usd']} per task), median {s['median_minutes']} min per task. "
            f"QA agreed with the independent grader in {s['qa_agreement'] * 100:.0f}% of tasks, "
-           f"false accepts: {s['qa_false_accepts']}.", "",
+           f"false accepts: {s['qa_false_accepts']}. {s['cache_share'] * 100:.0f}% of input tokens came from the "
+           f"prompt cache.", "",
            "| task | kind | difficulty | result | QA verdict | attempts | cost | time | tokens in/out |",
            "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:

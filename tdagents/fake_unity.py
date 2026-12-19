@@ -150,7 +150,22 @@ class FakeBackend:
     def build(self) -> dict:
         return {"ok": True, "result": "Succeeded", "seconds": 0}
 
-    def playtest(self, bot: bool = True, max_game_seconds: int = 600, **_) -> dict:
+    def _balance_numbers(self, data) -> tuple[float, float]:
+        """Toy economy for the balance loop: total enemy health against what the bot can buy."""
+        enemy = lambda p: (data["prefabs"].get(p) or {}).get("Enemy") or {}
+        power = income = 0.0
+        for w in data["WaveSpawner"]["waves"]:
+            for g in w["groups"]:
+                e = enemy(g["prefab"])
+                power += g["count"] * e.get("maxHealth", 100) * g.get("healthMultiplier", 1)
+                income += g["count"] * e.get("reward", 10)
+        lv1 = [t["cost"] for t in data["TowerPlacer"]["towers"] if "LV2" not in t["name"]] or [50]
+        return power, (data["TowerPlacer"].get("gold", 300) + income) / (sum(lv1) / len(lv1))
+
+    def playtest(self, bot: bool = True, max_game_seconds: int = 600, bot_skill: float = 1.0, **_) -> dict:
+        """No game runs here. With the bot, lives left come from a toy model: the ratio of enemy health
+        to the towers the bot can afford (calibrated so the untouched game is an easy win with 20 lives,
+        and a weak bot, bot_skill 0.5, still wins with about half). Enough to test the balance loop in CI."""
         self.calls.append("playtest")
         waves = self.data["WaveSpawner"]["waves"]
         spawned: dict[str, int] = {}
@@ -158,9 +173,15 @@ class FakeBackend:
             for g in w["groups"]:
                 name = g["prefab"].split("/")[-1].replace(".prefab", "")
                 spawned[name] = spawned.get(name, 0) + g["count"]
-        return {"ok": True, "outcome": "victory" if bot else "defeat", "wave_reached": len(waves),
-                "wave_count": len(waves), "lives_left": 20 if bot else 0, "spawned": spawned, "errors": [],
-                "screenshots": []}
+        lives = 0
+        if bot:
+            p0, t0 = self._balance_numbers(self._commits["baseline"])
+            p, t = self._balance_numbers(self.data)
+            ratio = 0.5 * (p / p0) / ((t / t0) * max(0.1, min(1.0, bot_skill)))
+            lives = max(0, min(20, round(20 * (1.5 - ratio))))
+        return {"ok": True, "outcome": "victory" if lives > 0 else "defeat", "wave_reached": len(waves),
+                "wave_count": len(waves), "lives_left": lives, "bot_skill": bot_skill if bot else None,
+                "spawned": spawned, "errors": [], "screenshots": []}
 
     def run_tests(self, test_filter=None) -> dict:
         return {"ok": True, "passed": 0, "total": 0, "cases": []}

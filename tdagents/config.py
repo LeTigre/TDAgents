@@ -21,5 +21,6 @@ MODELS = {
     "planner": os.environ.get("TD_MODEL_PLANNER", "claude-opus-5-5"),
     "artist": os.environ.get("TD_MODEL_ARTIST", "claude-opus-5-5"),
     "coder": os.environ.get("TD_MODEL_CODER", "claude-opus-5-5"),
+    "balancer": os.environ.get("TD_MODEL_BALANCER", "claude-opus-5-5"),
     "qa": os.environ.get("TD_MODEL_QA", "claude-opus-5-5"),
 }

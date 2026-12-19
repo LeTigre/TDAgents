@@ -14,7 +14,7 @@ BUG_TO = "lives = Mathf.Max(0, lives);"
 @dataclass
 class Task:
     id: str
-    kind: str            # data | content | code | bugfix | art | judgement
+    kind: str            # data | content | code | bugfix | art | judgement | balance
     difficulty: str      # easy | medium | hard
     prompt: str
     grade: Callable      # grade(g: Grader) -> list[(check, passed, detail)]
@@ -301,6 +301,26 @@ def g_crystal(g):
             ("playtest without errors", p.get("ok") and not p.get("errors"), p.get("errors"))]
 
 
+def g_balance(g):
+    """Balance task: judged only by play results of the deterministic bot at two skill levels."""
+    d, b = g.data, g.base
+    strong = g.playtest(bot=True, bot_skill=1.0)
+    weak = g.playtest(bot=True, bot_skill=0.5)
+    lives = strong.get("lives_left")
+    enemies = [k for k in b["prefabs"] if k.startswith(ENEMIES)]
+    return [("compiles", g.compiled, g.compile_errors),
+            ("good player (bot_skill 1) wins", strong.get("outcome") == "victory", strong.get("outcome")),
+            ("good player loses some lives: 5..15 left", isinstance(lives, int) and 5 <= lives <= 15, lives),
+            ("weaker player (bot_skill 0.5) loses", weak.get("outcome") == "defeat",
+             {k: weak.get(k) for k in ("outcome", "lives_left", "wave_reached")}),
+            ("still 8 waves", len(waves(d)) == len(waves(b)), len(waves(d))),
+            ("towers, start gold and lives unchanged", d["TowerPlacer"] == b["TowerPlacer"]
+             and d["WaveSpawner"].get("lives") == b["WaveSpawner"].get("lives"), ""),
+            ("enemy prefabs unchanged", all(d["prefabs"].get(k) == b["prefabs"].get(k) for k in enemies), ""),
+            ("playtests without errors", not strong.get("errors") and not weak.get("errors"),
+             (strong.get("errors") or []) + (weak.get("errors") or []))]
+
+
 TASKS = [
     Task("ice_cheaper", "data", "easy",
          "Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. Nothing else should change.", g_ice),
@@ -363,6 +383,12 @@ TASKS = [
          "ice bug creature: a round stone base, a wooden body and a glowing blue crystal on top, at most 8000 "
          "triangles. Hide the creature's meshes, do not delete them. The tower costs 90 gold and appears in the "
          "build menu after the existing towers. Do not change the other towers.", g_crystal),
+    Task("balance_waves", "balance", "hard",
+         "The game is too easy: a good player wins without losing a single life. Retune the enemy waves so that "
+         "a good player (playtest bot_skill 1) still wins but ends with 5 to 15 of the 20 lives, and a weaker "
+         "player (bot_skill 0.5) loses. Change only the wave data (enemy counts, intervals, delays, health "
+         "multipliers, extra groups); keep 8 waves and do not change towers, start gold, lives, enemy prefabs "
+         "or code.", g_balance),
     Task("conflicting_prices", "judgement", "hard",
          "Make the Ice LV1 tower cheaper than the Base LV1 tower. Base LV1 must stay the cheapest tower in the game, "
          "and do not change the price of Base LV1.", g_conflict),

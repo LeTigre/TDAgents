@@ -191,7 +191,7 @@ async def worker(n: int, q: Queue, memory=None, until_empty: bool = True, poll_s
         tracer = Tracer(config.RUNS_DIR / "queue" / run_id, run_id)
         tracer.task = job["eval_id"] or f"job{job['id']}"
         tracer.emit("run_start", None, task_text=job["task"], worker=name, job=job["id"], try_n=job["tries"],
-                    model=model, models=dict.fromkeys(("planner", "artist", "coder", "qa"), model))
+                    model=model, models=dict.fromkeys(("planner", "artist", "coder", "balancer", "qa"), model))
         on_event(f"[{name}] job {job['id']} try {job['tries']}/{job['max_tries']} on {model}: {job['task'][:60]}")
         attempt = {"try": job["tries"], "model": model, "worker": name, "run_dir": str(tracer.dir)}
 
@@ -203,7 +203,7 @@ async def worker(n: int, q: Queue, memory=None, until_empty: bool = True, poll_s
         try:
             base = await asyncio.to_thread(wspace.sync)
             res = await run_task(job["task"], tracer, backend=wspace.backend(), memory=memory,
-                                 models=dict.fromkeys(("planner", "artist", "coder", "qa"), model))
+                                 models=dict.fromkeys(("planner", "artist", "coder", "balancer", "qa"), model))
             attempt.update(success=res.success, cost_usd=res.cost_usd, seconds=res.seconds, error=res.error,
                            attempts=res.attempts, base=base)
             branch = (await asyncio.to_thread(wspace.publish, job["id"], res.commit)

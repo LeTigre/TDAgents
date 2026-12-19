@@ -61,13 +61,15 @@ def render(events: list[dict], run_dir: Path, title: str = "Agent run") -> str:
     cost = sum(e.get("cost_usd", 0) for e in ends)
     tin = sum(e.get("input_tokens", 0) + e.get("cache_read_tokens", 0) for e in ends)
     tout = sum(e.get("output_tokens", 0) for e in ends)
+    tcache = sum(e.get("cache_read_tokens", 0) for e in ends)
     task_end = [e for e in events if e["kind"] == "task_end"]
     status = ("<span class=ok>SUCCESS</span>" if task_end and task_end[-1].get("success")
               else "<span class=bad>FAILED</span>" if task_end else "running")
     task_text = next((e.get("task_text") for e in events if e.get("task_text")), "")
     h = [f"<header><h1>{_e(title)}</h1><div>{_e(task_text)}</div><div class=kpis>"]
     for label, val in [("result", status), ("time", f"{total / 60:.1f} min"), ("cost", f"${cost:.2f}"),
-                       ("input tokens", f"{tin:,}"), ("output tokens", f"{tout:,}"),
+                       ("input tokens", f"{tin:,}"), ("from cache", f"{tcache / tin * 100:.0f}%" if tin else "-"),
+                       ("output tokens", f"{tout:,}"),
                        ("tool calls", sum(1 for e in events if e["kind"] == "tool_call")),
                        ("agent runs", len(ends))]:
         h.append(f"<div class=kpi><b>{val}</b><span>{label}</span></div>")
