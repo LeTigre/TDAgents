@@ -262,6 +262,33 @@ The Unity data dump, the project clone and git ran synchronously inside asyncio 
 now run in a thread (`asyncio.to_thread`), and a test checks that two workers' slow calls overlap. Fallback to
 Sonnet and retries after a crash are covered by tests on the fake backend.
 
+#### Events instead of polling
+
+Every change of a job's state writes an event into the same file, in the same transaction as the change
+(transactional outbox): `job.queued`, `job.claimed`, `job.retry`, `job.done`, `job.failed`, `job.lease_expired`.
+So the event log cannot disagree with the jobs table. Code: [tdagents/events.py](tdagents/events.py).
+
+- An idle worker sleeps until an event arrives and takes a new job within a fraction of a second (`test_idle_worker_wakes_on_the_event_not_on_a_timer` requires under 0.5 s
+  with the safety re-check set to 30 s). The re-check only catches jobs another process wrote straight into the file.
+- Webhooks (Slack, CI, a dashboard) get every event at least once and in order. Each subscriber's cursor is
+  stored in the database and moves only after a 2xx answer, so after an outage or a restart delivery resumes where
+  it stopped. Receivers drop duplicates by the `X-TD-Event-Id` header.
+- `GET /events` on the queue server is a live Server-Sent Events stream for a browser or `curl`.
+
+The queue server takes jobs with `POST /jobs`; `taskqueue add` sends to it when it runs and writes the file when not.
+
+```bash
+.venv/bin/python -m tdagents.taskqueue serve -n 2 --webhook ci=https://example.com/hook
+.venv/bin/python -m tdagents.taskqueue add "Make the Ice LV1 tower cost 60"
+curl -N http://127.0.0.1:8792/events
+```
+
+`scripts/queue_events_demo.sh` runs it without Claude or Unity (scripted agents on the fake game): three jobs
+posted over HTTP, both workers took theirs in the same second, QA rejected one and it was retried on the next model
+of the chain (model names are only labels in the demo), and the webhook answered 500 twice, then got all 11 events
+in order. Output: [reports/queue_events_demo/](reports/queue_events_demo/server.log). The queue server has not
+run on real Unity yet; its workers are the same ones as in the live run above.
+
 ### Memory
 
 [tdagents/memory.py](tdagents/memory.py) stores finished tasks (request, plan, changed files, QA problems,

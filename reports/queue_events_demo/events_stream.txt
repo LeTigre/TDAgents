@@ -1,0 +1,68 @@
+: keep-alive
+
+id: 1
+event: job.queued
+data: {"id": 1, "ts": 1797718324.6411881, "type": "job.queued", "job_id": 1, "data": {"task": "Make the Ice LV1 tower cost 60", "models": ["claude-haiku-5-5", "claude-sonnet-5-5"], "priority": 0, "eval_id": null}}
+
+: keep-alive
+
+id: 2
+event: job.claimed
+data: {"id": 2, "ts": 1797718324.642275, "type": "job.claimed", "job_id": 1, "data": {"worker": "w1-12e6", "model": "claude-haiku-5-5", "try": 1, "max_tries": 2}}
+
+: keep-alive
+
+id: 3
+event: job.queued
+data: {"id": 3, "ts": 1797718324.725037, "type": "job.queued", "job_id": 2, "data": {"task": "Make the Ice LV1 tower cost 60, urgent", "models": ["claude-haiku-5-5", "claude-sonnet-5-5"], "priority": 5, "eval_id": null}}
+
+: keep-alive
+
+id: 4
+event: job.claimed
+data: {"id": 4, "ts": 1797718324.726354, "type": "job.claimed", "job_id": 2, "data": {"worker": "w2-deb9", "model": "claude-haiku-5-5", "try": 1, "max_tries": 2}}
+
+: keep-alive
+
+id: 5
+event: job.queued
+data: {"id": 5, "ts": 1797718324.808265, "type": "job.queued", "job_id": 3, "data": {"task": "Make the Ice LV1 tower cost 60 again", "models": ["claude-haiku-5-5", "claude-sonnet-5-5"], "priority": 0, "eval_id": null}}
+
+: keep-alive
+
+id: 6
+event: job.done
+data: {"id": 6, "ts": 1797718326.54414, "type": "job.done", "job_id": 2, "data": {"branch": "queue/job-2", "try": 1, "model": "claude-haiku-5-5", "worker": "w2-deb9", "seconds": 1.8, "cost_usd": 0}}
+
+: keep-alive
+
+id: 7
+event: job.claimed
+data: {"id": 7, "ts": 1797718326.545393, "type": "job.claimed", "job_id": 3, "data": {"worker": "w2-deb9", "model": "claude-haiku-5-5", "try": 1, "max_tries": 2}}
+
+: keep-alive
+
+id: 8
+event: job.done
+data: {"id": 8, "ts": 1797718328.360141, "type": "job.done", "job_id": 3, "data": {"branch": "queue/job-3", "try": 1, "model": "claude-haiku-5-5", "worker": "w2-deb9", "seconds": 1.8, "cost_usd": 0}}
+
+: keep-alive
+
+id: 9
+event: job.retry
+data: {"id": 9, "ts": 1797718328.872863, "type": "job.retry", "job_id": 1, "data": {"error": "QA did not accept the work", "backoff_s": 0, "next_model": "claude-sonnet-5-5", "try": 1, "model": "claude-haiku-5-5", "worker": "w1-12e6", "seconds": 4.2, "cost_usd": 0}}
+
+: keep-alive
+
+id: 10
+event: job.claimed
+data: {"id": 10, "ts": 1797718328.890718, "type": "job.claimed", "job_id": 1, "data": {"worker": "w1-12e6", "model": "claude-sonnet-5-5", "try": 2, "max_tries": 2}}
+
+: keep-alive
+
+id: 11
+event: job.done
+data: {"id": 11, "ts": 1797718330.7059488, "type": "job.done", "job_id": 1, "data": {"branch": "queue/job-1", "try": 2, "model": "claude-sonnet-5-5", "worker": "w1-12e6", "seconds": 1.8, "cost_usd": 0}}
+
+: keep-alive
+

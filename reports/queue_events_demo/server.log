@@ -1,0 +1,20 @@
+queue server: http://127.0.0.1:8792  POST /jobs, GET /events (live), GET /jobs; 2 workers, Ctrl+C to stop
+#1    00:12:04  job.queued        job 1  'Make the Ice LV1 tower cost 60' chain=haiku-5-5>sonnet-5-5
+#2    00:12:04  job.claimed       job 1  w1-12e6 try 1 on haiku-5-5
+[w1-12e6] job 1 try 1/2 on claude-haiku-5-5: Make the Ice LV1 tower cost 60
+#3    00:12:04  job.queued        job 2  'Make the Ice LV1 tower cost 60, urgent' chain=haiku-5-5>sonnet-5-5
+#4    00:12:04  job.claimed       job 2  w2-deb9 try 1 on haiku-5-5
+[w2-deb9] job 2 try 1/2 on claude-haiku-5-5: Make the Ice LV1 tower cost 60, urgent
+#5    00:12:04  job.queued        job 3  'Make the Ice LV1 tower cost 60 again' chain=haiku-5-5>sonnet-5-5
+#6    00:12:06  job.done          job 2  queue/job-2 $0.000
+[w2-deb9] job 2 -> done
+#7    00:12:06  job.claimed       job 3  w2-deb9 try 1 on haiku-5-5
+[w2-deb9] job 3 try 1/2 on claude-haiku-5-5: Make the Ice LV1 tower cost 60 again
+#8    00:12:08  job.done          job 3  queue/job-3 $0.000
+[w2-deb9] job 3 -> done
+#9    00:12:08  job.retry         job 1  try 1 failed, next on sonnet-5-5
+[w1-12e6] job 1 -> queued (QA did not accept the work)
+#10   00:12:08  job.claimed       job 1  w1-12e6 try 2 on sonnet-5-5
+[w1-12e6] job 1 try 2/2 on claude-sonnet-5-5: Make the Ice LV1 tower cost 60
+#11   00:12:10  job.done          job 1  queue/job-1 $0.000
+[w1-12e6] job 1 -> done

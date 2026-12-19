@@ -1,0 +1,13 @@
+00:12:04  500  event #1 job.queued job 1
+00:12:05  500  event #1 job.queued job 1
+00:12:07  200  event #1 job.queued job 1
+00:12:07  200  event #2 job.claimed job 1
+00:12:07  200  event #3 job.queued job 2
+00:12:07  200  event #4 job.claimed job 2
+00:12:07  200  event #5 job.queued job 3
+00:12:07  200  event #6 job.done job 2
+00:12:07  200  event #7 job.claimed job 3
+00:12:08  200  event #8 job.done job 3
+00:12:08  200  event #9 job.retry job 1
+00:12:08  200  event #10 job.claimed job 1
+00:12:10  200  event #11 job.done job 1

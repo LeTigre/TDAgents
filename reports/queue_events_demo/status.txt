@@ -1,0 +1,8 @@
+  id  status   tries  model now/chain                         cost    branch / error
+  --  -------  -----  ------------------------------------    ------  --------------
+   1  done     2/2    sonnet-5-5 (haiku-5-5 > sonnet-5-5)   $0.00   queue/job-1
+      Make the Ice LV1 tower cost 60
+   2  done     1/2    haiku-5-5 (haiku-5-5 > sonnet-5-5)    $0.00   queue/job-2
+      Make the Ice LV1 tower cost 60, urgent
+   3  done     1/2    haiku-5-5 (haiku-5-5 > sonnet-5-5)    $0.00   queue/job-3
+      Make the Ice LV1 tower cost 60 again
