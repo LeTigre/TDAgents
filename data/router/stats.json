@@ -1,0 +1,19 @@
+{
+ "rows": 521,
+ "train": 365,
+ "valid": 40,
+ "test": 116,
+ "teacher_agrees_with_cell_kind": 0.889,
+ "teacher_agrees_with_cell_difficulty": 0.754,
+ "labels": {
+  "data": 65,
+  "content": 42,
+  "code": 87,
+  "bugfix": 68,
+  "art": 60,
+  "balance": 66,
+  "level": 67,
+  "judgement": 66
+ },
+ "cost_usd": 1.371
+}

@@ -1,0 +1,22 @@
+{
+ "base_model": "Qwen/Qwen3-1.7B",
+ "iters": 400,
+ "lora_layers": 16,
+ "learning_rate": 0.0001,
+ "batch": 8,
+ "train_examples": 365,
+ "minutes": 35.1,
+ "val_loss_first": 3.896,
+ "val_loss_last": 0.094,
+ "val_loss_curve": [
+  3.896,
+  0.066,
+  0.091,
+  0.091,
+  0.103,
+  0.071,
+  0.136,
+  0.063,
+  0.094
+ ]
+}

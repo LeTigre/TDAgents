@@ -11,7 +11,10 @@ asks a question before anything changes. If QA rejects the work, the team gets t
 attempts the project is rolled back to where it was before the task.
 
 Tasks can go into a queue that several teams work on at once, each in its own copy of the project; a failed try
-on a cheap model is repeated on a stronger one. A router can pick the model for every role from the task itself. Before each task the planner looks up similar past tasks in the
+on a cheap model is repeated on a stronger one. A router can pick the model for every role from the task itself,
+using Haiku or a fine-tuned Qwen3-1.7B that runs on the laptop. The level designer changes the map itself: the
+road the enemies walk, with its terrain paint and the decor along it. A local web page (the playground) starts a
+task and shows the agents working step by step. Before each task the planner looks up similar past tasks in the
 team's memory and sees what worked and what QA complained about.
 
 Ukrainian version with more detail: [README.md](README.md)
@@ -35,7 +38,7 @@ Reports with a full trace per task are in [reports/](reports/model_comparison.md
 Cost is what the Claude Agent SDK reports at API prices.
 
 This set turned out to be easy: all three models solve all of it, so it separates them only on cost and time.
-I added seven harder tasks after these runs; the table will be redone with all 15 tasks:
+I added eight harder tasks after these runs; the table will be redone with all 16 tasks:
 
 | task | what makes it hard | graded by |
 |---|---|---|
@@ -46,6 +49,7 @@ I added seven harder tasks after these runs; the table will be redone with all 1
 | `crystal_tower` | a new tower with a generated 3D model | data, triangle count, playtest |
 | `balance_waves` | make the game harder for a good player but not unwinnable | two bot playtests |
 | `lava_skin` | generated, tileable texture with glow | image facts, data, QA's eyes |
+| `longer_road` | a new map layout: the road, its paint and no-build zones must agree | layout rules, terrain paint per cell, playtest |
 
 All new graders were checked to fail on the untouched game.
 
@@ -178,6 +182,46 @@ itself. It laid out a spiral with 6 turns, looked at the top view and played a g
 |---|---|
 | ![](docs/level_longer_road_top.jpg) | ![](docs/level_longer_road_game.jpg) |
 
+### Fine-tuned router model
+
+The router asks Haiku what kind of task it got and waits 3-4 s for the answer. I fine-tuned a small open model,
+Qwen3-1.7B, to answer the same question on the laptop: LoRA with MLX ([tdagents/finetune.py](tdagents/finetune.py)),
+switched on with `TD_ROUTER=local`.
+
+Data ([scripts/make_router_data.py](scripts/make_router_data.py)): Sonnet wrote requests for every kind and
+difficulty pair in many voices (producer, player, QA, a short chat message, non-native English). The test requests
+come from separate calls with other voices, so the test set is not made of near-copies of training examples. Opus
+labelled every request without knowing which pair it was written for, and the small model learns to copy this
+teacher. Opus agreed with the intended kind for 89% of the requests and with the intended difficulty for 75%; the
+line between medium and hard is blurry for people too. 521 requests in all: 365 to train on, 40 to validate during
+training, 116 to test ([data/router](data/router)). Writing and labelling them cost $1.37.
+
+Training: LoRA rank 8 on the last 16 layers (5M of 1.7B parameters), 400 steps, 35 min on an M1 Max. Validation
+loss fell from 3.9 to 0.07 within 50 steps and stayed between 0.06 and 0.14 after that. The adapter is 20 MB
+([models/router-lora](models/router-lora)).
+
+| method | test set | kind | difficulty | both | same models | median time | $ per 1000 tasks |
+|---|---|---|---|---|---|---|---|
+| keywords | held-out (116) | 43% | 61% | 27% | 51% | <1 ms | 0 |
+| keywords | real eval tasks (16) | 81% | 69% | 62% | 69% | <1 ms | 0 |
+| Qwen3-1.7B, not fine-tuned | held-out (116) | 57% | 66% | 42% | 60% | 395 ms | 0 |
+| Qwen3-1.7B, not fine-tuned | real eval tasks (16) | 69% | 56% | 44% | 56% | 452 ms | 0 |
+| Qwen3-1.7B + LoRA | held-out (116) | 88% | 83% | 75% | 81% | 468 ms | 0 |
+| Qwen3-1.7B + LoRA | real eval tasks (16) | 81% | 62% | 50% | 62% | 496 ms | 0 |
+| Haiku 5.5 (current) | held-out (116) | 85% | 76% | 67% | 75% | 3432 ms | 0.36 |
+| Haiku 5.5 (current) | real eval tasks (16) | 94% | 69% | 62% | 69% | 3304 ms | 0.36 |
+
+"Both" means kind and difficulty both match. "Same models" means the router's table would give every role the same
+model, so the mistake would change nothing. Full numbers: [reports/router_finetune](reports/router_finetune/table.md).
+
+On the 116 held-out requests the fine-tuned model agrees with the teacher more often than Haiku does, 75% against
+67%, and the same model without fine-tuning gets 42%, so the gain comes from the fine-tuning. It answers in half a
+second for free. On the 16 real eval tasks, which I labelled myself, it is weaker than Haiku: 50% against 62%. It
+rates difficulty lower (a bug report with no hint where to look comes out as medium) and twice called a new wave
+"content" instead of "data". Keywords also reach 62% there, but I wrote them while looking at these very tasks, so
+that comparison is not fair. 16 tasks are too few to conclude much, and the teacher's labels differ from mine in
+places. The router therefore still asks Haiku by default.
+
 ### Playground
 
 `python -m tdagents.playground` serves a page at http://127.0.0.1:8790. Type a task or pick an eval task, choose a
@@ -264,6 +308,17 @@ scripts/login.sh && scripts/setup_workspace.sh /path/to/UnityProject
 .venv/bin/python -m tdagents.taskqueue add --eval ice_cheaper,wave3_tanks && .venv/bin/python -m tdagents.taskqueue work -n 2
 ```
 
+The playground (http://127.0.0.1:8790; `--demo` runs without Claude and Unity), and fine-tuning the router
+(`pip install -e ".[finetune]"`, Apple Silicon):
+
+```bash
+.venv/bin/python -m tdagents.playground
+```
+
+```bash
+.venv/bin/python scripts/make_router_data.py && .venv/bin/python -m tdagents.finetune train && .venv/bin/python -m tdagents.finetune eval --haiku
+```
+
 Tests run without Unity, models or network access, the same way they run in GitHub Actions and in the Docker image:
 
 ```bash
@@ -279,6 +334,10 @@ TD_BACKEND=fake .venv/bin/python -m pytest -q
 - 3D models get one texture projected from the front, so the back repeats the front, and Hunyuan3D-2mini makes
   shape only. Round props look fine; a character would not. For seamless tiling the image model draws a slightly
   larger image and the margin is cross-faded into the opposite edge, so the pattern can look doubled in that strip.
-- The artist, the queue, the memory, the router, the balancer and the seven harder tasks came after the
+- The level designer only changes the road inside the 12x8 field: entry and exit in the forest stay where they are,
+  and the road is made of straight legs along cells. No branching roads.
+- The fine-tuned router learned from synthetic requests labelled by Opus. On the real eval tasks it is still weaker
+  than Haiku (see above), so it is off by default.
+- The artist, the queue, the memory, the router, the balancer, the level designer and the eight harder tasks came after the
   three-model eval runs; the full eval has not been re-run with them yet. They were tested live on Haiku with
   single tasks (see above). Failures found along the way: [docs/postmortems.md](docs/postmortems.md).

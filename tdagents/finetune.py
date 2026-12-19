@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -78,20 +79,22 @@ class LocalRouter:
 def train(iters: int = 400, layers: int = 16, lr: float = 1e-4, batch: int = 8) -> dict:
     """LoRA on the last `layers` transformer blocks; prompt tokens are masked, the loss is on the JSON answer."""
     ADAPTER.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, "-m", "mlx_lm", "lora", "--model", BASE_MODEL, "--train", "--data", str(DATA),
-           "--adapter-path", str(ADAPTER), "--iters", str(iters), "--num-layers", str(layers),
+    rel = lambda p: os.path.relpath(p, config.ROOT)       # relative paths: no local folders in the saved config
+    cmd = [sys.executable, "-m", "mlx_lm", "lora", "--model", BASE_MODEL, "--train", "--data", rel(DATA),
+           "--adapter-path", rel(ADAPTER), "--iters", str(iters), "--num-layers", str(layers),
            "--learning-rate", str(lr), "--batch-size", str(batch), "--mask-prompt", "--steps-per-eval", "50",
            "--val-batches", "-1", "--steps-per-report", "25", "--seed", "0", "--max-seq-length", "1024"]
     t0 = time.time()
-    p = subprocess.run(cmd, capture_output=True, text=True)
-    log = p.stdout + p.stderr
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=config.ROOT)
+    log = re.sub(r"\x1b\[[0-9;]*m", "", p.stdout + p.stderr).replace("\r", "\n").replace(str(config.ROOT) + "/", "")
     (ADAPTER / "train.log").write_text(log)
     if p.returncode:
         raise RuntimeError(log[-3000:])
-    val = [float(l.split("Val loss")[1].split(",")[0]) for l in log.splitlines() if "Val loss" in l]
+    val = [float(m) for m in re.findall(r"^\s*\d+\s+val\s+([\d.]+)", log, re.M)]
     info = {"base_model": BASE_MODEL, "iters": iters, "lora_layers": layers, "learning_rate": lr, "batch": batch,
             "train_examples": sum(1 for _ in (DATA / "train.jsonl").open()), "minutes": round((time.time() - t0) / 60, 1),
-            "val_loss_first": val[0] if val else None, "val_loss_last": val[-1] if val else None}
+            "val_loss_first": val[0] if val else None, "val_loss_last": val[-1] if val else None,
+            "val_loss_curve": val}
     (ADAPTER / "train_info.json").write_text(json.dumps(info, indent=1))
     return info
 
@@ -141,7 +144,22 @@ async def _run_haiku(rows, conc: int = 4):
     return out
 
 
-def evaluate(with_haiku: bool = False) -> dict:
+def haiku_scores(out_dir: Path) -> dict:
+    """Haiku on both test sets (a few cents); saved so the local models can be re-measured without paying again."""
+    res_all = {}
+    for name, rows in test_sets().items():
+        res = asyncio.run(_run_haiku(rows))
+        s = _score(rows, [x[0] for x in res], [x[1] for x in res])
+        s["usd_per_1000"] = round(sum(x[2] for x in res) / len(res) * 1000, 2)
+        s["fell_back_to_keywords"] = sum(x[3] != "llm" for x in res)
+        s["predictions"] = [list(x[0]) for x in res]
+        res_all[name] = s
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "haiku.json").write_text(json.dumps(res_all, indent=1))
+    return res_all
+
+
+def evaluate(with_haiku: bool = False, out_dir: Path | None = None) -> dict:
     sets = test_sets()
     report: dict = {"base_model": BASE_MODEL, "sets": {k: len(v) for k, v in sets.items()}, "methods": {}}
     methods = report["methods"]
@@ -154,15 +172,10 @@ def evaluate(with_haiku: bool = False) -> dict:
             preds, ms = _run_local(r_, rows)
             methods.setdefault(label, {})[name] = {**_score(rows, preds, ms), "usd_per_1000": 0}
         del r_
-    if with_haiku:
-        for name, rows in sets.items():
-            res = asyncio.run(_run_haiku(rows))
-            preds = [x[0] for x in res]
-            fallback = sum(x[3] != "llm" for x in res)
-            s = _score(rows, preds, [x[1] for x in res])
-            s["usd_per_1000"] = round(sum(x[2] for x in res) / len(res) * 1000, 2)
-            s["fell_back_to_keywords"] = fallback
-            methods.setdefault("Haiku 5.5 (current router)", {})[name] = s
+    saved = (out_dir / "haiku.json") if out_dir else None
+    if with_haiku or (saved and saved.exists()):
+        hs = json.loads(saved.read_text()) if saved and saved.exists() and not with_haiku else haiku_scores(out_dir)
+        methods["Haiku 5.5 (current router)"] = {k: {x: y for x, y in v.items() if x != "predictions"} for k, v in hs.items()}
     info = ADAPTER / "train_info.json"
     if info.exists():
         report["training"] = json.loads(info.read_text())
@@ -188,16 +201,20 @@ def main():
     t.add_argument("--layers", type=int, default=16)
     t.add_argument("--lr", type=float, default=1e-4)
     e = sub.add_parser("eval")
-    e.add_argument("--haiku", action="store_true", help="also measure the Haiku router (costs a few cents)")
+    e.add_argument("--haiku", action="store_true", help="measure the Haiku router again (costs a few cents); "
+                   "otherwise a saved haiku.json in --out is reused")
+    e.add_argument("--haiku-only", action="store_true", help="only measure Haiku and save haiku.json")
     e.add_argument("--out", default=str(config.ROOT / "reports" / "router_finetune"))
     c = sub.add_parser("classify")
     c.add_argument("task")
     a = ap.parse_args()
     if a.cmd == "train":
         print(json.dumps(train(a.iters, a.layers, a.lr), indent=1))
+    elif a.cmd == "eval" and a.haiku_only:
+        print(json.dumps({k: {x: y for x, y in v.items() if x != "predictions"} for k, v in haiku_scores(Path(a.out)).items()}, indent=1))
     elif a.cmd == "eval":
-        rep = evaluate(a.haiku)
         out = Path(a.out)
+        rep = evaluate(a.haiku, out)
         out.mkdir(parents=True, exist_ok=True)
         (out / "results.json").write_text(json.dumps(rep, indent=1))
         (out / "table.md").write_text(table(rep) + "\n")

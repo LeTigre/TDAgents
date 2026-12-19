@@ -1,0 +1,113 @@
+{
+ "base_model": "Qwen/Qwen3-1.7B",
+ "sets": {
+  "synthetic": 116,
+  "real": 16
+ },
+ "methods": {
+  "keywords": {
+   "synthetic": {
+    "n": 116,
+    "kind": 0.431,
+    "difficulty": 0.612,
+    "both": 0.267,
+    "same_models": 0.509,
+    "median_ms": 0,
+    "usd_per_1000": 0
+   },
+   "real": {
+    "n": 16,
+    "kind": 0.812,
+    "difficulty": 0.688,
+    "both": 0.625,
+    "same_models": 0.688,
+    "median_ms": 0,
+    "usd_per_1000": 0
+   }
+  },
+  "base model, no fine-tuning": {
+   "synthetic": {
+    "n": 116,
+    "kind": 0.569,
+    "difficulty": 0.664,
+    "both": 0.422,
+    "same_models": 0.603,
+    "median_ms": 395,
+    "usd_per_1000": 0
+   },
+   "real": {
+    "n": 16,
+    "kind": 0.688,
+    "difficulty": 0.562,
+    "both": 0.438,
+    "same_models": 0.562,
+    "median_ms": 452,
+    "usd_per_1000": 0
+   }
+  },
+  "fine-tuned (LoRA)": {
+   "synthetic": {
+    "n": 116,
+    "kind": 0.879,
+    "difficulty": 0.828,
+    "both": 0.75,
+    "same_models": 0.81,
+    "median_ms": 468,
+    "usd_per_1000": 0
+   },
+   "real": {
+    "n": 16,
+    "kind": 0.812,
+    "difficulty": 0.625,
+    "both": 0.5,
+    "same_models": 0.625,
+    "median_ms": 496,
+    "usd_per_1000": 0
+   }
+  },
+  "Haiku 5.5 (current router)": {
+   "synthetic": {
+    "n": 116,
+    "kind": 0.853,
+    "difficulty": 0.759,
+    "both": 0.672,
+    "same_models": 0.75,
+    "median_ms": 3432,
+    "usd_per_1000": 0.36,
+    "fell_back_to_keywords": 0
+   },
+   "real": {
+    "n": 16,
+    "kind": 0.938,
+    "difficulty": 0.688,
+    "both": 0.625,
+    "same_models": 0.688,
+    "median_ms": 3304,
+    "usd_per_1000": 0.36,
+    "fell_back_to_keywords": 0
+   }
+  }
+ },
+ "training": {
+  "base_model": "Qwen/Qwen3-1.7B",
+  "iters": 400,
+  "lora_layers": 16,
+  "learning_rate": 0.0001,
+  "batch": 8,
+  "train_examples": 365,
+  "minutes": 35.1,
+  "val_loss_first": 3.896,
+  "val_loss_last": 0.094,
+  "val_loss_curve": [
+   3.896,
+   0.066,
+   0.091,
+   0.091,
+   0.103,
+   0.071,
+   0.136,
+   0.063,
+   0.094
+  ]
+ }
+}
