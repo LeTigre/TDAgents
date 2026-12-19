@@ -4,8 +4,8 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install ".[dev]"
       - run: python -m pytest -q
@@ -13,17 +13,18 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t tdagents .
       - name: tests inside the container
         run: docker run --rm tdagents
       - name: the three MCP servers answer inside the container
         run: |
+          # stdin stays open a few seconds like a real MCP client: on EOF the server exits before answering
           for pair in mcp_server:edit_game_data art_server:generate_image memory_server:search_memory; do
-            printf '%s\n' \
+            { printf '%s\n' \
               '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
               '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
-              '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+              '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'; sleep 5; } \
             | timeout 30 docker run --rm -i tdagents python -m tdagents.${pair%%:*} | tee out.txt
             grep -q "${pair##*:}" out.txt
           done
