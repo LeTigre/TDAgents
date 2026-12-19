@@ -144,7 +144,11 @@ public static class AgentBridge
                 for (int i = 0; i < rs.Count; i++)
                 {
                     if (i > 0) sb.Append(',');
+                    var mesh = rs[i] is SkinnedMeshRenderer smr ? smr.sharedMesh : rs[i].GetComponent<MeshFilter>()?.sharedMesh;
                     sb.Append("{\"object\":").Append(Q(rs[i].gameObject.name)).Append(",\"type\":").Append(Q(rs[i].GetType().Name))
+                      .Append(",\"enabled\":").Append(rs[i].enabled && rs[i].gameObject.activeSelf ? "true" : "false")
+                      .Append(",\"mesh\":").Append(Q(mesh == null ? null : AssetDatabase.GetAssetPath(mesh)))
+                      .Append(",\"triangles\":").Append(mesh == null ? 0 : (int)(mesh.triangles.Length / 3))
                       .Append(",\"materials\":[").Append(string.Join(",", rs[i].sharedMaterials.Select(m => Q(m == null ? null : AssetDatabase.GetAssetPath(m))))).Append("]}");
                     foreach (var m in rs[i].sharedMaterials) if (m != null) usedMats.Add(AssetDatabase.GetAssetPath(m));
                 }
@@ -184,6 +188,16 @@ public static class AgentBridge
                 if (!first) sb.Append(','); first = false;
                 sb.Append(Q(tp)).Append($":{{\"width\":{tex.width},\"height\":{tex.height}}}");
             }
+            // 3D models under Assets/Art/Generated (OBJ from the artist's image-to-3D tool) with triangle counts
+            sb.Append("},\"generated_models\":{");
+            first = true;
+            if (hasArt) foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { GeneratedDir }))
+            {
+                var mp = AssetDatabase.GUIDToAssetPath(guid);
+                int tris = AssetDatabase.LoadAllAssetsAtPath(mp).OfType<Mesh>().Sum(m => m.triangles.Length / 3);
+                if (!first) sb.Append(','); first = false;
+                sb.Append(Q(mp)).Append($":{{\"triangles\":{tris}}}");
+            }
             sb.Append("}}");
             Finish(outPath, sb.ToString(), 0);
         }
@@ -217,6 +231,34 @@ public static class AgentBridge
                     EnsureFolder(Path.GetDirectoryName(value).Replace('\\', '/'));
                     if (!AssetDatabase.CopyAsset(target, value)) throw new Exception($"copy {target} -> {value} failed");
                     log.Add($"copied {target} -> {value}");
+                    continue;
+                }
+                if (op == "add_model")
+                {
+                    // target = prefab, comp = name of the new child, value = "<model>|<material or ->|<height or auto>".
+                    // The model (1 unit high, from art3d) stands where the prefab's current visible meshes stand
+                    // and, with "auto", gets their height. Hiding the old meshes is a separate edit (m_Enabled = 0).
+                    var a = value.Split('|');
+                    var model = AssetDatabase.LoadAssetAtPath<GameObject>(a[0]) ?? throw new Exception("no model " + a[0] + " (OBJ/FBX in Assets?)");
+                    var root = PrefabUtility.LoadPrefabContents(target);
+                    var olds = root.GetComponentsInChildren<Renderer>(false).Where(r => r.enabled && !(r is ParticleSystemRenderer)).ToList();
+                    var b = new Bounds(root.transform.position, Vector3.zero);
+                    for (int i = 0; i < olds.Count; i++) { if (i == 0) b = olds[i].bounds; else b.Encapsulate(olds[i].bounds); }
+                    float h = a.Length > 2 && a[2] != "auto" ? float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture)
+                                                           : (b.size.y > 0.01f ? b.size.y : 1f);
+                    var go = UnityEngine.Object.Instantiate(model);
+                    go.name = comp;
+                    go.transform.SetParent(root.transform, false);
+                    go.transform.localScale = Vector3.one * (h / Mathf.Max(1e-4f, root.transform.lossyScale.y));
+                    go.transform.position = olds.Count > 0 ? new Vector3(b.center.x, b.min.y, b.center.z) : root.transform.position;
+                    if (a.Length > 1 && a[1] != "-" && a[1] != "")
+                    {
+                        var mat = AssetDatabase.LoadAssetAtPath<Material>(a[1]) ?? throw new Exception("no material " + a[1]);
+                        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
+                    }
+                    log.Add($"{target}: added model {a[0]} as '{comp}', height {h:0.##}, at {go.transform.localPosition}");
+                    PrefabUtility.SaveAsPrefabAsset(root, target);
+                    PrefabUtility.UnloadPrefabContents(root);
                     continue;
                 }
                 if (op == "material")

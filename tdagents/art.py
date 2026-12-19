@@ -41,9 +41,9 @@ class ArtError(ValueError):
     pass
 
 
-def check_out_path(ws: Path, out_path: str) -> Path:
-    if not out_path.startswith(ALLOWED_DIR) or ".." in out_path or not out_path.endswith(".png"):
-        raise ArtError(f"out_path must be a .png under {ALLOWED_DIR}, got {out_path!r}")
+def check_out_path(ws: Path, out_path: str, ext: str = ".png") -> Path:
+    if not out_path.startswith(ALLOWED_DIR) or ".." in out_path or not out_path.endswith(ext):
+        raise ArtError(f"out_path must be a {ext} under {ALLOWED_DIR}, got {out_path!r}")
     return ws / out_path
 
 

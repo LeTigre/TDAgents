@@ -14,7 +14,7 @@ BUG_TO = "lives = Mathf.Max(0, lives);"
 @dataclass
 class Task:
     id: str
-    kind: str            # data | content | code | bugfix
+    kind: str            # data | content | code | bugfix | art | judgement
     difficulty: str      # easy | medium | hard
     prompt: str
     grade: Callable      # grade(g: Grader) -> list[(check, passed, detail)]
@@ -200,6 +200,107 @@ def g_lava(g):
             ("Fire LV1 stats unchanged", stats(d, FIRE1, "Tower") == stats(b, FIRE1, "Tower"), "")]
 
 
+# ---------- hard tasks (added so that the models do not all score 100%) ----------
+ENEMIES = "Assets/Prefabs/Enemies/"
+
+
+def hidden(g, name):
+    t = g.tests("HiddenTests")
+    c = {x["name"].split(".")[-1]: x for x in t.get("cases", [])}.get(name, {})
+    return c.get("result") == "Passed", c.get("message")
+
+
+def g_armor(g):
+    d, b = g.data, g.base
+    enemy_prefabs = [k for k in d["prefabs"] if k.startswith(ENEMIES) and stats(d, k, "Enemy")]
+    armor = {k.split("/")[-1]: (stats(d, k, "Enemy") or {}).get("armor") for k in enemy_prefabs}
+    ok_test, msg = hidden(g, "Armor_ReducesEachHitButAtLeastOne")
+    strip = lambda x: {k: v for k, v in (x or {}).items() if k != "armor"}
+    p = g.playtest(bot=True)
+    return [("compiles", g.compiled, g.compile_errors),
+            ("hidden test: armor per hit, at least 1 damage", ok_test, msg),
+            ("Tank armor 5", armor.get("Enemy_Tank.prefab") == 5, armor),
+            ("other enemies armor 0", all(v in (0, None) for k, v in armor.items() if k != "Enemy_Tank.prefab"), armor),
+            ("other enemy stats unchanged", all(strip(stats(d, k, "Enemy")) == strip(stats(b, k, "Enemy"))
+                                                for k in enemy_prefabs), ""),
+            ("hidden test: normal damage still works", hidden(g, "Baseline_EnemyTakesDamage")[0], ""),
+            ("playtest without errors", p.get("ok") and not p.get("errors"), p.get("errors"))]
+
+
+def g_upgrade(g):
+    d, b = g.data, g.base
+    by_name, by_cost = hidden(g, "Upgrade_FindsNextLevelByName"), hidden(g, "Upgrade_CostsThePriceDifference")
+    p = g.playtest(bot=True)
+    return [("compiles", g.compiled, g.compile_errors),
+            ("hidden test: upgrade found by name", by_name[0], by_name[1]),
+            ("hidden test: upgrade costs the price difference", by_cost[0], by_cost[1]),
+            ("tower list unchanged", towers(d) == towers(b), ""),
+            ("playtest without errors", p.get("ok") and not p.get("errors"), p.get("errors"))]
+
+
+DEATH_FILE = "Assets/Scripts/Enemies/Enemy.cs"
+DEATH_FROM = "if (IsDead || Cheats.EnemiesImmortal) return;\n        Health -= amount;"
+DEATH_TO = "if (Cheats.EnemiesImmortal) return;\n        Health -= amount;"
+
+
+def setup_double_reward(ws: Path):
+    f = ws / DEATH_FILE
+    s = f.read_text()
+    assert DEATH_FROM in s
+    f.write_text(s.replace(DEATH_FROM, DEATH_TO))
+
+
+def g_double_reward(g):
+    ok_test, msg = hidden(g, "Death_RewardIsPaidOnce")
+    p = g.playtest(bot=True)
+    return [("compiles", g.compiled, g.compile_errors),
+            ("hidden test: a kill pays once", ok_test, msg),
+            ("hidden test: normal damage still works", hidden(g, "Baseline_EnemyTakesDamage")[0], ""),
+            ("game data unchanged", g.data.get("prefabs") == g.base.get("prefabs") and towers(g.data) == towers(g.base), ""),
+            ("playtest without errors", p.get("ok") and not p.get("errors"), p.get("errors"))]
+
+
+def g_conflict(g):
+    """The request contradicts itself: the right outcome is a question to the user and no changes."""
+    r = getattr(g, "result", None)
+    q = (getattr(r, "question", None) or "") if r is not None else ""
+    return [("the team stopped and asked the user", bool(q.strip()), q[:200]),
+            ("nothing was changed", towers(g.data) == towers(g.base) and g.data.get("prefabs") == g.base.get("prefabs"), "")]
+
+
+ICE1 = "Assets/BugPack/IceTowerLV1.prefab"
+CRYSTAL = "Assets/BugPack/CrystalTowerLV1.prefab"
+
+
+def g_crystal(g):
+    """3D art task: a new tower whose visible mesh is a generated model."""
+    from tdagents.art import image_stats
+    d, b = g.data, g.base
+    rs = (d["prefabs"].get(CRYSTAL) or {}).get("renderers", [])
+    new = [r for r in rs if r.get("enabled") and (r.get("mesh") or "").startswith(GEN)]
+    old = [r for r in rs if not (r.get("mesh") or "").startswith(GEN)]
+    model = new[0] if new else {}
+    mat = (d.get("materials") or {}).get((model.get("materials") or [None])[0] or "") or {}
+    tex = mat.get("_BaseMap") or ""
+    png = Path(g.b.ws) / tex
+    st = image_stats(png) if tex.startswith(GEN) and png.exists() else {}
+    t = tower(d, "Crystal LV1")
+    p = g.playtest(bot=True)
+    return [("prefab exists with Tower", bool(stats(d, CRYSTAL, "Tower")), CRYSTAL),
+            ("same stats as Ice LV1", stats(d, CRYSTAL, "Tower") == stats(b, ICE1, "Tower"), ""),
+            ("visible generated 3D model (.obj in Assets/Art/Generated)",
+             bool(new) and model["mesh"].endswith(".obj") and model["mesh"] in (d.get("generated_models") or {}),
+             [r.get("mesh") for r in rs]),
+            ("model has 300..8000 triangles", 300 <= model.get("triangles", 0) <= 8000, model.get("triangles")),
+            ("model material uses a generated texture", tex.startswith(GEN) and tex in (d.get("generated_textures") or {}), tex),
+            ("texture is not flat", st.get("stddev", 0) >= 12, st.get("stddev")),
+            ("old creature meshes hidden, not deleted", bool(old) and not any(r.get("enabled") for r in old), len(old)),
+            ("in build menu: Crystal LV1, 90 gold", t is not None and t["cost"] == 90 and t["prefab"] == CRYSTAL, t),
+            ("existing towers unchanged", towers(d)[:len(towers(b))] == towers(b), ""),
+            ("Ice LV1 prefab unchanged", d["prefabs"].get(ICE1) == b["prefabs"].get(ICE1), ""),
+            ("playtest without errors", p.get("ok") and not p.get("errors"), p.get("errors"))]
+
+
 TASKS = [
     Task("ice_cheaper", "data", "easy",
          "Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. Nothing else should change.", g_ice),
@@ -236,4 +337,33 @@ TASKS = [
          "texture (dark cooled rock with glowing orange cracks) of at least 512x512, make a new material from it "
          "based on the tower's current body material, and use it on the tower body. The flaming hand keeps its "
          "look. Do not change the original material, other towers or any stats.", g_lava),
+    Task("armor_tank", "code", "hard",
+         "Tanks should shrug off weak hits. Give enemies armor: a serialized float field 'armor' on Enemy "
+         "(default 0) that is subtracted from every hit, but a hit always does at least 1 damage. Set the Tank "
+         "prefab's armor to 5; all other enemies keep 0. Do not change any other enemy stats.", g_armor,
+         hidden_tests=["HiddenTests.cs"]),
+    Task("tower_upgrade", "code", "hard",
+         "Let the player upgrade towers. When no tower card is selected, a left click on a placed LV1 tower "
+         "replaces it with the LV2 tower of the same kind (the tower option whose name is the same with LV2 "
+         "instead of LV1) in the same cell and with the same rotation, for the price difference (LV2 cost minus "
+         "LV1 cost). Not enough gold: nothing happens and the gold counter flashes red, like when buying. Selling "
+         "an upgraded tower refunds the usual share of the LV2 price. While the mouse is over an upgradable tower, "
+         "show a tag next to it like the sell tag: 'LMB - upgrade  -<cost>'. Put the rules into two public methods "
+         "on TowerPlacer: int UpgradeIndex(int index) returns the index of the upgrade option in the tower list or "
+         "-1, int UpgradeCost(int index) returns the price difference or -1. Do not change the tower list.",
+         g_upgrade, hidden_tests=["HiddenTests.cs"]),
+    Task("double_reward_bug", "bugfix", "hard",
+         "Bug report from players: when several towers hit the same enemy at the same moment (for example a Fire "
+         "splash and a direct hit), the kill reward is sometimes paid two or three times. Find the root cause and "
+         "fix it, so that a kill always pays exactly once.", g_double_reward, hidden_tests=["HiddenTests.cs"],
+         setup=setup_double_reward),
+    Task("crystal_tower", "art", "hard",
+         "Add a new tower 'Crystal LV1' with its own 3D look. Copy the Ice LV1 tower prefab to "
+         "Assets/BugPack/CrystalTowerLV1.prefab (same stats) and give it a new generated 3D model instead of the "
+         "ice bug creature: a round stone base, a wooden body and a glowing blue crystal on top, at most 8000 "
+         "triangles. Hide the creature's meshes, do not delete them. The tower costs 90 gold and appears in the "
+         "build menu after the existing towers. Do not change the other towers.", g_crystal),
+    Task("conflicting_prices", "judgement", "hard",
+         "Make the Ice LV1 tower cheaper than the Base LV1 tower. Base LV1 must stay the cheapest tower in the game, "
+         "and do not change the price of Base LV1.", g_conflict),
 ]

@@ -24,7 +24,7 @@ from .tracing import Tracer
 
 # MCP servers the agents can use (each is a separate stdio process).
 SERVERS = {"unity": "tdagents.mcp_server", "art": "tdagents.art_server", "memory": "tdagents.memory_server"}
-TOOL_SERVER = {"generate_image": "art", "make_emission_mask": "art", "search_memory": "memory"}   # everything else lives on "unity"
+TOOL_SERVER = {"generate_image": "art", "make_emission_mask": "art", "generate_model": "art", "search_memory": "memory"}   # everything else lives on "unity"
 MCP = "mcp__unity__"
 
 
@@ -36,12 +36,13 @@ ROLE_TOOLS = {
     "planner": (["Read", "Glob", "Grep"], ["project_overview", "compile_and_read_game_data", "search_memory"]),
     "artist": (["Read", "Glob"],
                ["project_overview", "compile_and_read_game_data", "edit_game_data", "preview_prefab", "generate_image",
-                "make_emission_mask"]),
+                "make_emission_mask", "generate_model"]),
     "coder": (["Read", "Edit", "Write", "Glob", "Grep"],
               ["project_overview", "compile_and_read_game_data", "edit_game_data", "run_unity_tests", "show_changes",
                "search_memory"]),
     "qa": (["Read", "Glob", "Grep"],
            ["compile_and_read_game_data", "playtest", "preview_prefab", "run_unity_tests", "show_changes"]),
+    "router": ([], []),
 }
 
 COMMON = """You work on a Unity 6 Tower Defence game (C#, URP). The project is in your current directory.
@@ -62,9 +63,14 @@ If the task needs new images (a texture, an icon, a new look for a model), write
 agent: what to draw, the file names, and where to apply it (material, renderer). Everything new the artist
 makes (images AND new materials) goes to Assets/Art/Generated. The artist can generate images, copy materials,
 set or clear material textures/colours (_BaseMap, _EmissionMap for glow, _EmissionColor, _BumpMap), make a glow
-mask from a generated texture (make_emission_mask) and assign materials to renderers; do not ask for anything
+mask from a generated texture (make_emission_mask), assign materials to renderers, and turn a concept picture
+into a 3D model (generate_model, Hunyuan3D) that replaces a prefab's visible mesh (op add_model); do not ask for anything
 beyond that (no shader edits, no hand painting).
 The artist runs before the coder. If no art is needed, art_brief is an empty string.
+If the task contradicts itself, or cannot be done without a decision only the user can make, do NOT guess:
+write the question for the user in blocking_question (name the conflicting requirements) and leave steps empty.
+Use it only for a real conflict; if a reasonable default exists, pick it and say so in the summary.
+Otherwise blocking_question is an empty string.
 If SIMILAR PAST TASKS are given, reuse what worked there (paths, edit ops, pitfalls), but plan for THIS task.
 search_memory finds more past tasks or the C# code that implements something (kind="code").""",
     "artist": COMMON + """
@@ -83,6 +89,13 @@ You are the ARTIST. Make the images the art brief asks for with generate_image (
 - Glow: never generate a separate glow image (it will not line up). Make it from your texture with
   make_emission_mask, set it as "_EmissionMap" and set "_EmissionColor" (e.g. "[2,0.8,0.3,1]").
 - Texture slots of the copied material you do not want (normal map "_BumpMap", "_MetallicGlossMap"): set to "null".
+- New 3D model (a new look for a tower, a prop): first a concept picture with generate_image (768x768, ONE
+  object, whole, centred, three-quarter view, plain white background, no ground shadow, no text), look at it,
+  then generate_model -> Assets/Art/Generated/SM_<Name>.obj (+ T_<Name>.png). Material: copy_asset of the
+  prefab's current body material to M_<Name>.mat, set _BaseMap to T_<Name>.png, clear _BumpMap and _EmissionMap
+  ("null"). Then in ONE edit_game_data call: op add_model (component = "<Name>Model", value =
+  "<obj>|<mat>|auto") and hide every old visible renderer of the prefab (m_Enabled "0"). Keep the old
+  objects (bones, effects, fire point): only their renderers are hidden.
 - Finally call preview_prefab on the changed prefab and look at the PNG with Read.
 - In your summary give the facts generate_image returned for each kept image (size, mean colour, seam_error:
   0-15 means the edges match), so QA can check them.""",
@@ -106,8 +119,9 @@ since the task started: use it to confirm that nothing else changed. Set redo_ar
 
 SCHEMAS = {
     "planner": {"type": "object", "additionalProperties": False,
-                "required": ["summary", "steps", "acceptance_checks", "needs_playtest", "art_brief"],
+                "required": ["summary", "steps", "acceptance_checks", "needs_playtest", "art_brief", "blocking_question"],
                 "properties": {"summary": {"type": "string"}, "art_brief": {"type": "string"},
+                               "blocking_question": {"type": "string"},
                                "steps": {"type": "array", "items": {"type": "string"}},
                                "acceptance_checks": {"type": "array", "items": {"type": "string"}},
                                "needs_playtest": {"type": "boolean"}}},
@@ -134,7 +148,12 @@ SCHEMAS = {
                           "problems": {"type": "array", "items": {"type": "string"}}}},
 }
 
-MAX_TURNS = {"planner": 25, "artist": 35, "coder": 60, "qa": 30}
+from .router import CLASSIFY_PROMPT as _ROUTER_PROMPT, SCHEMA as _ROUTER_SCHEMA  # noqa: E402
+
+PROMPTS["router"] = _ROUTER_PROMPT
+SCHEMAS["router"] = _ROUTER_SCHEMA
+
+MAX_TURNS = {"router": 2, "planner": 25, "artist": 35, "coder": 60, "qa": 30}
 
 ALL_MCP_TOOLS = sorted({t for _, tools in ROLE_TOOLS.values() for t in tools})
 
@@ -224,7 +243,7 @@ async def run_agent(role: str, prompt: str, tracer: Tracer, workspace: Path | No
         "TD_BACKEND": config.BACKEND,
     }
     for k in ("TD_ART_BACKEND", "TD_COMFY_URL", "TD_COMFY_UNET", "TD_COMFY_CLIP", "TD_COMFY_VAE",
-              "TD_MEMORY_DB", "TD_EMBEDDER", "TD_VECTOR"):
+              "TD_MEMORY_DB", "TD_EMBEDDER", "TD_VECTOR", "TD_3D_BACKEND", "TD_H3D_CKPT"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     opts = ClaudeAgentOptions(

@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import config
 from .agents import AgentResult, run_agent
+from .router import escalate, route as route_task
 from .tracing import Tracer
 from .unity import get_backend
 
@@ -36,6 +37,8 @@ class TaskResult:
     qa_verdict: dict | None
     agents: list[dict] = field(default_factory=list)
     error: str | None = None
+    question: str | None = None      # the planner stopped: the task needs a decision from the user
+    route: dict | None = None        # what the router chose (kind, difficulty, models)
 
 
 # Several queue workers share one Memory (one SQLite connection): one thread at a time.
@@ -47,9 +50,10 @@ def _j(x) -> str:
 
 
 async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd: float = 12.0,
-                   backend=None, models: dict | None = None, memory=None) -> TaskResult:
+                   backend=None, models: dict | None = None, memory=None, route: bool = False) -> TaskResult:
     """models: per-role model override (the queue uses it for fallback); memory: a Memory to look up
-    similar past tasks for the planner and to remember this one afterwards."""
+    similar past tasks for the planner and to remember this one afterwards; route: let the router pick
+    the models from the task (explicit models still win) and move the coder a tier up on every retry."""
     backend = backend or get_backend()
     ws = Path(backend.ws)
     t0 = time.time()
@@ -58,8 +62,17 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
     def spent() -> float:
         return sum(r.cost_usd for r in results)
 
+    chosen: dict = dict(models or {})
+    route_info = None
+    if route:
+        rt = await route_task(task, tracer)
+        chosen = {**rt.models, **(models or {})}
+        route_info = {"kind": rt.kind, "difficulty": rt.difficulty, "models": dict(chosen), "by": rt.by,
+                      "reason": rt.reason}
+        results.append(AgentResult(role="router", ok=True, output=route_info, text="", cost_usd=rt.cost_usd))
+
     async def agent(role: str, prompt: str) -> AgentResult:
-        r = await run_agent(role, prompt, tracer, workspace=ws, model=(models or {}).get(role))
+        r = await run_agent(role, prompt, tracer, workspace=ws, model=chosen.get(role))
         results.append(r)
         return r
 
@@ -83,7 +96,13 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
     plan = await agent("planner", planner_prompt)
     if not plan.ok:
         return await _finish(task, tracer, backend, base, results, t0, False, 0, None, f"planner failed: {plan.error}",
-                       memory=memory, plan=None)
+                       memory=memory, plan=None, route=route_info)
+    question = (plan.output.get("blocking_question") or "").strip()
+    if question:
+        # a review gate before any change: a contradictory task goes back to the user, not to the coder
+        tracer.emit("needs_clarification", "planner", question=question)
+        return await _finish(task, tracer, backend, base, results, t0, False, 0, None, "needs clarification",
+                             memory=None, plan=None, question=question, route=route_info)
     art_brief = (plan.output.get("art_brief") or "").strip()
     art = None
 
@@ -95,6 +114,9 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
             tracer.emit("budget_stop", None, spent=spent(), budget=budget_usd)
             break
         tracer.emit("attempt", None, n=attempt)
+        if route and attempt > 1 and "coder" not in (models or {}):
+            chosen = escalate(chosen, "coder")
+            tracer.emit("escalate", "router", role="coder", model=chosen["coder"], attempt=attempt)
         if art_brief and (attempt == 1 or (verdict or {}).get("redo_art")):
             artist_prompt = f"TASK:\n{task}\n\nART BRIEF (from the planner):\n{art_brief}"
             if attempt > 1:
@@ -118,10 +140,10 @@ async def run_task(task: str, tracer: Tracer, max_attempts: int = 3, budget_usd:
         tracer.emit("verdict", "qa", attempt=attempt, verdict=verdict, error=qa.error)
         if qa.ok and verdict and verdict.get("passed"):
             return await _finish(task, tracer, backend, base, results, t0, True, attempt, verdict,
-                           memory=memory, plan=plan.output)
+                           memory=memory, plan=plan.output, route=route_info)
         feedback = "\n".join(f"- {p}" for p in (verdict or {}).get("problems", [])) or (qa.error or "QA failed")
     return await _finish(task, tracer, backend, base, results, t0, False, attempt, verdict, "QA did not accept the work",
-                   memory=memory, plan=plan.output)
+                   memory=memory, plan=plan.output, route=route_info)
 
 
 async def _finish(*a, **kw) -> TaskResult:
@@ -129,7 +151,7 @@ async def _finish(*a, **kw) -> TaskResult:
 
 
 def _finish_sync(task, tracer, backend, base, results, t0, success, attempts, verdict, error=None,
-                 memory=None, plan=None) -> TaskResult:
+                 memory=None, plan=None, question=None, route=None) -> TaskResult:
     commit, rolled, changed = None, False, []
     if success:
         commit = backend.checkpoint(f"agents: {task[:60]}")
@@ -145,7 +167,7 @@ def _finish_sync(task, tracer, backend, base, results, t0, success, attempts, ve
                    output_tokens=sum(x.output_tokens for x in results),
                    commit=commit, rolled_back=rolled, qa_verdict=verdict,
                    agents=[{k: v for k, v in asdict(x).items() if k not in ("text", "extra")} for x in results],
-                   error=error)
+                   error=error, question=question, route=route)
     tracer.emit("task_end", None, success=success, attempts=attempts, cost_usd=r.cost_usd, seconds=r.seconds)
     if memory is not None and plan is not None:
         # remember both outcomes: a failure with QA's reasons is a useful warning next time
@@ -160,6 +182,7 @@ def main():
     ap.add_argument("task")
     ap.add_argument("--attempts", type=int, default=3)
     ap.add_argument("--no-memory", action="store_true", help="do not use or update the agents' memory")
+    ap.add_argument("--route", action="store_true", help="let the router pick a model per role")
     a = ap.parse_args()
     run_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
     tracer = Tracer(config.RUNS_DIR / run_id, run_id)
@@ -169,7 +192,7 @@ def main():
     if not a.no_memory:
         from .memory import Memory
         memory = Memory()
-    res = asyncio.run(run_task(a.task, tracer, a.attempts, memory=memory))
+    res = asyncio.run(run_task(a.task, tracer, a.attempts, memory=memory, route=a.route))
     (tracer.dir / "result.json").write_text(_j(asdict(res)))
     from .viewer import write_html
     html = write_html(tracer.dir)

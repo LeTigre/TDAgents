@@ -6,7 +6,9 @@ requires-python = ">=3.11"
 dependencies = ["claude-agent-sdk>=0.2.200", "mcp>=2.4", "pillow>=11", "numpy>=2"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "sqlite-vec>=0.1.6"]   # sqlite-vec so CI tests the vector index too
+dev = ["pytest>=8", "sqlite-vec>=0.1.6", "fast-simplification>=0.1.9"]   # sqlite-vec so CI tests the vector index too
+# image -> 3D (Hunyuan3D in ComfyUI returns GLB): load it and reduce it to a game budget
+3d = ["trimesh>=4", "fast-simplification>=0.1.9"]
 # real embedding model for the agents' memory (bge-small, ONNX); without it a hashing embedder is used
 memory = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "huggingface_hub>=0.30", "sqlite-vec>=0.1.6"]
 

@@ -83,7 +83,7 @@ def prepare(backend, task: Task) -> dict:
     return base["data"]
 
 
-async def run_eval(task_ids: list[str] | None, label: str, attempts: int, memory=None) -> Path:
+async def run_eval(task_ids: list[str] | None, label: str, attempts: int, memory=None, route: bool = False) -> Path:
     """memory=None (default) keeps the eval clean: no hints from earlier runs of the same tasks."""
     backend = get_backend()
     eval_id = time.strftime("%Y%m%d-%H%M%S") + "-" + label
@@ -98,9 +98,11 @@ async def run_eval(task_ids: list[str] | None, label: str, attempts: int, memory
         tracer.task = task.id
         tracer.emit("run_start", None, task_text=task.prompt, models=config.MODELS, eval=eval_id)
         base = prepare(backend, task)
-        res = await run_task(task.prompt, tracer, max_attempts=attempts, backend=backend, memory=memory)
+        res = await run_task(task.prompt, tracer, max_attempts=attempts, backend=backend, memory=memory, route=route)
         t = time.time()
-        passed, checks = Grader(backend, task, base).run()
+        grader = Grader(backend, task, base)
+        grader.result = res          # judgement tasks grade the outcome itself (did the team ask?)
+        passed, checks = grader.run()
         grade_s = round(time.time() - t, 1)
         tracer.emit("grade", None, passed=passed, checks=checks, seconds=grade_s)
         write_html(tdir, f"{task.id}: {'PASS' if passed else 'FAIL'}")
@@ -108,7 +110,8 @@ async def run_eval(task_ids: list[str] | None, label: str, attempts: int, memory
         row = {"task": task.id, "kind": task.kind, "difficulty": task.difficulty, "passed": passed,
                "qa_passed": qa_passed, "attempts": res.attempts, "cost_usd": res.cost_usd,
                "seconds": res.seconds, "input_tokens": res.input_tokens, "output_tokens": res.output_tokens,
-               "checks": checks, "agents": res.agents, "error": res.error, "grade_seconds": grade_s}
+               "checks": checks, "agents": res.agents, "error": res.error, "grade_seconds": grade_s,
+               "question": res.question, "route": res.route}
         rows.append(row)
         (tdir / "result.json").write_text(json.dumps(row, ensure_ascii=False, indent=1))
         print(f"   {'PASS' if passed else 'FAIL'}  qa={qa_passed}  ${res.cost_usd:.2f}  {res.seconds:.0f}s  "
@@ -201,6 +204,7 @@ def main():
     ap.add_argument("--label", default="")
     ap.add_argument("--check-graders", action="store_true")
     ap.add_argument("--memory", action="store_true", help="let the planner use the agents' memory (off by default)")
+    ap.add_argument("--route", action="store_true", help="the router picks a model per task and role")
     a = ap.parse_args()
     ids = [x for x in a.tasks.split(",") if x]
     if a.check_graders:
@@ -208,13 +212,13 @@ def main():
     if a.model:
         for k in config.MODELS:
             config.MODELS[k] = a.model
-    label = a.label or (a.model or config.MODELS["coder"]).replace("claude-", "")
+    label = a.label or ("router" if a.route else (a.model or config.MODELS["coder"]).replace("claude-", ""))
     memory = None
     if a.memory:
         from .memory import Memory
         memory = Memory()
         label += "-memory"
-    root = asyncio.run(run_eval(ids, label, a.attempts, memory))
+    root = asyncio.run(run_eval(ids, label, a.attempts, memory, route=a.route))
     print("report:", root / "index.html")
 
 

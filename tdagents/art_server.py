@@ -13,9 +13,11 @@ from mcp.server.mcpserver import MCPServer
 
 from . import config
 from .art import ALLOWED_DIR, ArtError, emission_mask, generate, get_art_backend
+from .art3d import generate_model as _generate_model, get_3d_backend
 
 mcp = MCPServer("art", instructions="Generate images (textures, icons, concept art) into the Unity project with a local model.")
 backend = get_art_backend()
+backend3d = get_3d_backend()
 
 
 GEN_HELP = f"""Generate one PNG with a local text-to-image model (FLUX.2 klein 4B, ~20 s for 512x512) and save it
@@ -44,6 +46,22 @@ def make_emission_mask(source: str, out_path: str, threshold: float = 0.55) -> s
     Returns white_share: the part of the image that will glow (0.05-0.3 is typical for cracks)."""
     try:
         r = emission_mask(config.WORKSPACE, source, out_path, threshold)
+    except ArtError as e:
+        r = {"ok": False, "error": str(e)}
+    return json.dumps(r, ensure_ascii=False)
+
+
+@mcp.tool()
+def generate_model(image_path: str, out_path: str, max_triangles: int = 6000, seed: int = 1) -> str:
+    """Turn a concept picture into a game-ready 3D model with a local image-to-3D model (Hunyuan3D-2mini in
+    ComfyUI, 1-5 min). image_path: a PNG you made with generate_image showing ONE object, whole, centred,
+    three-quarter view, on a plain white background without a ground shadow. out_path: an .obj under
+    Assets/Art/Generated/ (prefix SM_). The tool cleans the background, keeps the main part, reduces it to
+    max_triangles, stands it on the ground with height 1 and writes a texture T_<name>.png next to it (the
+    concept projected from the front). Returns triangle count and size; then make a material with that texture
+    and put the model into a prefab with edit_game_data op add_model."""
+    try:
+        r = _generate_model(config.WORKSPACE, image_path, out_path, max_triangles, seed, backend=backend3d)
     except ArtError as e:
         r = {"ok": False, "error": str(e)}
     return json.dumps(r, ensure_ascii=False)

@@ -57,6 +57,9 @@ class FakeBackend:
                 with Image.open(f) as im:
                     data.setdefault("generated_textures", {})[f.relative_to(self.ws).as_posix()] = \
                         {"width": im.width, "height": im.height}
+            for f in sorted(gen.rglob("*.obj")):     # and every model
+                tris = sum(1 for line in f.read_text().splitlines() if line.startswith("f "))
+                data.setdefault("generated_models", {})[f.relative_to(self.ws).as_posix()] = {"triangles": tris}
         return {"ok": True, "compile_errors": [], "data": data, "seconds": 0}
 
     def preview(self, prefab: str) -> dict:
@@ -100,11 +103,26 @@ class FakeBackend:
                         mat["emission_on"] = True
                     log.append(f"material {e['target']}.{e['path']} = {v}")
                     continue
-                if "@" in e["component"]:  # renderer on a child object: only m_Materials is modelled
+                if e["op"] == "add_model":
+                    model, mat, *_ = (str(e["value"]).split("|") + ["-", "auto"])
+                    obj = self.ws / model
+                    if not obj.exists():
+                        raise KeyError(f"no model {model}")
+                    tris = sum(1 for line in obj.read_text().splitlines() if line.startswith("f "))
+                    self.data["prefabs"][e["target"]].setdefault("renderers", []).append(
+                        {"object": e["component"], "type": "MeshRenderer", "enabled": True, "mesh": model,
+                         "triangles": tris, "materials": [None if mat in ("-", "") else mat]})
+                    log.append(f"{e['target']}: added model {model} as '{e['component']}'")
+                    continue
+                if "@" in e["component"]:  # renderer on a child object: m_Materials and m_Enabled are modelled
                     comp, child = e["component"].split("@", 1)
                     r = next(x for x in self.data["prefabs"][e["target"]]["renderers"]
                              if x["object"] == child and x["type"] == comp)
                     idx = parse_path(e["path"])
+                    if idx[0] == "m_Enabled":
+                        r["enabled"] = str(e["value"]).lower() in ("1", "true")
+                        log.append(f"{e['target']} {e['component']}.m_Enabled = {e['value']}")
+                        continue
                     if idx[0] != "m_Materials":
                         raise KeyError(f"fake backend models only m_Materials on renderers, not {e['path']}")
                     r["materials"][idx[1]] = e["value"]
