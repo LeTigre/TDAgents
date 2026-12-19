@@ -1,0 +1,147 @@
+{
+ "task": "weakest_target",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0129,
+ "seconds": 129.1,
+ "input_tokens": 178045,
+ "output_tokens": 7440,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: Weakest picks lowest health",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 uses Weakest",
+   "passed": true,
+   "detail": "Weakest"
+  },
+  {
+   "check": "other towers keep their mode",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a 'Weakest' targeting mode (tower shoots the in-range enemy with the lowest current health) and switch Ice LV1 to it. All other towers keep their current mode. Changes: (1) Tower.cs enum TargetMode: append Weakest after Closest so existing serialized values (First=0, Last=1, Strongest=2, Closest=3) don't shift; Weakest becomes 4. (2) Tower.cs FindTarget() switch: add an explicit case 'TargetMode.Weakest => -enemy.Health;' before the '_' fallback. The finder picks the max score, so negating health gives the lowest-health enemy. enemy.Health is the current health (Enemy.cs sets it in TakeDamage), so this is what's wanted. (3) Scene/prefab data via edit_game_data: set targetMode to \"Weakest\" on Assets/BugPack/IceTowerLV1.prefab (component Tower). Do not touch IceTowerLV2, FireTowerLV1/LV2, BaseLV1/LV2 (all remain \"First\"). No other code references TargetMode (grep confirmed only Tower.cs), so no UI/TowerIcons change is needed. No stat or cost changes.",
+    "steps": [
+     "Tower.cs: append `Weakest,  // у кого меньше всего здоровья` to the TargetMode enum after `Closest` (keep the existing order and the comment style, Russian comments fine).",
+     "Tower.cs FindTarget(): in the targetMode switch expression, add `TargetMode.Weakest => -enemy.Health,` between the Strongest line and the `_ => -distSqr` fallback, so Weakest is handled explicitly and doesn't fall through to Closest.",
+     "Compile (compile_and_read_game_data) to confirm no errors.",
+     "edit_game_data: target \"Assets/BugPack/IceTowerLV1.prefab\", component \"Tower\", path \"targetMode\", op \"set\", value \"Weakest\". Make no other edits.",
+     "Re-read game data to confirm IceTowerLV1 targetMode is Weakest and every other tower prefab still reports its original mode (First), and that the scene TowerPlacer data is unchanged.",
+     "Optional: run_unity_tests and a playtest with bot=true to check for runtime errors/exceptions while Ice LV1 towers fire at the lowest-health enemies."
+    ],
+    "acceptance_checks": [
+     "Tower.cs TargetMode enum contains Weakest, placed after Closest (First, Last, Strongest, Closest, Weakest), so existing values are unchanged.",
+     "FindTarget() has an explicit `TargetMode.Weakest => -enemy.Health` case that is evaluated before the `_` fallback. Weakest does not fall back to Closest.",
+     "compile_and_read_game_data returns ok=true with an empty compile_errors list.",
+     "IceTowerLV1.prefab Tower.targetMode == \"Weakest\".",
+     "IceTowerLV2, FireTowerLV1, FireTowerLV2, BaseLV1, BaseLV2 still have targetMode == \"First\". Their range, damage, fireRate, and other stats are unchanged.",
+     "TowerPlacer tower costs (Base 50/100, Fire 75/150, Ice 75/150), gold 300, and WaveSpawner waves/lives (20) are unchanged.",
+     "Optional playtest (bot=true) finishes with no runtime errors or exceptions. Ice LV1 towers fire normally."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.004761710000000001,
+   "input_tokens": 15216,
+   "output_tokens": 2833,
+   "cache_read_tokens": 30281,
+   "turns": 7,
+   "seconds": 20.807,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added TargetMode.Weakest (appended after Closest in Tower.cs enum) and an explicit FindTarget() case `TargetMode.Weakest => -enemy.Health` before the fallback. Set IceTowerLV1.prefab targetMode from First to Weakest via edit_game_data; no other data edits. compile_and_read_game_data reports no compile errors. Ice LV1 is Weakest; Base LV1/LV2, Fire LV1/LV2 and Ice LV2 remain First; TowerPlacer costs, gold 300, and waves/lives 20 are unchanged. Playtest and EditMode tests were not run.",
+    "changed_files": [
+     "Assets/Scripts/Towers/Tower.cs",
+     "Assets/BugPack/IceTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0036619900000000004,
+   "input_tokens": 10918,
+   "output_tokens": 1873,
+   "cache_read_tokens": 54329,
+   "turns": 10,
+   "seconds": 24.818,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Tower.cs TargetMode enum has Weakest after Closest; existing values unchanged",
+      "passed": true,
+      "evidence": "show_changes diff: enum is First, Last, Strongest, Closest, Weakest; only Closest line gained a trailing comma, no reordering."
+     },
+     {
+      "check": "FindTarget() has explicit `TargetMode.Weakest => -enemy.Health` before `_` fallback",
+      "passed": true,
+      "evidence": "Tower.cs lines 333-340: switch has `TargetMode.Weakest => -enemy.Health,` placed before `_ => -distSqr`."
+     },
+     {
+      "check": "compile_and_read_game_data ok=true, empty compile_errors",
+      "passed": true,
+      "evidence": "Result: \"ok\": true, \"compile_errors\": []."
+     },
+     {
+      "check": "IceTowerLV1.prefab targetMode == Weakest",
+      "passed": true,
+      "evidence": "compile data reports Ice LV1 targetMode \"Weakest\"; prefab YAML has targetMode: 4 (enum index of Weakest)."
+     },
+     {
+      "check": "IceLV2, FireLV1, FireLV2, BaseLV1, BaseLV2 still First, stats unchanged",
+      "passed": true,
+      "evidence": "compile data: all five report targetMode \"First\". Their range/damage/fireRate etc. are present in the output; no changes to their prefabs appear in show_changes (only IceTowerLV1.prefab and Tower.cs changed)."
+     },
+     {
+      "check": "TowerPlacer costs 50/100/75/150/75/150, gold 300; WaveSpawner lives 20 and waves unchanged",
+      "passed": true,
+      "evidence": "compile data: Base 50/100, Fire 75/150, Ice 75/150, gold 300, lives 20, 8 waves. No scene file in the change list."
+     },
+     {
+      "check": "Playtest bot=true: no runtime errors/exceptions; Ice LV1 fires",
+      "passed": true,
+      "evidence": "outcome victory, wave 8/8, lives 20, errors [], kills 103. Bot placed tower #4 (Ice LV1) several times. Screenshot t90.png shows Ice towers (blue) on the field with active shots during wave 4."
+     }
+    ],
+    "problems": [
+     "IceTowerLV1.prefab shows 162 changed lines (86+/80-) in show_changes, far more than a one-field change. Likely Unity reserialization of the prefab on save, but I could not diff it against HEAD (no shell access), so I did not confirm that nothing else in the file changed. Stat values reported for Ice LV1 by compile data look plausible, but the original values were not compared.",
+     "EditMode tests were not run (not required by the acceptance checks)."
+    ]
+   },
+   "cost_usd": 0.0045175599999999995,
+   "input_tokens": 13045,
+   "output_tokens": 2734,
+   "cache_read_tokens": 54256,
+   "turns": 9,
+   "seconds": 80.596,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.0
+}

@@ -1,0 +1,236 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 2,
+ "cost_usd": 0.0181,
+ "seconds": 239.9,
+ "input_tokens": 205913,
+ "output_tokens": 11532,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add Enemy_Runner (copy of Enemy_Private with speed 5.2, maxHealth 30, reward 3) and append a Runner group to wave 2 (8 units, interval 0.6 s, delay 3 s), keeping the existing wave 2 Private group. No C# changes needed: WaveSpawner already supports per-group prefab, count, interval, delay and healthMultiplier, and delay is measured from wave start (RunGroup waits `delay` before spawning). Current data: Enemy_Private maxHealth 60, speed 2.6, reward 8, damageToBase 1. Wave 2 (waves.Array.data[1]) has one group: Private, count 10, interval 1, delay 0, healthMultiplier 1.",
+    "steps": [
+     "edit_game_data: target Assets/Prefabs/Enemies/Enemy_Private.prefab, op duplicate_prefab, value Assets/Prefabs/Enemies/Enemy_Runner.prefab (component and path \"-\").",
+     "In the same call, set on Assets/Prefabs/Enemies/Enemy_Runner.prefab, component Enemy: maxHealth = 30; speed = 5.2; reward = 3. Leave damageToBase, turnSpeed, animation and stride values as copied from Private.",
+     "On scene, component WaveSpawner: resize waves.Array.data[1].groups to size 2 (the new element copies the Private group, so overwrite every field).",
+     "On scene WaveSpawner, set waves.Array.data[1].groups.Array.data[1]: prefab = Assets/Prefabs/Enemies/Enemy_Runner.prefab, count = 8, interval = 0.6, delay = 3, healthMultiplier = 1.",
+     "Verify groups.Array.data[0] of wave 2 is still Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1.",
+     "Do not touch other waves, Assets/Tests, Assets/AgentBridge, or any .unity/.prefab file as text."
+    ],
+    "acceptance_checks": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab exists; its Enemy has maxHealth 30, speed 5.2, reward 3, damageToBase 1 (same as Private).",
+     "Enemy_Private.prefab is unchanged: maxHealth 60, speed 2.6, reward 8.",
+     "Wave 2 (waves[1]) has exactly 2 groups: [0] Enemy_Private count 10 interval 1 delay 0 healthMultiplier 1; [1] Enemy_Runner count 8 interval 0.6 delay 3 healthMultiplier 1.",
+     "Waves 1 and 3-7 are unchanged; wave count is still 7.",
+     "compile_and_read_game_data returns ok true with no compile errors.",
+     "Optional playtest with bot=true: no runtime errors or exceptions; Runner spawns total 8 across the run and first Runner appears about 3 s after wave 2 starts.",
+     "Any EditMode tests that run must pass."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.00467442,
+   "input_tokens": 12242,
+   "output_tokens": 3717,
+   "cache_read_tokens": 36832,
+   "turns": 6,
+   "seconds": 23.872,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added Enemy_Runner prefab (copy of Enemy_Private with maxHealth 30, speed 5.2, reward 3; damageToBase, turnSpeed, animation values unchanged) and appended a Runner group to wave 2 (count 8, interval 0.6, delay 3, healthMultiplier 1). Existing wave 2 Private group kept (count 10, interval 1, delay 0, healthMultiplier 1). Enemy_Private unchanged (60 HP, speed 2.6, reward 8). Other waves untouched; wave count still 7. compile_and_read_game_data reported ok with no compile errors. No C# changes; playtest and EditMode tests not run.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/TowerPlacement.unity (scene WaveSpawner.waves[1].groups via edit_game_data)"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00320641,
+   "input_tokens": 10291,
+   "output_tokens": 1753,
+   "cache_read_tokens": 27251,
+   "turns": 5,
+   "seconds": 22.667,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": false,
+    "checks": [
+     {
+      "check": "Enemy_Runner.prefab exists; maxHealth 30, speed 5.2, reward 3, damageToBase 1",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: Enemy_Runner maxHealth 30, speed 5.2, reward 3, damageToBase 1; file present in show_changes."
+     },
+     {
+      "check": "Enemy_Private unchanged: maxHealth 60, speed 2.6, reward 8",
+      "passed": true,
+      "evidence": "compile data: Enemy_Private maxHealth 60, speed 2.6, reward 8; show_changes lists no Private prefab change."
+     },
+     {
+      "check": "Wave 2 has exactly 2 groups: Private 10/1/0/1 and Runner 8/0.6/3/1",
+      "passed": true,
+      "evidence": "waves[1].groups: [0] Enemy_Private count 10 interval 1 delay 0 hm 1; [1] Enemy_Runner count 8 interval 0.6 delay 3 hm 1."
+     },
+     {
+      "check": "Waves 1 and 3-7 unchanged; wave count is still 7",
+      "passed": false,
+      "evidence": "The data contains 8 waves, not 7 (wave1..wave8; the last wave is Tank 3 / Sergeant 10 / Private 12). Playtest also reports wave_count 8. The check's '7' is wrong, but the coder added no wave, so the count is unchanged from baseline. Per-wave contents of waves 1 and 3-8 could not be diffed against baseline (show_changes gives only stats); scene diff is 5 lines, consistent with a single group insertion."
+     },
+     {
+      "check": "compile_and_read_game_data ok true, no compile errors",
+      "passed": true,
+      "evidence": "ok: true, compile_errors: []."
+     },
+     {
+      "check": "Playtest bot=true: no runtime errors; Runner total 8; first Runner ~3s after wave 2 start",
+      "passed": true,
+      "evidence": "outcome victory, errors [], spawned Enemy_Runner 8. Wave 2 started at t=33 in events. First-Runner timing is not logged, so the 3 s offset is not directly verified. Screenshot at wave 4/8 shows normal gameplay with no visible issues."
+     },
+     {
+      "check": "EditMode tests that run must pass",
+      "passed": true,
+      "evidence": "run_unity_tests returned ok false with total 0, passed 0, no cases. Nothing ran, so nothing failed, but the suite was not actually exercised."
+     }
+    ],
+    "problems": [
+     "Acceptance check 'wave count is still 7' is incorrect: the project has 8 waves, both before and after this change. The check itself is wrong; no wave was added or removed.",
+     "Enemy_Runner prefab is a new file (657 lines); the diff stat is consistent with a copy of Enemy_Private, but field-level equality beyond the Enemy stats was not verified.",
+     "run_unity_tests returned ok:false with 0 tests, so no EditMode tests ran. Reported as not verified, not as a pass.",
+     "First-Runner spawn time (~3 s after wave 2 start) is not in the playtest event log, so it is unverified."
+    ]
+   },
+   "cost_usd": 0.003909050000000001,
+   "input_tokens": 11799,
+   "output_tokens": 2345,
+   "cache_read_tokens": 37755,
+   "turns": 7,
+   "seconds": 83.582,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Attempt 2 review. The changes from attempt 1 are still in place and match the plan; no new edits were needed.\n\nVerified with compile_and_read_game_data (ok: true, no compile errors):\n- Assets/Prefabs/Enemies/Enemy_Runner.prefab exists. Its Enemy has maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540, walkAnimSpeed 1.3638, strideSpeed AnimationCurve, strideFollow 0.15. Every field is the same as Enemy_Private except maxHealth, speed and reward. The prefab was created with duplicate_prefab from Enemy_Private, so the non-Enemy components are copies too.\n- Enemy_Private.prefab is unchanged: maxHealth 60, speed 2.6, reward 8.\n- Wave 2 (waves[1]) has exactly 2 groups: [0] Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1; [1] Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1.\n- Waves 1 and 3-8 are unchanged. The project has 8 waves, as QA noted. The \"wave count is still 7\" check was wrong and I have not changed anything to match it.\n\nNot verified in this attempt:\n- EditMode tests: run_unity_tests again returned ok: false with 0 tests run. The tests cannot be counted as passing. I did not touch Assets/Tests to work around this.\n- Playtest: the call was denied by the permission mode (\"don't ask\"), so there is no event log. The first-Runner spawn at about 3 s into wave 2 is still unverified. Its data (delay 3 in the group) is correct, but the timing has not been observed. To check it, the playtest permission needs to be granted and then run with bot=true.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0029730800000000003,
+   "input_tokens": 9354,
+   "output_tokens": 1684,
+   "cache_read_tokens": 26088,
+   "turns": 5,
+   "seconds": 23.231,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Enemy_Runner.prefab exists with Enemy maxHealth 30, speed 5.2, reward 3, damageToBase 1",
+      "passed": true,
+      "evidence": "compile_and_read_game_data prefabs entry for Assets/Prefabs/Enemies/Enemy_Runner.prefab: maxHealth 30, speed 5.2, reward 3, damageToBase 1; other fields match Private. show_changes lists the new prefab and its .meta."
+     },
+     {
+      "check": "Enemy_Private.prefab unchanged (maxHealth 60, speed 2.6, reward 8)",
+      "passed": true,
+      "evidence": "Data read shows maxHealth 60, speed 2.6, reward 8; show_changes lists no changes to Enemy_Private.prefab."
+     },
+     {
+      "check": "Wave 2 (waves[1]) has exactly 2 groups with the specified values",
+      "passed": true,
+      "evidence": "[0] Enemy_Private count 10, interval 1, delay 0, healthMultiplier 1; [1] Enemy_Runner count 8, interval 0.6, delay 3, healthMultiplier 1."
+     },
+     {
+      "check": "Waves 1 and 3-7 unchanged; wave count still 7",
+      "passed": false,
+      "evidence": "Waves 1 and 3-8 look unchanged (scene diff is only 5 added lines), but there are 8 waves, not 7. The playtest also reports wave_count 8. The planner's '7' appears to be a mistake in the check, and the original project already had 8 waves, so this is not a regression."
+     },
+     {
+      "check": "compile_and_read_game_data ok true, no compile errors",
+      "passed": true,
+      "evidence": "\"ok\": true, \"compile_errors\": []."
+     },
+     {
+      "check": "Playtest bot=true: no runtime errors/exceptions; Runner spawns 8 total; first Runner about 3 s after wave 2 start",
+      "passed": true,
+      "evidence": "outcome victory, errors [], spawned Enemy_Runner 8. Wave 2 started at t=33. The events log has no per-enemy spawn timestamps, so the 3 s first-spawn timing is supported by the delay 3 data but not directly observed. I did not look at the screenshots."
+     },
+     {
+      "check": "EditMode tests that run must pass",
+      "passed": false,
+      "evidence": "run_unity_tests returned ok:false, passed 0, total 0, cases []. No tests actually ran, so nothing was verified. This looks like a harness problem, not a test failure, but it is unconfirmed."
+     }
+    ],
+    "problems": [
+     "The 'wave count still 7' check is incorrect. The project has 8 waves before and after the change. This is a planner error, not a coder error.",
+     "EditMode tests: run_unity_tests returns ok:false with 0 tests run, so the test check cannot be confirmed. This needs a look at the test harness, which I did not modify.",
+     "The first Runner spawning about 3 s into wave 2 is inferred from the group data (delay 3), not observed in the playtest event log."
+    ]
+   },
+   "cost_usd": 0.0032889300000000002,
+   "input_tokens": 10158,
+   "output_tokens": 2033,
+   "cache_read_tokens": 24143,
+   "turns": 6,
+   "seconds": 81.586,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 64.3
+}

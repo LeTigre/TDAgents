@@ -1,0 +1,51 @@
+[
+ {
+  "job": 1,
+  "task": "ice_cheaper",
+  "passed": true,
+  "checks": [
+   {
+    "check": "Ice LV1 costs 60",
+    "passed": true,
+    "detail": "{\"name\": \"Ice LV1\", \"prefab\": \"Assets/BugPack/IceTowerLV1.prefab\", \"cost\": 60}"
+   },
+   {
+    "check": "other towers unchanged",
+    "passed": true,
+    "detail": ""
+   },
+   {
+    "check": "waves unchanged",
+    "passed": true,
+    "detail": ""
+   }
+  ]
+ },
+ {
+  "job": 2,
+  "task": "wave3_tanks",
+  "passed": true,
+  "checks": [
+   {
+    "check": "old wave 3 groups kept",
+    "passed": true,
+    "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+   },
+   {
+    "check": "new tank group 4 x 3s, delay 8",
+    "passed": true,
+    "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+   },
+   {
+    "check": "wave 3 has 3 groups",
+    "passed": true,
+    "detail": 3
+   },
+   {
+    "check": "other waves unchanged",
+    "passed": true,
+    "detail": ""
+   }
+  ]
+ }
+]

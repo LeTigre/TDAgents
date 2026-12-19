@@ -1,0 +1,12 @@
+.venv/
+.claude-home/
+__pycache__/
+*.pyc
+.pytest_cache/
+workspace/
+runs/
+runs_*.log
+docs/_frames/
+HANDOFF.md
+memory/
+ОБЪЯСНЕНИЕ.md

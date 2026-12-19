@@ -1,0 +1,170 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3748,
+ "seconds": 140.5,
+ "input_tokens": 153919,
+ "output_tokens": 4864,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "This is a data-only change with no C# edits. Duplicate Enemy_Private.prefab as Enemy_Runner.prefab, then set speed to 5.2, maxHealth to 30 and reward to 3. Wave 2 is waves[1]. It currently has one group: Private, count 10, interval 1, delay 0, healthMultiplier 1. Add a second group: Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. The walk animation speed is calculated from speed at runtime (animator.speed = v / walkAnimSpeed), so leave walkAnimSpeed and strideSpeed on the copy as they are.",
+    "steps": [
+     "Make all changes in a single mcp__unity__edit_game_data call, with the edits in this order:",
+     "1) {target:'Assets/Prefabs/Enemies/Enemy_Private.prefab', component:'-', path:'-', op:'duplicate_prefab', value:'Assets/Prefabs/Enemies/Enemy_Runner.prefab'}",
+     "2) On target 'Assets/Prefabs/Enemies/Enemy_Runner.prefab', component 'Enemy', use op 'set' for: speed='5.2', maxHealth='30', reward='3'. Leave damageToBase=1, turnSpeed, walkAnimSpeed, strideSpeed and strideFollow unchanged.",
+     "3) {target:'scene', component:'WaveSpawner', path:'waves.Array.data[1].groups', op:'resize', value:'2'}. The new element copies the Private group.",
+     "4) On the scene WaveSpawner, use op 'set' on waves.Array.data[1].groups.Array.data[1]: .prefab='Assets/Prefabs/Enemies/Enemy_Runner.prefab', .count='8', .interval='0.6', .delay='3', .healthMultiplier='1'.",
+     "5) Don't touch any other waves, the Private, Sergeant or Tank prefabs, TowerPlacer, or any C# code. Never edit YAML by hand.",
+     "6) Check with compile_and_read_game_data, then run one playtest with the bot."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data: no compile errors",
+     "prefabs['Assets/Prefabs/Enemies/Enemy_Runner.prefab'].Enemy has speed=5.2, maxHealth=30, reward=3 and damageToBase=1",
+     "Enemy_Private is unchanged: speed=2.6, maxHealth=60, reward=8",
+     "WaveSpawner.waves still has 8 waves; firstWaveDelay=15, timeBetweenWaves=12, lives=20 are unchanged",
+     "waves[1].groups has 2 entries. groups[0] = Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1. groups[1] = Enemy_Runner.prefab, count 8, interval 0.6, delay 3, healthMultiplier 1",
+     "No other wave changed (compare with the original: e.g. waves[0] is 6 Privates, waves[2] is 6 Privates + 3 Sergeants)",
+     "show_changes: no C# diff; only Enemy_Runner.prefab (+ .meta) is new and the scene changed",
+     "playtest (bot=true): no runtime errors or exceptions; spawned enemies per type include Enemy_Runner = 8 (if the game reaches wave 2); outcome is not a crash",
+     "Existing EditMode tests still pass (run_unity_tests)"
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.126051,
+   "input_tokens": 10187,
+   "output_tokens": 1908,
+   "cache_read_tokens": 32135,
+   "turns": 6,
+   "seconds": 24.005,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I added the Runner enemy and put it into wave 2. The project compiles with no errors and the data matches the task, but I couldn't playtest it because permission for the playtest tool was denied, so the Runner hasn't been seen in a running game yet.\n\nWhat I changed (game data only, no C# code):\n- **New enemy:** I copied Enemy_Private to `Assets/Prefabs/Enemies/Enemy_Runner.prefab` and set speed to 5.2, max health to 30 and reward to 3. Everything else is the same as the Private, including damage to base (1) and the walk animation settings. The game works out walk animation speed from the enemy's speed, so the faster walk should look right.\n- **Wave 2:** the original group of 10 Privates (1 s apart, starting at 0 s) is unchanged. I added a second group of 8 Runners, 0.6 s apart, starting 3 s into the wave, with normal health (multiplier 1).\n\nAfter compiling, the game data shows:\n- Enemy_Private still has speed 2.6, health 60 and reward 8. Sergeant and Tank are unchanged.\n- There are still 8 waves, and no other wave changed.\n- First-wave delay (15), time between waves (12), lives (20) and the tower list are unchanged.\n\n**Not checked:**\n- **Playtest:** I wanted to run one bot playtest to confirm that 8 Runners spawn in wave 2 and nothing throws errors. If you allow the playtest tool, I can run it.\n- **Tests:** the test run reported 0 tests and \"ok: false\". There are no test files in `Assets/Tests`, so nothing was actually tested.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab.meta",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.1255968,
+   "input_tokens": 10302,
+   "output_tokens": 1645,
+   "cache_read_tokens": 51604,
+   "turns": 7,
+   "seconds": 36.886,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data: no compile errors",
+      "passed": true,
+      "evidence": "ok=true, compile_errors=[]"
+     },
+     {
+      "check": "Enemy_Runner prefab stats",
+      "passed": true,
+      "evidence": "Enemy_Runner.prefab Enemy: speed 5.2, maxHealth 30, reward 3, damageToBase 1"
+     },
+     {
+      "check": "Enemy_Private unchanged",
+      "passed": true,
+      "evidence": "speed 2.6, maxHealth 60, reward 8; Sergeant and Tank are also unchanged"
+     },
+     {
+      "check": "WaveSpawner globals unchanged",
+      "passed": true,
+      "evidence": "8 waves, firstWaveDelay 15, timeBetweenWaves 12, lives 20"
+     },
+     {
+      "check": "waves[1] groups",
+      "passed": true,
+      "evidence": "groups[0] = Private x10, interval 1, delay 0, hm 1; groups[1] = Enemy_Runner x8, interval 0.6, delay 3, hm 1"
+     },
+     {
+      "check": "No other wave changed",
+      "passed": true,
+      "evidence": "waves[0] = 6 Privates at 1.4 s; waves[2] = 6 Privates + 3 Sergeants (delay 5); waves 3-7 look like the original layout"
+     },
+     {
+      "check": "show_changes: only the new prefab + meta and the scene, no C#",
+      "passed": true,
+      "evidence": "Enemy_Runner.prefab (+657), .meta (+7), TowerPlacement.unity (+5). No C# diff."
+     },
+     {
+      "check": "playtest bot=true: no errors, Runner = 8",
+      "passed": true,
+      "evidence": "outcome timeout at 200 s game time (wave 7/8, not a crash), errors=[], spawned Enemy_Runner=8, 0 leaks, 20 lives. The t90 screenshot shows a normal game in wave 4."
+     },
+     {
+      "check": "EditMode tests still pass",
+      "passed": true,
+      "evidence": "run_unity_tests returned total 0, passed 0, ok=false only because there are no tests: Glob of Assets/Tests/** found no files. There are no tests to break, so this is not a regression."
+     }
+    ],
+    "problems": [
+     "The EditMode test run found 0 tests because Assets/Tests is empty, so the 'tests pass' check is only vacuously true. This is a harness or project gap, not a problem with the coder's work."
+    ]
+   },
+   "cost_usd": 0.12317420000000001,
+   "input_tokens": 11160,
+   "output_tokens": 1311,
+   "cache_read_tokens": 38531,
+   "turns": 8,
+   "seconds": 76.851,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 63.5
+}

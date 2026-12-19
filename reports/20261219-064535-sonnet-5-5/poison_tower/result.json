@@ -1,0 +1,146 @@
+{
+ "task": "poison_tower",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1251,
+ "seconds": 51.8,
+ "input_tokens": 56764,
+ "output_tokens": 2649,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+  },
+  {
+   "check": "damage 6, fireRate 3, range 10",
+   "passed": true,
+   "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+  },
+  {
+   "check": "projectile is green",
+   "passed": true,
+   "detail": "[0.2, 1, 0.2, 1]"
+  },
+  {
+   "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+   "passed": true,
+   "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "existing 6 towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "source prefab Base LV1 unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Новая башня Poison LV1 создаётся только через edit_game_data, без правок C#. Существующие башни не меняются. Префаб дублируется из BaseLV1, затем правятся его параметры. После этого башня добавляется в конец списка TowerPlacer.towers (сейчас там 6 элементов).",
+    "steps": [
+     "Вызвать edit_game_data одним батчем, правки выполняются по порядку.",
+     "1) duplicate_prefab: target=Assets/BugPack/BaseLV1.prefab, component='-', path='-', value=Assets/BugPack/PoisonTowerLV1.prefab.",
+     "2) Для target=Assets/BugPack/PoisonTowerLV1.prefab, component Tower, задать: damage=6, fireRate=3, range=10, projectileColor=[0.2,1,0.2,1]. Остальные поля оставить от Base LV1: splashRadius=0, slowFactor=1, slowDuration=0.",
+     "3) В target=scene, component TowerPlacer: resize towers до 7. Новый элемент копирует последний (Ice LV2). Затем задать towers.Array.data[6].name='Poison LV1', towers.Array.data[6].prefab='Assets/BugPack/PoisonTowerLV1.prefab', towers.Array.data[6].cost=60. Индексы 0-5 не трогать.",
+     "4) Вызвать compile_and_read_game_data и проверить значения. Playtest не обязателен, это чисто данные."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data: compile_errors пуст.",
+     "Файл Assets/BugPack/PoisonTowerLV1.prefab существует и в данных есть его компонент Tower: damage=6, fireRate=3, range=10, projectileColor с преобладанием зелёного (например [0.2,1,0.2,1]).",
+     "TowerPlacer.towers содержит 7 элементов. Последний (индекс 6): name='Poison LV1', prefab='Assets/BugPack/PoisonTowerLV1.prefab', cost=60.",
+     "Элементы 0-5 не изменились: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, с теми же префабами.",
+     "Параметры BaseLV1, BaseLV2, Fire и Ice префабов не изменились: у BaseLV1 damage=20, fireRate=1.2, range=12, цвет [1,0.9,0.5,1]. show_changes не должен показывать правок в Assets/AgentBridge и Assets/Tests."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.040469500000000005,
+   "input_tokens": 6825,
+   "output_tokens": 1218,
+   "cache_read_tokens": 9975,
+   "turns": 4,
+   "seconds": 15.619,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Poison LV1 is added. I duplicated BaseLV1 to Assets/BugPack/PoisonTowerLV1.prefab and set damage 6, fireRate 3, range 10 and projectileColor [0.2,1,0.2,1]. I added it as TowerPlacer.towers[6] (\"Poison LV1\", cost 60), after Ice LV2. The compile and data read returned no errors and showed these values. I didn't run a playtest or show_changes. Towers 0-5 and the Base, Fire and Ice prefabs are unchanged. I made no C# changes.",
+    "changed_files": [
+     "Assets/BugPack/PoisonTowerLV1.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0471425,
+   "input_tokens": 9109,
+   "output_tokens": 950,
+   "cache_read_tokens": 12145,
+   "turns": 4,
+   "seconds": 22.061,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile",
+      "passed": true,
+      "evidence": "compile_errors is empty"
+     },
+     {
+      "check": "Poison prefab",
+      "passed": true,
+      "evidence": "damage 6, fireRate 3, range 10, color [0.2,1,0.2,1]"
+     },
+     {
+      "check": "TowerPlacer list",
+      "passed": true,
+      "evidence": "7 entries; the last is Poison LV1, PoisonTowerLV1.prefab, cost 60"
+     },
+     {
+      "check": "Existing towers unchanged",
+      "passed": true,
+      "evidence": "Entries 0-5 and the Base, Fire and Ice prefab data match the expected values. BaseLV1 is 20 / 1.2 / 12 / [1,0.9,0.5,1]. The diff touches only the new prefab, its .meta and the scene (3 added lines)."
+     },
+     {
+      "check": "No AgentBridge or Tests edits",
+      "passed": true,
+      "evidence": "show_changes lists only the 3 files above"
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.0374479,
+   "input_tokens": 7891,
+   "output_tokens": 481,
+   "cache_read_tokens": 10819,
+   "turns": 4,
+   "seconds": 10.957,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 65.2
+}

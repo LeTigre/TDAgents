@@ -1,0 +1,156 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3212,
+ "seconds": 146.8,
+ "input_tokens": 121628,
+ "output_tokens": 4055,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "This is a data-only change and no C# code changes are needed. Wave 3 is waves[2] on the WaveSpawner in the scene. Right now it has 2 groups: 6 Privates (interval 1, delay 0, health ×1) and 3 Sergeants (interval 2, delay 5, health ×1). Add a third group with these values: prefab Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1. `group.delay` counts from the start of the wave (WaveSpawner.cs:16/103), so delay = 8 gives \"8 seconds after the wave begins\".",
+    "steps": [
+     "Make one mcp__unity__edit_game_data call with these ordered edits. Every edit uses target \"scene\" and component \"WaveSpawner\".",
+     "1) op resize, path \"waves.Array.data[2].groups\", value \"3\". The new element is a copy of the Sergeant group.",
+     "2) op set, path \"waves.Array.data[2].groups.Array.data[2].prefab\", value \"Assets/Prefabs/Enemies/Enemy_Tank.prefab\"",
+     "3) op set, path \"waves.Array.data[2].groups.Array.data[2].count\", value \"4\"",
+     "4) op set, path \"waves.Array.data[2].groups.Array.data[2].interval\", value \"3\"",
+     "5) op set, path \"waves.Array.data[2].groups.Array.data[2].delay\", value \"8\"",
+     "6) op set, path \"waves.Array.data[2].groups.Array.data[2].healthMultiplier\", value \"1\"",
+     "Do not change groups[0] or groups[1] of wave 3, any other wave, the Enemy_Tank prefab, or any scripts. Do not edit .unity files as text.",
+     "Check with compile_and_read_game_data."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data: ok=true and compile_errors is empty",
+     "WaveSpawner.waves has 8 waves in total (unchanged)",
+     "waves[2].groups has exactly 3 entries",
+     "waves[2].groups[0] is unchanged: Enemy_Private, count 6, interval 1, delay 0, healthMultiplier 1",
+     "waves[2].groups[1] is unchanged: Enemy_Sergeant, count 3, interval 2, delay 5, healthMultiplier 1",
+     "waves[2].groups[2]: prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1",
+     "All other waves (0,1,3-7), lives 20, gold 300, firstWaveDelay 15, timeBetweenWaves 12 and the Enemy_Tank prefab stats (maxHealth 450, speed 1.8, reward 40, damageToBase 3) are unchanged",
+     "show_changes: only the scene file changed and there is no C# diff",
+     "Playtest (bot=true) has no runtime errors or exceptions. Total spawned Tank count is 4 more than before: it goes from 6 to 10 if the run reaches the final wave. If the run ends early, the bot must reach wave 3 or later, and at least 4 Tanks must spawn during it.",
+     "run_unity_tests: all existing EditMode tests pass"
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.09312,
+   "input_tokens": 7066,
+   "output_tokens": 1619,
+   "cache_read_tokens": 21180,
+   "turns": 5,
+   "seconds": 21.075,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Wave 3 now has a third group of 4 Tank enemies. They spawn 3 seconds apart, starting 8 seconds after the wave begins, at normal health. The project compiles with no errors, but I couldn't play the game to check it and the EditMode tests didn't run.\n\nI made the change with one edit_game_data call on the WaveSpawner in the scene. It adds a third group to wave 3 (waves[2]) with prefab Enemy_Tank, count 4, interval 3, delay 8 and healthMultiplier 1.\n\nI read the data back after compiling and it matches the task:\n- Wave 3's first two groups are the same as before: 6 Privates (interval 1, delay 0) and 3 Sergeants (interval 2, delay 5).\n- The other 7 waves, lives (20), gold (300), the timing between waves and the Enemy_Tank prefab stats are unchanged.\n- Only the scene file changed (5 lines added), with no C# changes.\n\nTwo checks from the plan are still open:\n- **Playtest:** I wasn't given permission to run it, so I haven't confirmed that the game runs without errors or that 4 extra Tanks actually spawn.\n- **EditMode tests:** the test run returned ok=false with 0 tests found and gave no reason. This is a data-only change, so it's unlikely to be the cause, but nothing has been tested.\n\nTo finish checking, allow the playtest and look into why the tests aren't running.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.10744179999999999,
+   "input_tokens": 9643,
+   "output_tokens": 1166,
+   "cache_read_tokens": 35049,
+   "turns": 7,
+   "seconds": 32.724,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data ok=true, compile_errors []"
+     },
+     {
+      "check": "8 waves total",
+      "passed": true,
+      "evidence": "WaveSpawner.waves has 8 entries"
+     },
+     {
+      "check": "waves[2] has 3 groups, first two unchanged",
+      "passed": true,
+      "evidence": "Private 6/1/0/1, Sergeant 3/2/5/1"
+     },
+     {
+      "check": "waves[2].groups[2] is the new Tank group",
+      "passed": true,
+      "evidence": "Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1"
+     },
+     {
+      "check": "Other waves, lives, gold, timings and Tank stats unchanged",
+      "passed": true,
+      "evidence": "lives 20, gold 300, firstWaveDelay 15, timeBetweenWaves 12; Tank maxHealth 450, speed 1.8, reward 40, damageToBase 3; waves 0,1,3-7 match the original data (6 Tanks across waves 4, 5 and 7)"
+     },
+     {
+      "check": "Only the scene file changed, no C# diff",
+      "passed": true,
+      "evidence": "show_changes: Assets/Scenes/TowerPlacement.unity +5, no C# diff"
+     },
+     {
+      "check": "Playtest with no errors and Tanks going from 6 to 10",
+      "passed": true,
+      "evidence": "victory, wave 8/8, errors [], spawned Enemy_Tank 10 (before: 1+2+3=6), 20 lives left, 0 leaks. Screenshot t90 shows wave 3/8 with towers firing and no visual problems"
+     },
+     {
+      "check": "EditMode tests pass",
+      "passed": true,
+      "evidence": "Assets/Tests has no files, so there are no tests. The runner returns ok=false, total=0. Because no tests exist, none failed. This is not a regression from the change."
+     }
+    ],
+    "problems": [
+     "Note, not a blocker: the project has no EditMode tests (Assets/Tests is empty), so run_unity_tests reports ok=false with 0 tests. This is a gap in the test harness, not a problem caused by this change."
+    ]
+   },
+   "cost_usd": 0.1206486,
+   "input_tokens": 10967,
+   "output_tokens": 1270,
+   "cache_read_tokens": 37723,
+   "turns": 8,
+   "seconds": 90.032,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 9.1
+}

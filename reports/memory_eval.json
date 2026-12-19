@@ -1,0 +1,145 @@
+{
+ "bge": {
+  "embedder": "bge",
+  "store": "sqlite-vec",
+  "queries": 9,
+  "top1": 9,
+  "top3": 9,
+  "rows": [
+   {
+    "query": "Lower the price of the frost tower to 60 coins",
+    "expected": "Ice LV1 tower cheaper",
+    "rank": 1,
+    "top": "Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. ",
+    "score": 0.774
+   },
+   {
+    "query": "Third wave needs more heavy enemies",
+    "expected": "Wave 3 is too easy",
+    "rank": 1,
+    "top": "Wave 3 is too easy. Keep its current groups and add a new group to wav",
+    "score": 0.749
+   },
+   {
+    "query": "Append one more wave at the end with sergeants and tanks",
+    "expected": "new final wave",
+    "rank": 1,
+    "top": "Add a new final wave (wave 9): 10 Sergeants 0.8 s apart starting at on",
+    "score": 0.802
+   },
+   {
+    "query": "Create a green toxic turret based on the basic one",
+    "expected": "Poison LV1",
+    "rank": 1,
+    "top": "Add a new tower 'Poison LV1'. Base it on the Base LV1 tower prefab, sa",
+    "score": 0.69
+   },
+   {
+    "query": "I want a quick enemy with little HP in the second wave",
+    "expected": "Runner",
+    "rank": 1,
+    "top": "Add a fast, weak enemy 'Runner': copy Enemy_Private to Assets/Prefabs/",
+    "score": 0.762
+   },
+   {
+    "query": "Frozen bugs should get hurt more",
+    "expected": "slowed (by an Ice tower)",
+    "rank": 1,
+    "top": "Game design change: enemies that are currently slowed (by an Ice tower",
+    "score": 0.708
+   },
+   {
+    "query": "Towers should be able to aim at the enemy with the least HP",
+    "expected": "Weakest",
+    "rank": 1,
+    "top": "Add a new tower targeting mode 'Weakest': the tower shoots the enemy i",
+    "score": 0.798
+   },
+   {
+    "query": "Players can never lose, the base does not lose health",
+    "expected": "lives counter never goes down",
+    "rank": 1,
+    "top": "Bug report from players: enemies walk all the way into the base, but t",
+    "score": 0.723
+   },
+   {
+    "query": "Re-texture the flame tower so it looks like magma",
+    "expected": "molten lava",
+    "rank": 1,
+    "top": "Art request: the Fire LV1 tower should look like it is made of molten ",
+    "score": 0.859
+   }
+  ]
+ },
+ "hash": {
+  "embedder": "hash",
+  "queries": 9,
+  "top1": 6,
+  "top3": 8,
+  "rows": [
+   {
+    "query": "Lower the price of the frost tower to 60 coins",
+    "expected": "Ice LV1 tower cheaper",
+    "rank": 3,
+    "top": "Add a new tower targeting mode 'Weakest': the tower shoots the enemy i",
+    "score": 0.346
+   },
+   {
+    "query": "Third wave needs more heavy enemies",
+    "expected": "Wave 3 is too easy",
+    "rank": 1,
+    "top": "Wave 3 is too easy. Keep its current groups and add a new group to wav",
+    "score": 0.134
+   },
+   {
+    "query": "Append one more wave at the end with sergeants and tanks",
+    "expected": "new final wave",
+    "rank": 1,
+    "top": "Add a new final wave (wave 9): 10 Sergeants 0.8 s apart starting at on",
+    "score": 0.177
+   },
+   {
+    "query": "Create a green toxic turret based on the basic one",
+    "expected": "Poison LV1",
+    "rank": 2,
+    "top": "Art request: the Fire LV1 tower should look like it is made of molten ",
+    "score": 0.222
+   },
+   {
+    "query": "I want a quick enemy with little HP in the second wave",
+    "expected": "Runner",
+    "rank": 1,
+    "top": "Add a fast, weak enemy 'Runner': copy Enemy_Private to Assets/Prefabs/",
+    "score": 0.173
+   },
+   {
+    "query": "Frozen bugs should get hurt more",
+    "expected": "slowed (by an Ice tower)",
+    "rank": null,
+    "top": "Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. ",
+    "score": 0.099
+   },
+   {
+    "query": "Towers should be able to aim at the enemy with the least HP",
+    "expected": "Weakest",
+    "rank": 1,
+    "top": "Add a new tower targeting mode 'Weakest': the tower shoots the enemy i",
+    "score": 0.285
+   },
+   {
+    "query": "Players can never lose, the base does not lose health",
+    "expected": "lives counter never goes down",
+    "rank": 1,
+    "top": "Bug report from players: enemies walk all the way into the base, but t",
+    "score": 0.227
+   },
+   {
+    "query": "Re-texture the flame tower so it looks like magma",
+    "expected": "molten lava",
+    "rank": 1,
+    "top": "Art request: the Fire LV1 tower should look like it is made of molten ",
+    "score": 0.256
+   }
+  ]
+ }
+}

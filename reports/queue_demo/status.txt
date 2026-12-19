@@ -1,0 +1,14 @@
+$ python -m tdagents.taskqueue work -n 2
+[w1-02f2] job 1 try 1/2 on claude-haiku-5-5: Make the Ice LV1 tower cheaper: it should cost 60 gold inste
+[w2-67e1] job 2 try 1/2 on claude-haiku-5-5: Wave 3 is too easy. Keep its current groups and add a new gr
+[w1-02f2] job 1 -> done
+[w2-67e1] job 2 -> done
+workers finished 2 job tries in 2.2 min
+
+$ python -m tdagents.taskqueue status
+  id  status   tries  model now/chain                         cost    branch / error
+  --  -------  -----  ------------------------------------    ------  --------------
+   1  done     1/2    haiku-5-5 (haiku-5-5 > sonnet-5-5)    $0.01   queue/job-1
+      Make the Ice LV1 tower cheaper: it should cost 60 gold instead of 75. Nothing else should 
+   2  done     1/2    haiku-5-5 (haiku-5-5 > sonnet-5-5)    $0.02   queue/job-2
+      Wave 3 is too easy. Keep its current groups and add a new group to wave 3: 4 Tank enemies,

@@ -1,0 +1,135 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1203,
+ "seconds": 50.4,
+ "input_tokens": 63672,
+ "output_tokens": 2492,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Добавить в волну 3 (индекс 2 в WaveSpawner.waves, 1-я волна = индекс 0) третью группу: 4 Tank, интервал 3 с, задержка 8 с, healthMultiplier 1. Существующие группы (6 Private / interval 1 / delay 0 и 3 Sergeant / interval 2 / delay 5) не менять. Менять только данные сцены, код не нужен.",
+    "steps": [
+     "Вызвать mcp__unity__edit_game_data одним батчем (target=scene, component=WaveSpawner) по порядку:",
+     "1) op=resize, path=waves.Array.data[2].groups.Array.size, value=3. Новый элемент скопирует последний (Sergeant), поэтому дальше его нужно полностью переопределить.",
+     "2) op=set, path=waves.Array.data[2].groups.Array.data[2].prefab, value=Assets/Prefabs/Enemies/Enemy_Tank.prefab",
+     "3) op=set, path=waves.Array.data[2].groups.Array.data[2].count, value=4",
+     "4) op=set, path=waves.Array.data[2].groups.Array.data[2].interval, value=3",
+     "5) op=set, path=waves.Array.data[2].groups.Array.data[2].delay, value=8",
+     "6) op=set, path=waves.Array.data[2].groups.Array.data[2].healthMultiplier, value=1",
+     "Затем один раз вызвать compile_and_read_game_data, чтобы проверить результат. Другие волны и префабы не трогать."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data: compile_errors пуст.",
+     "WaveSpawner.waves[2].groups содержит ровно 3 группы.",
+     "Группа 0 без изменений: Enemy_Private, count 6, interval 1, delay 0, healthMultiplier 1.",
+     "Группа 1 без изменений: Enemy_Sergeant, count 3, interval 2, delay 5, healthMultiplier 1.",
+     "Группа 2: prefab Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Остальные волны (0, 1, 3–7), firstWaveDelay 15, timeBetweenWaves 12, lives 20 и статы префабов (Tank maxHealth 450) не изменились.",
+     "Playtest не нужен. Если его всё же запустят, в нём не должно быть runtime-ошибок, а в 3-й волне должно появиться 4 Tank."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.0406742,
+   "input_tokens": 6780,
+   "output_tokens": 1257,
+   "cache_read_tokens": 9922,
+   "turns": 4,
+   "seconds": 16.017,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added a third group to wave 3 (index 2) in WaveSpawner: Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1. The two existing groups (6 Private and 3 Sergeant) are unchanged. compile_and_read_game_data shows no compile errors and the data matches the task. I didn't run a playtest.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.044206300000000004,
+   "input_tokens": 8807,
+   "output_tokens": 696,
+   "cache_read_tokens": 20303,
+   "turns": 4,
+   "seconds": 19.712,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile errors",
+      "passed": true,
+      "evidence": "compile_errors is empty."
+     },
+     {
+      "check": "Wave 3 has exactly 3 groups",
+      "passed": true,
+      "evidence": "waves[2] lists Private, Sergeant and Tank groups."
+     },
+     {
+      "check": "Groups 0 and 1 unchanged",
+      "passed": true,
+      "evidence": "Private: count 6, interval 1, delay 0, health ×1. Sergeant: count 3, interval 2, delay 5, health ×1."
+     },
+     {
+      "check": "New Tank group",
+      "passed": true,
+      "evidence": "Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1."
+     },
+     {
+      "check": "Other data unchanged",
+      "passed": true,
+      "evidence": "The diff is 5 inserted lines in TowerPlacement.unity and nothing else. The other waves look unchanged. firstWaveDelay is 15, timeBetweenWaves 12, lives 20, Tank maxHealth 450."
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.035423500000000004,
+   "input_tokens": 7245,
+   "output_tokens": 539,
+   "cache_read_tokens": 10615,
+   "turns": 4,
+   "seconds": 11.619,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.5
+}

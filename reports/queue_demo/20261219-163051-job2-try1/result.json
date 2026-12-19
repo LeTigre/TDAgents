@@ -1,0 +1,139 @@
+{
+ "task": "Wave 3 is too easy. Keep its current groups and add a new group to wave 3: 4 Tank enemies, 3 seconds apart, starting 8 seconds after the wave begins, normal health.",
+ "success": true,
+ "attempts": 1,
+ "cost_usd": 0.0167,
+ "seconds": 128.0,
+ "input_tokens": 155858,
+ "output_tokens": 4840,
+ "commit": "5c69afed6b58afbb4a140641a80e87199ff4a5c5",
+ "rolled_back": false,
+ "qa_verdict": {
+  "passed": true,
+  "checks": [
+   {
+    "check": "compile_and_read_game_data ok=true, no compile errors",
+    "passed": true,
+    "evidence": "Result: ok=true, compile_errors=[]."
+   },
+   {
+    "check": "waves[2].groups has 3 entries; first two unchanged (Private 6/1/0/1, Sergeant 3/2/5/1)",
+    "passed": true,
+    "evidence": "waves[2] groups: Enemy_Private count 6 interval 1 delay 0 hm 1; Enemy_Sergeant count 3 interval 2 delay 5 hm 1; third group present. show_changes shows only the 5 new lines for groups[2]."
+   },
+   {
+    "check": "Third group is Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1",
+    "passed": true,
+    "evidence": "groups[2]: prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1."
+   },
+   {
+    "check": "Waves[0],[1],[3]-[8] unchanged; 9 waves; gold 300, lives 20, firstWaveDelay 15, timeBetweenWaves 12 unchanged",
+    "passed": true,
+    "evidence": "Data shows 9 waves with the expected groups; wave 0 (Private 6), wave 1 (Private 10), wave 3 (Sergeant 8), etc. unchanged. gold 300, lives 20, firstWaveDelay 15, timeBetweenWaves 12. show_changes lists no other data changes (only the groups[2] additions)."
+   },
+   {
+    "check": "Optional playtest",
+    "passed": true,
+    "evidence": "Not run (optional, planner marked not needed). The change is pure data (one serialized group entry using an existing enemy prefab), so no new code paths."
+   }
+  ],
+  "problems": [],
+  "redo_art": false
+ },
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Data-only change, no C# edits. Wave 3 is WaveSpawner.waves[2] in Assets/Scenes/TowerPlacement.unity. I checked the live data: it currently has 2 groups (6 Enemy_Private, interval 1, delay 0, healthMultiplier 1; 3 Enemy_Sergeant, interval 2, delay 5, healthMultiplier 1). Append a third group: Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1. Leave the two existing groups and all other waves untouched. Enemy_Tank exists (maxHealth 450, speed 1.8, reward 40, damageToBase 3). Waves are now 9 (indices 0-8), but this change touches only index 2. Delay counts from the start of the wave (WaveSpawner), so the tanks spawn at 8, 11, 14, 17 s after wave 3 begins.",
+    "steps": [
+     "Call edit_game_data once on Assets/Scenes/TowerPlacement.unity: WaveSpawner.waves[2].groups, add a new group entry {prefab: Assets/Prefabs/Enemies/Enemy_Tank.prefab, count: 4, interval: 3, delay: 8, healthMultiplier: 1}. Keep the existing groups (Private 6/1/0/1 and Sergeant 3/2/5/1) exactly as they are.",
+     "Do not change waves[0], [1] or [3]-[8], TowerPlacer, lives, firstWaveDelay or timeBetweenWaves.",
+     "Do not edit the .unity file as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Run compile_and_read_game_data afterwards to confirm the new group and that the rest of the data is unchanged."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports ok=true with no compile errors.",
+     "WaveSpawner.waves[2].groups has 3 entries; the first two are unchanged: Enemy_Private count 6 interval 1 delay 0 healthMultiplier 1, and Enemy_Sergeant count 3 interval 2 delay 5 healthMultiplier 1.",
+     "The third group of waves[2] is Assets/Prefabs/Enemies/Enemy_Tank.prefab with count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Waves[0], [1], [3]-[8] and the total wave count (9) are unchanged; TowerPlacer gold 300 and WaveSpawner lives 20, firstWaveDelay 15, timeBetweenWaves 12 are unchanged.",
+     "Optional playtest: wave 3 runs without errors and spawns 4 tanks after the first 8 seconds."
+    ],
+    "needs_playtest": false,
+    "art_brief": ""
+   },
+   "cost_usd": 0.005132970000000001,
+   "input_tokens": 21366,
+   "output_tokens": 1517,
+   "cache_read_tokens": 10167,
+   "turns": 3,
+   "seconds": 14.865,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Wave 3 (WaveSpawner.waves[2]) now has a third group: Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1. The two existing groups (Enemy_Private 6/1/0/1 and Enemy_Sergeant 3/2/5/1) are unchanged. Other waves, wave count (9), TowerPlacer gold 300, lives 20, firstWaveDelay 15 and timeBetweenWaves 12 are unchanged. compile_and_read_game_data returned ok with no compile errors. Playtest not run (optional).",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0067544,
+   "input_tokens": 24472,
+   "output_tokens": 2354,
+   "cache_read_tokens": 68440,
+   "turns": 7,
+   "seconds": 43.85,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data ok=true, no compile errors",
+      "passed": true,
+      "evidence": "Result: ok=true, compile_errors=[]."
+     },
+     {
+      "check": "waves[2].groups has 3 entries; first two unchanged (Private 6/1/0/1, Sergeant 3/2/5/1)",
+      "passed": true,
+      "evidence": "waves[2] groups: Enemy_Private count 6 interval 1 delay 0 hm 1; Enemy_Sergeant count 3 interval 2 delay 5 hm 1; third group present. show_changes shows only the 5 new lines for groups[2]."
+     },
+     {
+      "check": "Third group is Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1",
+      "passed": true,
+      "evidence": "groups[2]: prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1."
+     },
+     {
+      "check": "Waves[0],[1],[3]-[8] unchanged; 9 waves; gold 300, lives 20, firstWaveDelay 15, timeBetweenWaves 12 unchanged",
+      "passed": true,
+      "evidence": "Data shows 9 waves with the expected groups; wave 0 (Private 6), wave 1 (Private 10), wave 3 (Sergeant 8), etc. unchanged. gold 300, lives 20, firstWaveDelay 15, timeBetweenWaves 12. show_changes lists no other data changes (only the groups[2] additions)."
+     },
+     {
+      "check": "Optional playtest",
+      "passed": true,
+      "evidence": "Not run (optional, planner marked not needed). The change is pure data (one serialized group entry using an existing enemy prefab), so no new code paths."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.00483915,
+   "input_tokens": 21268,
+   "output_tokens": 969,
+   "cache_read_tokens": 10145,
+   "turns": 4,
+   "seconds": 12.868,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null
+}

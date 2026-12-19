@@ -1,0 +1,169 @@
+"""Offline stand-in for Unity (TD_BACKEND=fake): same interface as UnityBackend,
+works on a JSON snapshot of the game data. Used in CI and in Docker, where the
+Unity editor is not available. It is not a game simulator, only enough to test
+the orchestration, tracing, the MCP server and the graders."""
+from __future__ import annotations
+
+import copy
+import json
+import re
+from pathlib import Path
+
+from . import config
+
+FIXTURE = config.ROOT / "tests" / "fixtures" / "game_data.json"
+_TOKEN = re.compile(r"([A-Za-z_]\w*)|\[(\d+)\]")
+
+
+def parse_path(path: str) -> list:
+    """'waves.Array.data[1].groups.Array.data[0].count' -> ['waves', 1, 'groups', 0, 'count']"""
+    return [int(i) if i else n for n, i in _TOKEN.findall(path.replace(".Array.data[", "["))]
+
+
+def _coerce(old, value: str):
+    if isinstance(old, bool):
+        return value in ("true", "1")
+    if isinstance(old, (int, float)) and not isinstance(old, bool):
+        f = float(value)  # the JSON dump loses int/float, so keep fractions
+        return int(f) if f.is_integer() else f
+    if isinstance(old, list):
+        return json.loads(value)
+    if value == "null":
+        return None
+    try:
+        return float(value) if "." in value else int(value)
+    except ValueError:
+        return value
+
+
+class FakeBackend:
+    def __init__(self, data: dict | None = None, workspace: Path | None = None):
+        self.ws = Path(workspace or config.WORKSPACE)
+        self.data = copy.deepcopy(data) if data else json.loads(FIXTURE.read_text())
+        self._commits: dict[str, dict] = {}
+        self._n = 0
+        self.checkpoint("baseline")
+        self._commits["baseline"] = copy.deepcopy(self.data)
+        self.calls: list[str] = []
+
+    # --- tools ---
+    def compile_and_dump(self) -> dict:
+        self.calls.append("compile")
+        data = copy.deepcopy(self.data)
+        gen = self.ws / "Assets" / "Art" / "Generated"
+        if gen.is_dir():  # like Unity: every PNG put into the project gets imported
+            from PIL import Image
+            for f in sorted(gen.rglob("*.png")):
+                with Image.open(f) as im:
+                    data.setdefault("generated_textures", {})[f.relative_to(self.ws).as_posix()] = \
+                        {"width": im.width, "height": im.height}
+        return {"ok": True, "compile_errors": [], "data": data, "seconds": 0}
+
+    def preview(self, prefab: str) -> dict:
+        self.calls.append("preview")
+        if prefab not in self.data["prefabs"]:
+            return {"ok": False, "error": "no prefab " + prefab}
+        from PIL import Image
+        out = self.ws.parent / "out"
+        out.mkdir(parents=True, exist_ok=True)
+        png = out / f"preview-{Path(prefab).stem}.png"
+        Image.new("RGB", (512, 512), (38, 43, 61)).save(png)
+        return {"ok": True, "png": str(png)}
+
+    def _component(self, target: str, comp: str) -> dict:
+        if target == "scene":
+            return self.data[comp]
+        return self.data["prefabs"][target][comp]
+
+    def edit(self, edits: list[dict]) -> dict:
+        self.calls.append("edit")
+        log = []
+        try:
+            for e in edits:
+                if e["op"] in ("duplicate_prefab", "copy_asset"):
+                    src, dst = e["target"], e["value"]
+                    if src.endswith(".mat"):
+                        self.data.setdefault("materials", {})[dst] = copy.deepcopy(self.data["materials"][src])
+                    else:
+                        self.data["prefabs"][dst] = copy.deepcopy(self.data["prefabs"][src])
+                    log.append(f"copied {src} -> {dst}")
+                    continue
+                if e["op"] == "material":
+                    mat = self.data["materials"][e["target"]]
+                    if e["path"] not in mat:
+                        raise KeyError(f"material has no property {e['path']}")
+                    v = str(e["value"])
+                    mat[e["path"]] = json.loads(v) if v.startswith("[") else (None if v == "null" else v)
+                    if e["path"] == "_BaseMap" and "_MainTex" in mat:
+                        mat["_MainTex"] = v
+                    if e["path"] == "_EmissionMap":
+                        mat["emission_on"] = True
+                    log.append(f"material {e['target']}.{e['path']} = {v}")
+                    continue
+                if "@" in e["component"]:  # renderer on a child object: only m_Materials is modelled
+                    comp, child = e["component"].split("@", 1)
+                    r = next(x for x in self.data["prefabs"][e["target"]]["renderers"]
+                             if x["object"] == child and x["type"] == comp)
+                    idx = parse_path(e["path"])
+                    if idx[0] != "m_Materials":
+                        raise KeyError(f"fake backend models only m_Materials on renderers, not {e['path']}")
+                    r["materials"][idx[1]] = e["value"]
+                    log.append(f"{e['target']} {e['component']}.{e['path']} = {e['value']}")
+                    continue
+                node = self._component(e["target"], e["component"])
+                keys = parse_path(e["path"])
+                for k in keys[:-1]:
+                    node = node[k]
+                last = keys[-1]
+                if e["op"] == "resize":
+                    arr = node[last]
+                    n = int(e["value"])
+                    while len(arr) < n:
+                        arr.append(copy.deepcopy(arr[-1]))
+                    del arr[n:]
+                else:
+                    node[last] = _coerce(node[last] if not isinstance(node, list) or last < len(node) else None,
+                                         str(e["value"]))
+                log.append(f"{e['target']} {e['component']}.{e['path']} = {e.get('value')}")
+            return {"ok": True, "log": log}
+        except (KeyError, IndexError, ValueError, TypeError, StopIteration) as ex:
+            return {"ok": False, "error": f"{type(ex).__name__}: {ex}", "log": log}
+
+    def build(self) -> dict:
+        return {"ok": True, "result": "Succeeded", "seconds": 0}
+
+    def playtest(self, bot: bool = True, max_game_seconds: int = 600, **_) -> dict:
+        self.calls.append("playtest")
+        waves = self.data["WaveSpawner"]["waves"]
+        spawned: dict[str, int] = {}
+        for w in waves:
+            for g in w["groups"]:
+                name = g["prefab"].split("/")[-1].replace(".prefab", "")
+                spawned[name] = spawned.get(name, 0) + g["count"]
+        return {"ok": True, "outcome": "victory" if bot else "defeat", "wave_reached": len(waves),
+                "wave_count": len(waves), "lives_left": 20 if bot else 0, "spawned": spawned, "errors": [],
+                "screenshots": []}
+
+    def run_tests(self, test_filter=None) -> dict:
+        return {"ok": True, "passed": 0, "total": 0, "cases": []}
+
+    # --- checkpoints ---
+    def head(self) -> str:
+        return f"c{self._n}"
+
+    def save_base_dump(self) -> None:
+        self._base_dump = self.compile_and_dump()["data"]
+
+    def diff(self) -> str:
+        from .datadiff import format_data_diff
+        base = getattr(self, "_base_dump", None)
+        return "(fake backend: no file diff)" + ("\n" + format_data_diff(base, self.compile_and_dump()["data"])
+                                                  if base is not None else "")
+
+    def checkpoint(self, message: str) -> str:
+        self._n += 1
+        self._commits[self.head()] = copy.deepcopy(self.data)
+        return self.head()
+
+    def rollback(self, commit: str) -> None:
+        self.data = copy.deepcopy(self._commits[commit])

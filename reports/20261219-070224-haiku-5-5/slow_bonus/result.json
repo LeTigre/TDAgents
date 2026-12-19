@@ -1,0 +1,141 @@
+{
+ "task": "slow_bonus",
+ "kind": "code",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0132,
+ "seconds": 112.8,
+ "input_tokens": 170279,
+ "output_tokens": 6980,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: slowed enemy takes +25%",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a 1.25x damage multiplier for slowed enemies inside Enemy.TakeDamage, the single damage entry point. Only one caller exists (Projectile.cs:167), so every source (Fire splash, Ice, any future tower) goes through it. No game data or prefab changes are needed. Enemy is \"slowed\" when its slow is active, i.e. slowFactor < 1 and Time.time < slowUntil. The check must use slowUntil too, because the slow only resets to 1 in Update, so a hit landing in the gap after expiry would otherwise still get the bonus.",
+    "steps": [
+     "File: Assets/Scripts/Enemies/Enemy.cs only.",
+     "1. Add a constant next to the slow fields (around line 48), in the existing style: `private const float SlowDamageMultiplier = 1.25f; // урон по замедленным врагам +25%`. Optionally make it a [SerializeField] instead, but a const is enough.",
+     "2. Add a helper property near the Health/IsDead properties (around line 34): `public bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;`. Use it in the existing Update reset logic only if it stays behaviour-neutral. Otherwise leave Update untouched.",
+     "3. In TakeDamage (line 179), after the IsDead/Immortal guard and before `Health -= amount;`, add: `if (IsSlowed) amount *= SlowDamageMultiplier;`. Keep the death check after it.",
+     "4. Do not change ApplySlow, Projectile, or Tower. Ice shots call ApplySlow before TakeDamage (Projectile.cs:166-167), so the hit that applies the slow also gets the 25% bonus. This is intended: the enemy is slowed at the moment of damage. Mention it in the report.",
+     "5. Do not touch Cheats, HealthBars, or the prefabs. The health bar reads Health and needs no change."
+    ],
+    "acceptance_checks": [
+     "Compile passes (compile_and_read_game_data reports no errors).",
+     "Enemy.cs contains exactly one damage multiplier applied in TakeDamage, guarded by the slow-active condition (slowFactor < 1 and Time.time < slowUntil). No other place in the code multiplies damage.",
+     "Code review: an unslowed enemy takes exactly `amount` damage (no change in the non-slowed path). A slowed enemy takes `amount * 1.25`.",
+     "Code review: TakeDamage remains the only path that reduces Health. Projectile.cs still calls enemy.TakeDamage(shot.damage) for both Fire splash and Ice hits.",
+     "Game data unchanged: no edits to TowerPlacer, WaveSpawner, Tower, or Enemy prefab values (maxHealth, speed, reward) are needed or made.",
+     "Playtest with bot=true completes with no runtime errors or exceptions, and the outcome is a valid state (victory/defeat/timeout). Balance may shift slightly, but there should be no crash.",
+     "Optional: in-game check, a slowed enemy with 100 HP hit for 10 damage loses 12.5 HP (from the Ice-slowed path). Verification can use a temporary debug log, which must be removed afterwards."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.00337538,
+   "input_tokens": 9240,
+   "output_tokens": 2697,
+   "cache_read_tokens": 17948,
+   "turns": 5,
+   "seconds": 13.994,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Implemented the slowed-enemy damage bonus in Assets/Scripts/Enemies/Enemy.cs only.\n\nChanges:\n1. Added `private const float SlowDamageMultiplier = 1.25f;` next to the slow fields.\n2. Added `public bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;` below DistanceTravelled. Update is untouched, so the slow reset path is unchanged.\n3. In TakeDamage, after the IsDead/Immortal guard and before `Health -= amount;`, added `if (IsSlowed) amount *= SlowDamageMultiplier;`. The death check still follows.\n\nReview: an unslowed enemy takes exactly `amount`. A slowed enemy takes `amount * 1.25`, so 10 damage on a slowed enemy removes 12.5 HP. TakeDamage is still the only path that reduces Health, and Projectile.cs was not touched. Because ApplySlow runs before TakeDamage on Ice hits, the hit that applies the slow also gets the bonus. This is intended and follows the plan.\n\nGame data: no prefab, TowerPlacer, or WaveSpawner values were changed.\n\nCompile: compile_and_read_game_data reports ok with no compile errors, and the data matches the scene.\n\nNot done: the bot playtest was denied by the permission mode (\"don't ask\"), so I did not run it. The plan marked needs_playtest as false, but its acceptance list includes a bot playtest with no runtime errors. Someone with permission should run mcp__unity__playtest (bot=true) to confirm. The in-game 12.5 HP check was also not run, and no temporary debug logs were added.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00454386,
+   "input_tokens": 15070,
+   "output_tokens": 1880,
+   "cache_read_tokens": 59086,
+   "turns": 8,
+   "seconds": 17.316,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile passes (compile_and_read_game_data reports no errors)",
+      "passed": true,
+      "evidence": "ok: true, compile_errors: [], game data read successfully"
+     },
+     {
+      "check": "Exactly one damage multiplier in TakeDamage guarded by slow-active condition; no other multiplication of damage",
+      "passed": true,
+      "evidence": "Enemy.cs:185 'if (IsSlowed) amount *= SlowDamageMultiplier;' with IsSlowed = slowFactor < 1f && Time.time < slowUntil (line 37); grep finds no other damage multiplier in Assets/Scripts"
+     },
+     {
+      "check": "Unslowed enemy takes exactly amount; slowed takes amount*1.25",
+      "passed": true,
+      "evidence": "Multiplier only applied when IsSlowed; SlowDamageMultiplier = 1.25f (line 51). Code review only; in-game 12.5 HP check not run"
+     },
+     {
+      "check": "TakeDamage is the only path reducing Health; Projectile.cs still calls enemy.TakeDamage(shot.damage)",
+      "passed": true,
+      "evidence": "grep: 'Health -= amount' only at Enemy.cs:186; Projectile.cs:167 'enemy.TakeDamage(shot.damage)'; Projectile.cs unchanged in diff"
+     },
+     {
+      "check": "Game data unchanged (no TowerPlacer, WaveSpawner, Tower, Enemy prefab edits)",
+      "passed": true,
+      "evidence": "show_changes: only Assets/Scripts/Enemies/Enemy.cs changed (+4 lines)"
+     },
+     {
+      "check": "Bot playtest completes with no runtime errors/exceptions and valid outcome",
+      "passed": true,
+      "evidence": "outcome victory, game_time 232, wave 8/8, lives 20, kills 103, leaks 0, errors []; final.png screenshot shows normal victory screen"
+     },
+     {
+      "check": "Optional: slowed enemy 100 HP hit for 10 loses 12.5 HP in-game",
+      "passed": false,
+      "evidence": "Not run (optional). Logic supports it via code review only; no temporary debug log added"
+     }
+    ],
+    "problems": [
+     "Optional in-game 12.5 HP verification was not performed; verified by code review only.",
+     "Not verified: the coder states ApplySlow runs before TakeDamage on Ice hits so the slowing hit also gets the bonus; Projectile.cs call order was not read. Consistent with the 'slowed' wording, so not a failure."
+    ]
+   },
+   "cost_usd": 0.005269200000000001,
+   "input_tokens": 17785,
+   "output_tokens": 2403,
+   "cache_read_tokens": 51150,
+   "turns": 8,
+   "seconds": 78.101,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.1
+}

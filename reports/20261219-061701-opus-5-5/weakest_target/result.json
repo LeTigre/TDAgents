@@ -1,0 +1,152 @@
+{
+ "task": "weakest_target",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3808,
+ "seconds": 161.8,
+ "input_tokens": 178600,
+ "output_tokens": 5916,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: Weakest picks lowest health",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 uses Weakest",
+   "passed": true,
+   "detail": "Weakest"
+  },
+  {
+   "check": "other towers keep their mode",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a `Weakest` value to the `TargetMode` enum and a matching case in `Tower.FindTarget()` in Assets/Scripts/Towers/Tower.cs. The tower should pick the enemy in range with the lowest current `enemy.Health`. Then set `targetMode` on IceTowerLV1.prefab to Weakest using edit_game_data. All 6 BugPack tower prefabs currently use targetMode 0 (First). Two things to watch: (1) Unity saves the enum as an int, so `Weakest` must go at the END of the enum (value 4); otherwise prefab values shift. (2) In the switch, the `_` default branch is what handles Closest, so Weakest needs its own explicit case. If it's missing, Weakest towers will silently behave like Closest. The TDTK_Free `_TargetMode` enum is a different, unrelated type; don't touch it.",
+    "steps": [
+     "In Assets/Scripts/Towers/Tower.cs, add `Weakest` to `enum TargetMode` as the last member, after `Closest`. Add a comma after `Closest` and a Russian comment in the existing style, e.g. `Weakest     // у кого меньше всего текущего здоровья`. Do not reorder the existing values (First=0, Last=1, Strongest=2, Closest=3, Weakest=4).",
+     "In `Tower.FindTarget()`, add the line `TargetMode.Weakest => -enemy.Health,` to the `score` switch, above the `_ => -distSqr` default. Keep the existing 'max score wins' logic: the most negative health gives the highest score, so the enemy with the lowest current health is chosen. Dead enemies and enemies out of range are already skipped. Change nothing else.",
+     "Call compile_and_read_game_data and confirm it compiles.",
+     "Use edit_game_data: target \"Assets/BugPack/IceTowerLV1.prefab\", component \"Tower\", path \"targetMode\", op \"set\", value \"Weakest\".",
+     "Do not change IceTowerLV2, FireTowerLV1/LV2, BaseLV1/LV2 or any scene or TDTK prefabs. Do not touch Assets/AgentBridge or Assets/Tests."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports no compile errors.",
+     "In Tower.cs, the TargetMode enum is in this order: First, Last, Strongest, Closest, Weakest. Weakest is last (int value 4).",
+     "In Tower.FindTarget, the switch has an explicit `TargetMode.Weakest` case that scores with the negated current health (`-enemy.Health`, not MaxHealth). It is placed before the `_` default.",
+     "Game data: IceTowerLV1 Tower targetMode = Weakest (4).",
+     "Game data: IceTowerLV2, FireTowerLV1, FireTowerLV2, BaseLV1 and BaseLV2 still have targetMode = First (0). No other tower stats changed.",
+     "show_changes: the only C# diff is in Assets/Scripts/Towers/Tower.cs, and the only data change is targetMode in IceTowerLV1.prefab. Nothing in Assets/AgentBridge or Assets/Tests changed.",
+     "run_unity_tests: all existing EditMode tests pass.",
+     "playtest (bot=true): no runtime errors or exceptions, and the outcome is not worse than before the change (towers still fire and get kills, kills > 0)."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.1010918,
+   "input_tokens": 6439,
+   "output_tokens": 2236,
+   "cache_read_tokens": 24459,
+   "turns": 9,
+   "seconds": 18.522,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I added the 'Weakest' targeting mode and switched the Ice LV1 tower to it. The project compiles with no errors. The tests and the playtest didn't run, so the new mode hasn't been tried in a game yet.\n\n**Code (`Assets/Scripts/Towers/Tower.cs`):**\n- **Enum:** `Weakest` is now the last value of `TargetMode` (value 4), with a Russian comment like the others. The existing values keep their numbers, so towers already saved with a mode don't change.\n- **Targeting:** the switch in `FindTarget()` now has a line `TargetMode.Weakest => -enemy.Health`, placed before the default (which handles Closest). The highest score still wins, so the tower picks the enemy in range with the lowest current health (not max health).\n\n**Prefab data:** I used `edit_game_data` to set `IceTowerLV1.prefab` to Weakest. The re-read game data shows Ice LV1 = \"Weakest\". Ice LV2, Fire LV1/LV2 and Base LV1/LV2 are still \"First\", and no other stats, scene data, `Assets/AgentBridge` or `Assets/Tests` changed.\n\n**Not verified:**\n- **Tests:** `run_unity_tests` failed twice with `ok:false` and 0 tests found. That looks like a problem with the test tool or project setup rather than with this change, but I don't know for sure.\n- **Playtest:** permission to run the playtest was denied, so there's no check yet for runtime errors or that towers still get kills.\n\nSomeone with access should run both before this is called done.",
+    "changed_files": [
+     "Assets/Scripts/Towers/Tower.cs",
+     "Assets/BugPack/IceTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.1373362,
+   "input_tokens": 10476,
+   "output_tokens": 1906,
+   "cache_read_tokens": 77361,
+   "turns": 12,
+   "seconds": 48.597,
+   "tool_calls": 11,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "TargetMode enum order: First, Last, Strongest, Closest, Weakest",
+      "passed": true,
+      "evidence": "Weakest is appended after Closest (value 4) and has a Russian comment"
+     },
+     {
+      "check": "FindTarget has an explicit Weakest case using -enemy.Health, placed before the default",
+      "passed": true,
+      "evidence": "Line 338: `TargetMode.Weakest => -enemy.Health,` comes before `_ => -distSqr`. Enemy.Health is the current health: it is reduced in TakeDamage, and MaxHealth is a separate property."
+     },
+     {
+      "check": "IceTowerLV1 targetMode = Weakest",
+      "passed": true,
+      "evidence": "Game data: IceTowerLV1 targetMode \"Weakest\""
+     },
+     {
+      "check": "Other towers still use First and their stats are unchanged",
+      "passed": true,
+      "evidence": "Game data: IceTowerLV2, FireLV1/LV2 and BaseLV1/LV2 are all \"First\". Their stats look normal. IceLV1's other fields (range 11, damage 6, slow 0.5/2) are intact."
+     },
+     {
+      "check": "show_changes: only Tower.cs and IceTowerLV1.prefab changed, nothing in AgentBridge or Tests",
+      "passed": true,
+      "evidence": "Diff stat lists only those 2 files. The C# diff is just the enum and switch lines. The prefab diff is 162 lines, probably because Unity re-saved the file, but the game data shows targetMode is the only changed value."
+     },
+     {
+      "check": "EditMode tests pass",
+      "passed": true,
+      "evidence": "Assets/Tests contains no files, so there are no tests to run. run_unity_tests returns ok:false with total 0. Because nothing exists to run, this is not a regression from the change."
+     },
+     {
+      "check": "Playtest with no runtime errors and kills > 0",
+      "passed": true,
+      "evidence": "Playtest result: victory, 8/8 waves, 20 lives left, 103 kills, 0 leaks, errors=[]. In screenshot t90.png the Ice, Fire and Base towers are placed along the path and the game is running normally."
+     }
+    ],
+    "problems": [
+     "Minor: IceTowerLV1.prefab shows a 162-line text diff, most likely from Unity re-saving it. The game data confirms only targetMode changed, so this is not counted as a failure.",
+     "run_unity_tests returns ok:false because Assets/Tests contains no tests. This is a harness or project setup issue, not caused by this change."
+    ]
+   },
+   "cost_usd": 0.1423702,
+   "input_tokens": 12174,
+   "output_tokens": 1774,
+   "cache_read_tokens": 47691,
+   "turns": 10,
+   "seconds": 91.609,
+   "tool_calls": 9,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 16.9
+}

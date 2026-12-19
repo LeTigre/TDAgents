@@ -1,0 +1,139 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0102,
+ "seconds": 73.2,
+ "input_tokens": 106353,
+ "output_tokens": 5455,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add one spawn group to wave 3 (waves index 2): Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1. Existing Private (6/1/0/1) and Sergeant (3/2/5/1) groups stay unchanged. Make the edit with edit_game_data: resize waves.Array.data[2].groups to 3, then set the new element. No other data or files change.",
+    "steps": [
+     "Call mcp__unity__edit_game_data on target scene, component WaveSpawner: resize path 'waves.Array.data[2].groups.Array.data' to 3.",
+     "In the same call, set 'waves.Array.data[2].groups.Array.data[2].prefab' to Assets/Prefabs/Enemies/Enemy_Tank.prefab.",
+     "Set 'waves.Array.data[2].groups.Array.data[2].count' to 4, 'interval' to 3, 'delay' to 8, 'healthMultiplier' to 1.",
+     "Do not change any other wave, tower, enemy, or lives/timing values. Do not edit .unity/.prefab files as text or touch Assets/AgentBridge or Assets/Tests."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports no compile errors.",
+     "WaveSpawner.waves[2].groups has 3 entries: Enemy_Private 6/1/0/1, Enemy_Sergeant 3/2/5/1 (unchanged), and Enemy_Tank count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Waves 1, 2, and 4-7 are unchanged. firstWaveDelay 15, timeBetweenWaves 12, lives 20, tower list, and enemy stats are unchanged.",
+     "Optional: playtest with bot=true shows no runtime errors or exceptions, and wave 3 spawns 4 extra Tanks.",
+     "Optional: run_unity_tests passes if existing tests cover waves."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.00374208,
+   "input_tokens": 11101,
+   "output_tokens": 2312,
+   "cache_read_tokens": 36688,
+   "turns": 6,
+   "seconds": 18.628,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added a third spawn group to wave 3 (waves[2]) in the main scene's WaveSpawner: Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1. The existing Private (6/1/0/1) and Sergeant (3/2/5/1) groups are unchanged. My first edit call failed because the resize path was wrong (it pointed at 'groups.Array.data' instead of 'groups'), and it applied nothing. The retry with the corrected path succeeded. Waves 1, 2 and 4-7, firstWaveDelay 15, timeBetweenWaves 12, lives 20, the tower list and enemy stats are untouched. compile_and_read_game_data shows no compile errors and the wave 3 data matches the task. I did not run a playtest or the unit tests, since the plan marked them optional.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00433063,
+   "input_tokens": 15446,
+   "output_tokens": 1984,
+   "cache_read_tokens": 25003,
+   "turns": 6,
+   "seconds": 38.435,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data reports no compile errors",
+      "passed": true,
+      "evidence": "ok: true, compile_errors: []"
+     },
+     {
+      "check": "waves[2].groups has 3 entries: Private 6/1/0/1, Sergeant 3/2/5/1, Tank 4/3/8/1",
+      "passed": true,
+      "evidence": "Wave 3 (index 2) groups: Enemy_Private count 6 interval 1 delay 0 hm 1; Enemy_Sergeant count 3 interval 2 delay 5 hm 1; Enemy_Tank count 4 interval 3 delay 8 hm 1"
+     },
+     {
+      "check": "Waves 1, 2, 4-7 unchanged",
+      "passed": true,
+      "evidence": "show_changes reports only Assets/Scenes/TowerPlacement.unity with 5 insertions and 0 deletions, so no existing values were modified. Wave contents as read: wave1 Private 6; wave2 Private 10; wave4 Sergeant 8; wave5 Private 12 + Tank 1; wave6 Sergeant 8 + Tank 2; wave7 Private 16 + Sergeant 6; wave8 Tank 3 + Sergeant 10 + Private 12, as expected from the original setup"
+     },
+     {
+      "check": "firstWaveDelay 15, timeBetweenWaves 12, lives 20 unchanged",
+      "passed": true,
+      "evidence": "firstWaveDelay 15, timeBetweenWaves 12, lives 20; no deletions in diff"
+     },
+     {
+      "check": "Tower list and enemy stats unchanged",
+      "passed": true,
+      "evidence": "Six towers with costs 50/100/75/150/75/150, gold 300; Enemy_Tank maxHealth 450, speed 1.8, reward 40, damageToBase 3. Diff has no insertions in prefab files"
+     },
+     {
+      "check": "Optional: playtest bot=true with no runtime errors; wave 3 spawns 4 extra Tanks",
+      "passed": false,
+      "evidence": "Not run. Optional per the planner, and the data check above covers the configuration."
+     },
+     {
+      "check": "Optional: run_unity_tests passes",
+      "passed": false,
+      "evidence": "Not run. Optional per the planner."
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.0021634000000000002,
+   "input_tokens": 7385,
+   "output_tokens": 1159,
+   "cache_read_tokens": 10730,
+   "turns": 4,
+   "seconds": 12.958,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.4
+}

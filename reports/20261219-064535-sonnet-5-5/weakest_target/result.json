@@ -1,0 +1,126 @@
+{
+ "task": "weakest_target",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1109,
+ "seconds": 47.3,
+ "input_tokens": 80950,
+ "output_tokens": 2751,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: Weakest picks lowest health",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 uses Weakest",
+   "passed": true,
+   "detail": "Weakest"
+  },
+  {
+   "check": "other towers keep their mode",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Добавить TargetMode.Weakest (враг с минимальным текущим здоровьем в радиусе) и включить его на IceTowerLV1. Остальные башни не менять.",
+    "steps": [
+     "В Assets/Scripts/Towers/Tower.cs добавить в enum TargetMode значение Weakest В КОНЕЦ (после Closest), чтобы не сдвинуть сериализованные int-значения у других префабов. Комментарий: // у кого меньше всего здоровья.",
+     "В Tower.FindTarget() в switch добавить ветку: TargetMode.Weakest => -enemy.Health, (перед default _ => -distSqr). Лучший score = самый большой, значит минимальное здоровье побеждает.",
+     "Через mcp__unity__edit_game_data: target Assets/BugPack/IceTowerLV1.prefab, component Tower, path targetMode, op set, value Weakest. Если по имени поле не примется, использовать индекс 4. Остальные префабы не трогать.",
+     "Скомпилировать через compile_and_read_game_data и проверить, что ошибок нет, а у IceTowerLV1 targetMode = Weakest."
+    ],
+    "acceptance_checks": [
+     "Компиляция проходит без ошибок.",
+     "Tower.cs: enum TargetMode содержит Weakest, добавленный последним. FindTarget содержит ветку Weakest с -enemy.Health.",
+     "IceTowerLV1.prefab: targetMode = Weakest. У других башен (Fire LV1/LV2, Ice LV2 и т.д.) targetMode такой же, как до изменений (show_changes не показывает правок других префабов).",
+     "Playtest с ботом (опционально) не выдаёт runtime-исключений."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.028945899999999997,
+   "input_tokens": 3536,
+   "output_tokens": 1236,
+   "cache_read_tokens": 24579,
+   "turns": 6,
+   "seconds": 9.473,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added TargetMode.Weakest (last in the enum, after Closest) and a `TargetMode.Weakest => -enemy.Health` branch in Tower.FindTarget. IceTowerLV1.prefab now has targetMode = Weakest. The other towers still use First. The project compiles with no errors. I didn't run a playtest or check git changes.",
+    "changed_files": [
+     "Assets/Scripts/Towers/Tower.cs",
+     "Assets/BugPack/IceTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.044875,
+   "input_tokens": 8237,
+   "output_tokens": 929,
+   "cache_read_tokens": 26530,
+   "turns": 7,
+   "seconds": 22.282,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data returned ok with no compile errors"
+     },
+     {
+      "check": "Enum and FindTarget",
+      "passed": true,
+      "evidence": "Weakest is the last enum member, after Closest. FindTarget has `TargetMode.Weakest => -enemy.Health`."
+     },
+     {
+      "check": "Prefab targetMode",
+      "passed": true,
+      "evidence": "IceTowerLV1 targetMode is Weakest. BaseLV1, BaseLV2, FireLV1, FireLV2 and IceLV2 are all still First. The diff touches only IceTowerLV1.prefab and Tower.cs."
+     },
+     {
+      "check": "Playtest",
+      "passed": true,
+      "evidence": "Not run. The planner said it was not needed and the checks list it as optional."
+     }
+    ],
+    "problems": [
+     "IceTowerLV1.prefab diff is large (about 160 lines) for a one-field change. This is probably Unity re-serializing the file, and the game data shows no unintended value changes."
+    ]
+   },
+   "cost_usd": 0.0371077,
+   "input_tokens": 7551,
+   "output_tokens": 586,
+   "cache_read_tokens": 10517,
+   "turns": 4,
+   "seconds": 12.152,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.0
+}

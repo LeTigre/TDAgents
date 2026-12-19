@@ -1,0 +1,99 @@
+"""MCP server "unity": gives agents (or any MCP client: Claude Code, Cursor...)
+access to the Unity project in batchmode.
+
+Run:  python -m tdagents.mcp_server        (stdio transport)
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+
+from . import config
+from .unity import get_backend
+
+mcp = MCPServer("unity", instructions="Access to a Unity Tower Defence project in batchmode: read/edit game data, compile, playtest with a bot, run tests.")
+backend = get_backend()
+
+EDIT_HELP = """Each edit is an object:
+  target:    "scene" (main scene Assets/Scenes/TowerPlacement.unity) or a prefab path like "Assets/BugPack/FireTowerLV1.prefab"
+  component: component type name, e.g. "TowerPlacer", "WaveSpawner", "Tower", "Enemy"
+  path:      Unity serialized property path, e.g. "towers.Array.data[2].cost",
+             "waves.Array.data[1].groups.Array.data[0].count", "damage", "slowFactor"
+  op:        "set" | "resize" (array size; new elements copy the last one) | "duplicate_prefab" | "copy_asset" | "material"
+  value:     new value as text. Numbers "12.5", bools "true", enums by name "Strongest",
+             object references by asset path "Assets/Prefabs/Enemies/Enemy_Tank.prefab", colors "[1,0.5,0,1]".
+For duplicate_prefab / copy_asset: target = source asset (prefab, .mat...), value = new path (component/path = "-").
+For material: target = a .mat file, path = shader property ("_BaseMap" texture, "_BaseColor" colour,
+  "_EmissionMap" glow texture (turns emission on; tint it with "_EmissionColor"), "_Smoothness" number),
+  value = texture path "Assets/Art/Generated/T_X.png" | "null" (clear a texture slot) | "[r,g,b,a]" (HDR above 1
+  allowed) | number.
+Renderers live on child objects: component "SkinnedMeshRenderer@<object name>" (names and current materials
+  are in compile_and_read_game_data -> prefabs.<prefab>.renderers), path "m_Materials.Array.data[0]",
+  value = material path.
+Edits run in order in one Unity session, so you can resize an array and then set the new element."""
+
+
+def _short(obj, limit=60000) -> str:
+    s = json.dumps(obj, ensure_ascii=False, indent=1)
+    return s if len(s) <= limit else s[:limit] + "\n…(truncated)"
+
+
+@mcp.tool()
+def project_overview() -> str:
+    """Fast (no Unity start): list C# scripts with line counts, scenes and prefabs of the project."""
+    ws = Path(backend.ws)
+    scripts = sorted(ws.glob("Assets/Scripts/**/*.cs"))
+    lines = ["Unity project: " + str(ws), "Main scene: " + config.MAIN_SCENE, "", "Scripts:"]
+    lines += [f"  {p.relative_to(ws)} ({sum(1 for _ in p.open(errors='replace'))} lines)" for p in scripts]
+    lines += ["", "Prefabs (towers live in Assets/BugPack, enemies in Assets/Prefabs/Enemies):"]
+    lines += [f"  {p.relative_to(ws)}" for p in sorted(ws.glob("Assets/Prefabs/**/*.prefab")) + sorted(ws.glob("Assets/BugPack/*.prefab"))]
+    return "\n".join(lines)
+
+
+@mcp.tool()
+def compile_and_read_game_data() -> str:
+    """Start Unity in batchmode (~30-60 s): compile all C# scripts and, if they compile,
+    return the game data as JSON: TowerPlacer (tower list, costs, gold), WaveSpawner (waves,
+    groups, lives) and Tower/Enemy stats of every prefab. Compile errors are returned as a list."""
+    return _short(backend.compile_and_dump(), 90000)
+
+
+@mcp.tool(description="Change serialized data of the main scene or prefabs through Unity's SerializedObject API "
+          "(~30-60 s; safe: never edit .unity/.prefab YAML by hand).\n" + EDIT_HELP)
+def edit_game_data(edits: list[dict]) -> str:
+    return _short(backend.edit(edits))
+
+
+@mcp.tool()
+def playtest(bot: bool = True, max_game_seconds: int = 600) -> str:
+    """Build the macOS player (~1-3 min) and run it hidden at 6x speed. With bot=true a simple bot
+    places LV1 towers next to the path whenever it has gold; with bot=false nobody builds towers.
+    Waves start back to back. Returns state JSON: outcome (victory/defeat/timeout), wave reached,
+    lives left, kills, leaks, spawned enemies per type, runtime errors/exceptions, events, and
+    paths of PNG screenshots (open them with the Read tool to look at the game)."""
+    return _short(backend.playtest(bot=bot, max_game_seconds=max_game_seconds))
+
+
+@mcp.tool()
+def preview_prefab(prefab: str) -> str:
+    """Render one prefab (tower or enemy) alone in an empty scene to a 512x512 PNG (~20-40 s, no build).
+    Use it to look at a model after changing its materials: open the returned png path with Read."""
+    return _short(backend.preview(prefab))
+
+
+@mcp.tool()
+def run_unity_tests(test_filter: str = "") -> str:
+    """Run EditMode tests with the Unity Test Framework (tests live in Assets/Tests/Editor)."""
+    return _short(backend.run_tests(test_filter or None))
+
+
+@mcp.tool()
+def show_changes() -> str:
+    """Show what changed in the project since the task started (git diff stat + C# diff)."""
+    return backend.diff()
+
+
+if __name__ == "__main__":
+    mcp.run()

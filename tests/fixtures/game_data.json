@@ -1,0 +1,1387 @@
+{
+ "scene": "Assets/Scenes/TowerPlacement.unity",
+ "TowerPlacer": {
+  "gridOrigin": [
+   -30,
+   0,
+   -20
+  ],
+  "gridSize": [
+   12,
+   8
+  ],
+  "cellSize": 5,
+  "markerMaterial": "Assets/Scripts/TowerPlacement/CellMarker.mat",
+  "towers": [
+   {
+    "name": "Base LV1",
+    "prefab": "Assets/BugPack/BaseLV1.prefab",
+    "cost": 50
+   },
+   {
+    "name": "Base LV2",
+    "prefab": "Assets/BugPack/BaseLV2.prefab",
+    "cost": 100
+   },
+   {
+    "name": "Fire LV1",
+    "prefab": "Assets/BugPack/FireTowerLV1.prefab",
+    "cost": 75
+   },
+   {
+    "name": "Fire LV2",
+    "prefab": "Assets/BugPack/FireTowerLV2.prefab",
+    "cost": 150
+   },
+   {
+    "name": "Ice LV1",
+    "prefab": "Assets/BugPack/IceTowerLV1.prefab",
+    "cost": 75
+   },
+   {
+    "name": "Ice LV2",
+    "prefab": "Assets/BugPack/IceTowerLV2.prefab",
+    "cost": 150
+   }
+  ],
+  "footprint": 0.85,
+  "sellRefund": 0.5,
+  "gold": 300
+ },
+ "WaveSpawner": {
+  "path": "scene:EnemyPath",
+  "placer": "scene:TowerPlacer",
+  "waves": [
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 6,
+      "interval": 1.4,
+      "delay": 0,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 10,
+      "interval": 1,
+      "delay": 0,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 6,
+      "interval": 1,
+      "delay": 0,
+      "healthMultiplier": 1
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab",
+      "count": 3,
+      "interval": 2,
+      "delay": 5,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab",
+      "count": 8,
+      "interval": 1.4,
+      "delay": 0,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 12,
+      "interval": 0.7,
+      "delay": 0,
+      "healthMultiplier": 1.1
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Tank.prefab",
+      "count": 1,
+      "interval": 1,
+      "delay": 7,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab",
+      "count": 8,
+      "interval": 1.2,
+      "delay": 0,
+      "healthMultiplier": 1.1
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Tank.prefab",
+      "count": 2,
+      "interval": 4,
+      "delay": 4,
+      "healthMultiplier": 1
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 16,
+      "interval": 0.5,
+      "delay": 0,
+      "healthMultiplier": 1.25
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab",
+      "count": 6,
+      "interval": 1.2,
+      "delay": 6,
+      "healthMultiplier": 1.25
+     }
+    ]
+   },
+   {
+    "groups": [
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Tank.prefab",
+      "count": 3,
+      "interval": 4,
+      "delay": 0,
+      "healthMultiplier": 1.3
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab",
+      "count": 10,
+      "interval": 0.9,
+      "delay": 2,
+      "healthMultiplier": 1.3
+     },
+     {
+      "prefab": "Assets/Prefabs/Enemies/Enemy_Private.prefab",
+      "count": 12,
+      "interval": 0.6,
+      "delay": 8,
+      "healthMultiplier": 1.3
+     }
+    ]
+   }
+  ],
+  "firstWaveDelay": 15,
+  "timeBetweenWaves": 12,
+  "lives": 20
+ },
+ "prefabs": {
+  "Assets/Prefabs/Enemies/Enemy_Private.prefab": {
+   "Enemy": {
+    "maxHealth": 60,
+    "speed": 2.6,
+    "reward": 8,
+    "damageToBase": 1,
+    "turnSpeed": 540,
+    "walkAnimSpeed": 1.3638,
+    "strideSpeed": "AnimationCurve",
+    "strideFollow": 0.15
+   },
+   "renderers": [
+    {
+     "object": "Private_Antenna_Lo_Antenna",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Arms_Lo_Arms",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Body_Lo_Body",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Collar_Lo_Collar",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Head_Lo_Head",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Legs_Lo_Legs",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Private_Wings_Lo_RetopoGroup1",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Private.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_Sword",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sword.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/Prefabs/Enemies/Enemy_Sergeant.prefab": {
+   "Enemy": {
+    "maxHealth": 130,
+    "speed": 2.2,
+    "reward": 15,
+    "damageToBase": 1,
+    "turnSpeed": 540,
+    "walkAnimSpeed": 1.4395,
+    "strideSpeed": "AnimationCurve",
+    "strideFollow": 0.15
+   },
+   "renderers": [
+    {
+     "object": "Sergeant_Antenna_Lo_Antenna.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Arms_Lo_Arms.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Body_Lo_Body.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Collar_Lo_Collar.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Feather_Lo_Feather.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Head_Lo_Head.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Legs_Lo_Legs.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Sergeant_Wings_Lo_Wings.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_Staff",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Staff.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/Prefabs/Enemies/Enemy_Tank.prefab": {
+   "Enemy": {
+    "maxHealth": 450,
+    "speed": 1.8,
+    "reward": 40,
+    "damageToBase": 3,
+    "turnSpeed": 540,
+    "walkAnimSpeed": 1.9755,
+    "strideSpeed": "AnimationCurve",
+    "strideFollow": 0.15
+   },
+   "renderers": [
+    {
+     "object": "Unwrap_Tank",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Tank.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_Tank.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Tank.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_Tank.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Tank.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_Tank.003",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Character_Files/Materials/M_Tank.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/BaseLV1.prefab": {
+   "Tower": {
+    "range": 12,
+    "damage": 20,
+    "fireRate": 1.2,
+    "targetMode": "First",
+    "projectileSpeed": 30,
+    "effectScale": 0.3,
+    "hideEffectOnThrow": false,
+    "projectileSize": 0.5,
+    "projectileColor": [
+     1,
+     0.9,
+     0.5,
+     1
+    ],
+    "splashRadius": 0,
+    "slowFactor": 1,
+    "slowDuration": 0,
+    "attackClip": null,
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "LV1BaseTower",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Top.mat",
+      "Assets/BugPack/Tower_Files/Materials/M_BaseTower_Bottom.mat"
+     ]
+    },
+    {
+     "object": "LV1BaseTower_Eyes",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Eyes.mat"
+     ]
+    },
+    {
+     "object": "LV1BaseTower_Head",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Head.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/BaseLV2.prefab": {
+   "Tower": {
+    "range": 14,
+    "damage": 35,
+    "fireRate": 1.6,
+    "targetMode": "First",
+    "projectileSpeed": 34,
+    "effectScale": 0.25,
+    "hideEffectOnThrow": false,
+    "projectileSize": 0.6,
+    "projectileColor": [
+     1,
+     0.9,
+     0.5,
+     1
+    ],
+    "splashRadius": 0,
+    "slowFactor": 1,
+    "slowDuration": 0,
+    "attackClip": null,
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "LV2BaseTower_Eyes",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Eyes.mat"
+     ]
+    },
+    {
+     "object": "LV2BaseTower_Head",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Head.mat"
+     ]
+    },
+    {
+     "object": "LV2BaseTower_Tower",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Top.mat",
+      "Assets/BugPack/Tower_Files/Materials/M_BaseTower_Bottom.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/FireTowerLV1.prefab": {
+   "Tower": {
+    "range": 10,
+    "damage": 22,
+    "fireRate": 0.6,
+    "targetMode": "First",
+    "projectileSpeed": 18,
+    "effectScale": 0.4,
+    "hideEffectOnThrow": true,
+    "projectileSize": 0.8,
+    "projectileColor": [
+     1,
+     0.45,
+     0.1,
+     1
+    ],
+    "splashRadius": 4,
+    "slowFactor": 1,
+    "slowDuration": 0,
+    "attackClip": "Assets/BugPack/Tower_Files/LooseAnims&Controllers/LV1FireHandArmature_FireHand_Attack.anim",
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "Unwrap_FireTowerLV1",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_FireTowerLV1.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Hand.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/FireTowerLV2.prefab": {
+   "Tower": {
+    "range": 12,
+    "damage": 40,
+    "fireRate": 0.7,
+    "targetMode": "First",
+    "projectileSpeed": 20,
+    "effectScale": 0.25,
+    "hideEffectOnThrow": true,
+    "projectileSize": 1,
+    "projectileColor": [
+     1,
+     0.45,
+     0.1,
+     1
+    ],
+    "splashRadius": 5.5,
+    "slowFactor": 1,
+    "slowDuration": 0,
+    "attackClip": "Assets/BugPack/Tower_Files/LooseAnims&Controllers/LV2FireHandArmature_FireHand_Attack.anim",
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "Unwrap_FireTowerLV2",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Tower.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_FireTowerLV2.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2FireHand_Hand.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/IceTowerLV1.prefab": {
+   "Tower": {
+    "range": 11,
+    "damage": 6,
+    "fireRate": 1,
+    "targetMode": "First",
+    "projectileSpeed": 24,
+    "effectScale": 0.4,
+    "hideEffectOnThrow": true,
+    "projectileSize": 0.6,
+    "projectileColor": [
+     0.5,
+     0.85,
+     1,
+     1
+    ],
+    "splashRadius": 0,
+    "slowFactor": 0.5,
+    "slowDuration": 2,
+    "attackClip": "Assets/BugPack/Tower_Files/LooseAnims&Controllers/LV1IceHand_Attack.anim",
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "Unwrap_IceTowerLV1",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1IceTower_Tower.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_IceTowerLV1.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1IceTower_Tower.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_IceTowerLV1.002",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV1IceTower_Hand.mat"
+     ]
+    }
+   ]
+  },
+  "Assets/BugPack/IceTowerLV2.prefab": {
+   "Tower": {
+    "range": 13,
+    "damage": 12,
+    "fireRate": 1,
+    "targetMode": "First",
+    "projectileSpeed": 26,
+    "effectScale": 0.28,
+    "hideEffectOnThrow": true,
+    "projectileSize": 0.8,
+    "projectileColor": [
+     0.5,
+     0.85,
+     1,
+     1
+    ],
+    "splashRadius": 3,
+    "slowFactor": 0.35,
+    "slowDuration": 2.5,
+    "attackClip": "Assets/BugPack/Tower_Files/LooseAnims&Controllers/LV2IceHandArmature_IceHand_Attack.anim",
+    "releaseAt": 0.63,
+    "firePoint": null,
+    "headBone": "Skull",
+    "lungeDuration": 0.6,
+    "lungeBackAngle": 12,
+    "lungeForwardAngle": 22,
+    "headTurnSpeed": 270
+   },
+   "renderers": [
+    {
+     "object": "Unwrap_IceTowerLV2.001",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2IceTower_Hand.mat"
+     ]
+    },
+    {
+     "object": "Unwrap_IceTowerLV2.004",
+     "type": "SkinnedMeshRenderer",
+     "materials": [
+      "Assets/BugPack/Tower_Files/Materials/M_LV2IceTower_Tower.mat"
+     ]
+    }
+   ]
+  }
+ },
+ "materials": {
+  "Assets/BugPack/Character_Files/Materials/M_Private.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Character_Files/Materials/T_Private_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Character_Files/Materials/T_Private_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Character_Files/Materials/M_Sergeant.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Character_Files/Materials/T_Sergeant_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Character_Files/Materials/T_Sergeant_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Character_Files/Materials/M_Staff.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Character_Files/Materials/T_Staff_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Character_Files/Materials/T_Staff_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Character_Files/Materials/M_Sword.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Character_Files/Materials/T_Sword_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Character_Files/Materials/T_Sword_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Character_Files/Materials/M_Tank.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Character_Files/Materials/T_Tank_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Character_Files/Materials/T_Tank_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Character_Files/Meshes/Materials/Default.001.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": null,
+   "_MainTex": null,
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Character_Files/Meshes/Materials/Default.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": null,
+   "_MainTex": null,
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Environment_Files/STMaterials/M_CrystalCluster.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Environment_Files/STMaterials/T_CrystalCluster_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Environment_Files/STMaterials/T_CrystalCluster_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Environment_Files/STMaterials/M_SkullPile.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Environment_Files/STMaterials/T_SkullPile_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Environment_Files/STMaterials/T_SkullPile_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Ground_Textures/M_BugTerrain.mat": {
+   "shader": "Universal Render Pipeline/Terrain/Lit",
+   "_MainTex": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "Assets/BugPack/Ground_Textures/M_Dirt.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Ground_Textures/T_Dirt_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Ground_Textures/T_Dirt_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Ground_Textures/M_SkullGround.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Ground_Textures/T_SkullGround_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Ground_Textures/T_SkullGround_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Ground_Textures/M_Stone.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Ground_Textures/T_Stone_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Ground_Textures/T_Stone_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/ParticleFX/M_Darkness.mat": {
+   "shader": "Shader Graphs/FireGraph",
+   "emission_on": false
+  },
+  "Assets/BugPack/ParticleFX/M_DarknessEmber.mat": {
+   "shader": "Shader Graphs/EmberGraph",
+   "emission_on": false
+  },
+  "Assets/BugPack/ParticleFX/M_Ember.mat": {
+   "shader": "Shader Graphs/EmberGraph",
+   "emission_on": false
+  },
+  "Assets/BugPack/ParticleFX/M_Fire.mat": {
+   "shader": "Shader Graphs/FireGraph",
+   "emission_on": false
+  },
+  "Assets/BugPack/ParticleFX/M_FrostBall.mat": {
+   "shader": "Shader Graphs/FrostBall",
+   "emission_on": false
+  },
+  "Assets/BugPack/ParticleFX/M_FrostFog.mat": {
+   "shader": "Shader Graphs/FrostFog",
+   "emission_on": false
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_BaseTower_Bottom.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_BaseTowerBottom_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_BaseTowerBottom_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Eyes.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Head.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1BaseTower_Top.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Hand.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1FireHand_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1FireHand_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1FireTower_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1FireTower_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1IceTower_Hand.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1IceHand_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1IceHand_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV1IceTower_Tower.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV1IceTower_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV1IceTower_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Eyes.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    1.5,
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Head.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Top.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2BaseTowerTop_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2BaseTower_Tower.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2FireTower_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2FireTower_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2FireHand_Hand.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2FireHand_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2FireHand_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2IceTower_Hand.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2IceHand_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2IceHand_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": true,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "Assets/BugPack/Tower_Files/Materials/M_LV2IceTower_Tower.mat": {
+   "shader": "Universal Render Pipeline/Lit",
+   "_BaseMap": "Assets/BugPack/Tower_Files/Materials/T_LV2IceTower_AlbedoTransparency.png",
+   "_MainTex": "Assets/BugPack/Tower_Files/Materials/T_LV2IceTower_AlbedoTransparency.png",
+   "_EmissionMap": null,
+   "emission_on": false,
+   "_BaseColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_Color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "_EmissionColor": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "generated_textures": {}
+}

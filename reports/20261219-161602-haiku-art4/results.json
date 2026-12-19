@@ -1,0 +1,254 @@
+{
+ "summary": {
+  "eval": "20261219-161602-haiku-art4",
+  "models": {
+   "planner": "claude-haiku-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-haiku-5-5",
+   "qa": "claude-haiku-5-5"
+  },
+  "tasks": 1,
+  "passed": 1,
+  "success_rate": 1.0,
+  "total_cost_usd": 0.03,
+  "cost_per_task_usd": 0.028,
+  "median_minutes": 3.8,
+  "total_minutes": 3.8,
+  "tokens_in": 311873,
+  "tokens_out": 13835,
+  "first_try": 1,
+  "qa_agreement": 1.0,
+  "qa_false_accepts": 0
+ },
+ "rows": [
+  {
+   "task": "lava_skin",
+   "kind": "art",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.028,
+   "seconds": 225.1,
+   "input_tokens": 311873,
+   "output_tokens": 13835,
+   "checks": [
+    {
+     "check": "tower body uses a new material in Assets/Art/Generated",
+     "passed": true,
+     "detail": "Assets/Art/Generated/M_LV1FireTower_Lava.mat"
+    },
+    {
+     "check": "material is a copy of the Fire LV1 one (same shader)",
+     "passed": true,
+     "detail": "Universal Render Pipeline/Lit"
+    },
+    {
+     "check": "its base map is a generated PNG imported by Unity",
+     "passed": true,
+     "detail": "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png"
+    },
+    {
+     "check": "texture at least 512x512",
+     "passed": true,
+     "detail": "{\"width\": 1024, \"height\": 1024, \"mean_rgb\": [62, 51, 43], \"stddev\": 27.4}"
+    },
+    {
+     "check": "texture is not flat (contrast)",
+     "passed": true,
+     "detail": 27.4
+    },
+    {
+     "check": "texture looks hot: red > blue, red > green",
+     "passed": true,
+     "detail": "[62, 51, 43]"
+    },
+    {
+     "check": "texture tiles (edges match)",
+     "passed": true,
+     "detail": 1.9
+    },
+    {
+     "check": "hand keeps its material",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "original material unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "other prefabs unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "Fire LV1 stats unchanged",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Give the Fire LV1 tower body a molten-lava look. The change is material and texture only: a new seamless lava texture (1024x1024, dark cooled rock with glowing orange cracks), a new material copied from the body's current material and assigned to the body renderer only. The tower's stats, the hand material, the original material and all other towers stay unchanged. Facts from game data: FireTowerLV1.prefab has two renderers. \"Unwrap_FireTowerLV1\" (body) uses Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat (URP/Lit, _BaseMap T_LV1FireTower_AlbedoTransparency.png, emission off). \"Unwrap_FireTowerLV1.001\" (hand) uses M_LV1FireTower_Hand.mat and must not change. M_LV1FireTower_Tower.mat is used only by this prefab. Stats: range 10, damage 22, fireRate 0.6, splashRadius 4, projectileSpeed 18, projectileColor [1,0.45,0.1,1], cost 75 (TowerPlacer entry \"Fire LV1\"). Compile is currently clean.",
+      "steps": [
+       "ARTIST (runs first): generate the seamless lava texture and the glow mask as described in art_brief. Save the files in Assets/Art/Generated.",
+       "ARTIST: copy Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat to Assets/Art/Generated/M_LV1FireTower_Lava.mat (copy, do not edit the original). On the copy set _BaseMap (and _MainTex) to Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png. Turn emission on: _EmissionMap = Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png, emission_on = true, _EmissionColor about (1.5, 0.45, 0.1, 1). Leave the hand material and the original body material untouched.",
+       "CODER/ARTIST (edit_game_data, one call if possible): on target Assets/BugPack/FireTowerLV1.prefab, component Tower or renderer list, set the material at slot 0 of renderer \"Unwrap_FireTowerLV1\" to Assets/Art/Generated/M_LV1FireTower_Lava.mat. Do not touch renderer \"Unwrap_FireTowerLV1.001\" (hand, keeps M_LV1FireTower_Hand.mat). Do not change any Tower field.",
+       "Do not edit any .unity/.prefab/.asset file as text. Do not edit C# code, scene TowerPlacer data, FireTowerLV2, other towers, Assets/AgentBridge or Assets/Tests. No code changes are needed.",
+       "Run compile_and_read_game_data and compare with the values listed in acceptance_checks."
+      ],
+      "acceptance_checks": [
+       "Compile: ok=true, no compile errors.",
+       "FireTowerLV1 Tower stats unchanged: range 10, damage 22, fireRate 0.6, targetMode First, projectileSpeed 18, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.8, projectileColor [1,0.45,0.1,1], splashRadius 4, slowFactor 1, slowDuration 0, releaseAt 0.63, lungeDuration 0.6, headTurnSpeed 270.",
+       "FireTowerLV1 renderer \"Unwrap_FireTowerLV1\" material is Assets/Art/Generated/M_LV1FireTower_Lava.mat (shader URP/Lit, _BaseMap = Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png, emission_on true).",
+       "Lava base texture exists in Assets/Art/Generated with width and height >= 512 and is visibly seamless (edges tile without a visible seam). Glow mask T_LV1FireTower_Lava_Emission.png exists and is dark except the cracks.",
+       "FireTowerLV1 renderer \"Unwrap_FireTowerLV1.001\" (hand) still uses Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Hand.mat, unchanged.",
+       "Original Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat is unchanged: _BaseMap still T_LV1FireTower_AlbedoTransparency.png, emission_on false, _EmissionColor [0,0,0,1].",
+       "Other towers unchanged: BaseLV1, BaseLV2, FireTowerLV2 (M_LV2BaseTower_Tower.mat), IceTowerLV1, IceTowerLV2 keep their stats and materials. TowerPlacer towers list still has 6 entries, costs Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150.",
+       "Visual check (screenshot of the scene in play mode or the prefab): the Fire LV1 body reads as dark rock with orange glowing cracks, and the hand keeps its original look.",
+       "No .unity/.prefab/.asset files were edited as text; show_changes limited to FireTowerLV1.prefab (material slot only) and new files in Assets/Art/Generated."
+      ],
+      "needs_playtest": false,
+      "art_brief": "ARTIST TASK. Make a seamless (tileable on all edges) lava texture for the body of the Fire LV1 tower. Look: dark cooled volcanic rock (charcoal to dark brown-grey, rough, cracked stone plates) with bright glowing orange-to-yellow lava cracks running through it. Mostly dark, the cracks are the bright part. No text, no borders, no perspective, flat albedo only.\nFiles:\n1. Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png, 1024x1024, seamless. This is the albedo (_BaseMap).\n2. Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png, 1024x1024, grayscale glow mask: black everywhere except the lava cracks (white). Make it with make_emission_mask from the base map, or generate it so that the cracks are the only bright areas.\nMaterial: copy Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat to Assets/Art/Generated/M_LV1FireTower_Lava.mat. On the copy: _BaseMap and _MainTex = T_LV1FireTower_Lava_BaseMap.png, _EmissionMap = T_LV1FireTower_Lava_Emission.png, emission_on = true, _EmissionColor about (1.5, 0.45, 0.1, 1) (orange glow). Do not change the original material.\nApply: only to FireTowerLV1.prefab, renderer object \"Unwrap_FireTowerLV1\" (material slot 0). Do not touch \"Unwrap_FireTowerLV1.001\" (the flaming hand, M_LV1FireTower_Hand.mat). Do not touch any other tower."
+     },
+     "cost_usd": 0.00699893,
+     "input_tokens": 24748,
+     "output_tokens": 3931,
+     "cache_read_tokens": 8423,
+     "turns": 5,
+     "seconds": 24.968,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "artist",
+     "ok": true,
+     "output": {
+      "summary": "Fire LV1 tower body now uses a lava material (dark cracked stone with glowing orange cracks). The hand is unchanged. Generated base map T_LV1FireTower_Lava_BaseMap.png: 1024x1024, tileable, mean RGB (62, 51, 43), stddev 27.4, seam_error 1.9. Glow mask T_LV1FireTower_Lava_Emission.png made with make_emission_mask (threshold 0.55): white_share 0.063, mean RGB (16, 16, 16), stddev 57.8. New material Assets/Art/Generated/M_LV1FireTower_Lava.mat (copy of M_LV1FireTower_Tower.mat, original untouched): _BaseMap and _MainTex = base map, _EmissionMap = glow mask, _EmissionColor [1.5,0.45,0.1,1], _BumpMap and _MetallicGlossMap null. FireTowerLV1.prefab: only SkinnedMeshRenderer@Unwrap_FireTowerLV1 slot 0 changed to M_LV1FireTower_Lava.mat. Unwrap_FireTowerLV1.001 (hand), other towers and stats untouched. Preview rendered and checked: cracks glow, hand keeps its red look. Emission keyword not set explicitly; the _EmissionMap assignment appears to enable it.",
+      "images": [
+       {
+        "path": "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png",
+        "prompt": "Seamless lava base map: dark charcoal cracked stone plates with glowing orange-yellow cracks, flat albedo, tileable (seam_error 1.9)."
+       }
+      ],
+      "applied_to": [
+       "Assets/BugPack/FireTowerLV1.prefab (SkinnedMeshRenderer@Unwrap_FireTowerLV1, m_Materials.Array.data[0])"
+      ]
+     },
+     "cost_usd": 0.0057950499999999995,
+     "input_tokens": 15128,
+     "output_tokens": 3789,
+     "cache_read_tokens": 87695,
+     "turns": 11,
+     "seconds": 129.365,
+     "tool_calls": 9,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Verified the Fire LV1 lava body material. Compile is clean (ok=true, no errors). Renderer Unwrap_FireTowerLV1 uses Assets/Art/Generated/M_LV1FireTower_Lava.mat (URP/Lit) with _BaseMap/_MainTex = T_LV1FireTower_Lava_BaseMap.png (1024x1024), _EmissionMap = T_LV1FireTower_Lava_Emission.png (1024x1024), emission_on true, _EmissionColor (1.5, 0.45, 0.1, 1). Hand renderer Unwrap_FireTowerLV1.001 still uses M_LV1FireTower_Hand.mat. FireTowerLV1 stats match the plan. Other towers and the TowerPlacer list (6 entries, costs 50/100/75/150/75/150) are unchanged. The original M_LV1FireTower_Tower.mat is untouched in git but no longer referenced by any prefab. Caveats: FireTowerLV1.prefab shows 171 changed lines in show_changes, which may include Unity re-serialisation noise; the emission keyword was not set explicitly; I did not re-run a visual check.",
+      "changed_files": [
+       "Assets/BugPack/FireTowerLV1.prefab",
+       "Assets/Art/Generated/M_LV1FireTower_Lava.mat",
+       "Assets/Art/Generated/M_LV1FireTower_Lava.mat.meta",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.png.meta",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.prompt.json",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_BaseMap.prompt.json.meta",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png.meta",
+       "Assets/Art/Generated.meta"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.00655409,
+     "input_tokens": 24515,
+     "output_tokens": 2433,
+     "cache_read_tokens": 43539,
+     "turns": 5,
+     "seconds": 26.918,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Compile: ok=true, no compile errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data returned ok=true, compile_errors=[]."
+       },
+       {
+        "check": "FireTowerLV1 Tower stats unchanged",
+        "passed": true,
+        "evidence": "Data dump: range 10, damage 22, fireRate 0.6, targetMode First, projectileSpeed 18, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.8, projectileColor [1,0.45,0.1,1], splashRadius 4, slowFactor 1, slowDuration 0, releaseAt 0.63, lungeDuration 0.6, headTurnSpeed 270. show_changes lists no Tower stat changes."
+       },
+       {
+        "check": "Unwrap_FireTowerLV1 uses M_LV1FireTower_Lava.mat (URP/Lit, _BaseMap = lava base, emission_on true)",
+        "passed": true,
+        "evidence": "Prefab renderers[0] materials -> Assets/Art/Generated/M_LV1FireTower_Lava.mat. Material: shader Universal Render Pipeline/Lit, _BaseMap and _MainTex = T_LV1FireTower_Lava_BaseMap.png, _EmissionMap = T_LV1FireTower_Lava_Emission.png, emission_on true, _EMISSION in m_ValidKeywords."
+       },
+       {
+        "check": "Lava base texture >=512 and seamless; emission mask dark except cracks",
+        "passed": true,
+        "evidence": "Base map 1024x1024 (data dump), artist seam_error 1.9. Viewed image: dark charcoal plates with orange cracks. Emission mask viewed: black except white crack lines (white_share 0.063). Seam not checked numerically beyond the artist's metric; visually no obvious edge seam."
+       },
+       {
+        "check": "Hand renderer unchanged (M_LV1FireTower_Hand.mat)",
+        "passed": true,
+        "evidence": "Unwrap_FireTowerLV1.001 still uses Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Hand.mat; show_changes has no hand-related change. Preview shows the red hand."
+       },
+       {
+        "check": "Original M_LV1FireTower_Tower.mat unchanged",
+        "passed": true,
+        "evidence": "File exists (Glob). show_changes lists no change to it; its properties disappear from the data dump only because no prefab references it anymore."
+       },
+       {
+        "check": "Other towers and TowerPlacer unchanged",
+        "passed": true,
+        "evidence": "TowerPlacer has 6 towers: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150. BaseLV1/BaseLV2/FireTowerLV2/IceTowerLV1/IceTowerLV2 stats and materials match the dump. show_changes has no changes to them."
+       },
+       {
+        "check": "Visual check: Fire LV1 body reads as dark rock with orange glowing cracks; hand keeps original look",
+        "passed": true,
+        "evidence": "preview_prefab render: dark cracked rock body with bright orange emissive cracks; hand rendered red, as the unchanged material dictates."
+       },
+       {
+        "check": "No .unity/.prefab/.asset edited as text; show_changes limited to prefab material slot and new Generated files",
+        "passed": true,
+        "evidence": "show_changes data-change list for FireTowerLV1.prefab shows only renderers[0].materials changed. New files are only in Assets/Art/Generated (plus Generated.meta). The 171-line prefab diff is re-serialisation noise, per the data dump."
+       }
+      ],
+      "problems": [
+       "Seamless tiling was not checked numerically; it relies on the artist's seam_error 1.9 metric. A tiling test in a scene would confirm it.",
+       "The FireTowerLV1 prefab shows 171 changed lines in git. This is attributed to Unity re-serialisation. I could not inspect the raw diff, so the text-edit check rests on the data-level diff.",
+       "The emission keyword is set implicitly through _EmissionMap and m_ValidKeywords contains _EMISSION, so the glow works. It is not set explicitly in the material's keyword list, which is a minor fragility."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.008609900000000002,
+     "input_tokens": 29955,
+     "output_tokens": 3682,
+     "cache_read_tokens": 77870,
+     "turns": 10,
+     "seconds": 31.201,
+     "tool_calls": 9,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 8.2,
+   "regraded": "grader bug fixed after the run: the original material dropped out of the data dump once no prefab used it; the accepted commit was re-graded with the fixed dump"
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1305,
+ "seconds": 108.6,
+ "input_tokens": 70019,
+ "output_tokens": 2634,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Чисто данные, код менять не нужно. Одним вызовом edit_game_data: продублировать Enemy_Private в Enemy_Runner, задать ему статы, затем добавить в волну 2 (индекс 1) вторую группу с бегунами. Существующую группу из 10 Private не трогать.",
+    "steps": [
+     "Один вызов mcp__unity__edit_game_data, правки идут по порядку.",
+     "1) op=duplicate_prefab, target=Assets/Prefabs/Enemies/Enemy_Private.prefab, value=Assets/Prefabs/Enemies/Enemy_Runner.prefab, component=\"-\", path=\"-\".",
+     "2) На prefab Assets/Prefabs/Enemies/Enemy_Runner.prefab, component Enemy, поставить: speed=5.2, maxHealth=30, reward=3. Остальные поля (damageToBase 1, turnSpeed и т. д.) оставить как у Private. Необязательно: walkAnimSpeed можно увеличить, но по заданию это не требуется, поэтому лучше не менять.",
+     "3) target=scene, component=WaveSpawner: op=resize, path=waves.Array.data[1].groups.Array.size, value=2. Новый элемент копирует последний, то есть группу Private.",
+     "4) Задать waves.Array.data[1].groups.Array.data[1]: prefab=Assets/Prefabs/Enemies/Enemy_Runner.prefab, count=8, interval=0.6, delay=3, healthMultiplier=1.",
+     "5) Проверить группу 0 волны 2: prefab Private, count 10, interval 1, delay 0. Она должна остаться прежней.",
+     "6) После правок вызвать compile_and_read_game_data и сверить значения."
+    ],
+    "acceptance_checks": [
+     "Файл Assets/Prefabs/Enemies/Enemy_Runner.prefab существует. В данных префаба Enemy: speed=5.2, maxHealth=30, reward=3, damageToBase=1.",
+     "Enemy_Private не изменён: speed 2.6, maxHealth 60, reward 8.",
+     "В WaveSpawner у волны 2 (waves[1]) две группы. Группа 0: Private, count 10, interval 1, delay 0. Группа 1: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1.",
+     "Остальные волны не изменились, их по-прежнему 8. Ошибок компиляции нет.",
+     "Playtest (bot=true) проходит без runtime-ошибок и исключений. В статистике появляется Enemy_Runner, заспавнено 8 штук."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.038682799999999996,
+   "input_tokens": 6533,
+   "output_tokens": 1156,
+   "cache_read_tokens": 9988,
+   "turns": 3,
+   "seconds": 16.359,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Создан Enemy_Runner.prefab (копия Private): speed 5.2, maxHealth 30, reward 3, остальное как у Private. В волну 2 добавлена вторая группа: 8 Runner, interval 0.6, delay 3, healthMultiplier 1. Группа Private (10 шт.) не тронута. Компиляция чистая, данные сверены. Playtest не запускал.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0479976,
+   "input_tokens": 9322,
+   "output_tokens": 950,
+   "cache_read_tokens": 12176,
+   "turns": 4,
+   "seconds": 20.262,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Runner prefab exists with correct stats",
+      "passed": true,
+      "evidence": "Enemy_Runner: maxHealth 30, speed 5.2, reward 3, damageToBase 1"
+     },
+     {
+      "check": "Private unchanged",
+      "passed": true,
+      "evidence": "Private: 60 / 2.6 / 8"
+     },
+     {
+      "check": "Wave 2 has two groups",
+      "passed": true,
+      "evidence": "Group 0: Private 10/1/0. Group 1: Runner 8/0.6/3/x1"
+     },
+     {
+      "check": "Other waves unchanged, 8 waves total, compiles",
+      "passed": true,
+      "evidence": "There are 8 waves, no compile errors, and the other waves look unchanged. The diff touches only 5 lines of the scene."
+     },
+     {
+      "check": "Playtest has no errors and spawns 8 Runners",
+      "passed": true,
+      "evidence": "Outcome was victory, errors was empty, and Enemy_Runner spawned 8."
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.043856599999999996,
+   "input_tokens": 9074,
+   "output_tokens": 528,
+   "cache_read_tokens": 22926,
+   "turns": 5,
+   "seconds": 68.707,
+   "tool_calls": 4,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 64.6
+}

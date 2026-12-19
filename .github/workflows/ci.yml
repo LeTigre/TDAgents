@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ".[dev]"
+      - run: python -m pytest -q
+        env: { TD_BACKEND: fake }
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tdagents .
+      - name: tests inside the container
+        run: docker run --rm tdagents
+      - name: the three MCP servers answer inside the container
+        run: |
+          for pair in mcp_server:edit_game_data art_server:generate_image memory_server:search_memory; do
+            printf '%s\n' \
+              '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+              '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+              '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | timeout 30 docker run --rm -i tdagents python -m tdagents.${pair%%:*} | tee out.txt
+            grep -q "${pair##*:}" out.txt
+          done

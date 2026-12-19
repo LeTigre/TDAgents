@@ -1,0 +1,157 @@
+{
+ "task": "lives_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.014,
+ "seconds": 136.4,
+ "input_tokens": 224724,
+ "output_tokens": 7305,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "without towers the player loses",
+   "passed": true,
+   "detail": "defeat"
+  },
+  {
+   "check": "lives reach 0",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs, line 132) runs `lives = Mathf.Max(0, lives);`, which clamps lives but never subtracts damage. Enemy.DamageToBase (1 for Private/Sergeant, 3 for Tank) is never applied, so lives stay at 20. Game data is correct. Fix: change that line to `lives = Mathf.Max(0, lives - enemy.DamageToBase);`, keep the rest of the method unchanged. Then compile and run a playtest with bot=false to confirm lives drop and the game ends in defeat.",
+    "steps": [
+     "In Assets/Scripts/Enemies/WaveSpawner.cs, HandleReachedEnd: replace `lives = Mathf.Max(0, lives);` with `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Leave the early return, OnLivesChanged call, and game-over branch unchanged. Keep Russian comments.",
+     "Do not modify .unity/.prefab/.asset files, Assets/AgentBridge, or Assets/Tests. No game data changes needed.",
+     "Run compile_and_read_game_data and confirm no compile errors and that lives stays 20, damageToBase values unchanged.",
+     "Run playtest with bot=false (no towers). Confirm outcome is defeat, lives decrease by leak damage to 0, no runtime errors.",
+     "Run show_changes to confirm the diff is the one-line fix."
+    ],
+    "acceptance_checks": [
+     "Compiles with no errors.",
+     "HandleReachedEnd subtracts enemy.DamageToBase from lives; the old `lives = Mathf.Max(0, lives);` line is gone.",
+     "WaveSpawner.lives is still 20; damageToBase is 1 for Enemy_Private and Enemy_Sergeant, 3 for Enemy_Tank.",
+     "Playtest with bot=false ends in defeat (not timeout) with lives reaching 0 from leaks.",
+     "Playtest has no runtime errors or exceptions.",
+     "Lives counter decreases during the run (mid-run screenshot if available).",
+     "Optional: bot=true playtest still runs normally.",
+     "run_unity_tests passes if existing tests cover WaveSpawner.",
+     "show_changes shows only the one-line change in WaveSpawner.cs."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.00600001,
+   "input_tokens": 19422,
+   "output_tokens": 3082,
+   "cache_read_tokens": 57581,
+   "turns": 8,
+   "seconds": 22.034,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Fixed the lives bug in WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs, line 132). The line `lives = Mathf.Max(0, lives);` never subtracted anything, so leaking enemies never cost a life. It now reads `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. show_changes confirms this is the only diff (1 insertion, 1 deletion). compile_and_read_game_data reports no compile errors. lives is still 20, and damageToBase is 1 for Enemy_Private and Enemy_Sergeant and 3 for Enemy_Tank. NOT verified: the playtest with bot=false was denied by the permission system, so defeat-by-leaks, the mid-run lives decrease, and the absence of runtime errors are unconfirmed. run_unity_tests was not run.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00402279,
+   "input_tokens": 11641,
+   "output_tokens": 1642,
+   "cache_read_tokens": 87539,
+   "turns": 9,
+   "seconds": 18.489,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "HandleReachedEnd subtracts enemy.DamageToBase; old Mathf.Max(0, lives) line gone",
+      "passed": true,
+      "evidence": "WaveSpawner.cs:132 now `lives = Mathf.Max(0, lives - enemy.DamageToBase);`; show_changes shows exactly this 1 insertion / 1 deletion in WaveSpawner.cs"
+     },
+     {
+      "check": "lives still 20; damageToBase 1 for Private and Sergeant, 3 for Tank",
+      "passed": true,
+      "evidence": "WaveSpawner.lives=20; Enemy_Private damageToBase=1, Enemy_Sergeant=1, Enemy_Tank=3"
+     },
+     {
+      "check": "Playtest bot=false ends in defeat with lives reaching 0 from leaks",
+      "passed": true,
+      "evidence": "outcome=defeat, lives_left=0, leaks=20, kills=0. Events: lives 20 -> 14 (wave 2) -> 4 (wave 3) -> 0 defeat. Lives drops match 1 per Private leak; 20 leaks total"
+     },
+     {
+      "check": "No runtime errors or exceptions in playtest",
+      "passed": true,
+      "evidence": "errors: []"
+     },
+     {
+      "check": "Lives counter decreases during run (mid-run screenshot)",
+      "passed": true,
+      "evidence": "t90.png HUD shows heart 14 at wave 2/8 with 5 bugs on field; events confirm decrease"
+     },
+     {
+      "check": "Optional: bot=true playtest still runs",
+      "passed": false,
+      "evidence": "Not run (optional, not required)"
+     },
+     {
+      "check": "run_unity_tests passes if existing tests cover WaveSpawner",
+      "passed": true,
+      "evidence": "run_unity_tests returned ok=false, total=0 (no tests ran). Assets/Tests does not exist in the project, so no existing test covers WaveSpawner; the condition is not triggered. Not a failure of the fix, but no automated test coverage was verified"
+     },
+     {
+      "check": "show_changes shows only the one-line change in WaveSpawner.cs",
+      "passed": true,
+      "evidence": "show_changes: 1 file changed, 1 insertion(+), 1 deletion(-) in Assets/Scripts/Enemies/WaveSpawner.cs"
+     }
+    ],
+    "problems": [
+     "run_unity_tests reported ok=false with 0 tests run (both filtered and unfiltered). Assets/Tests does not exist in the project, so this is not a regression from the fix, but the test runner itself returned a non-ok status. Worth a look by whoever owns the test harness.",
+     "The optional bot=true playtest was not run."
+    ]
+   },
+   "cost_usd": 0.00393047,
+   "input_tokens": 11344,
+   "output_tokens": 2581,
+   "cache_read_tokens": 37197,
+   "turns": 10,
+   "seconds": 92.776,
+   "tool_calls": 9,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 61.3
+}

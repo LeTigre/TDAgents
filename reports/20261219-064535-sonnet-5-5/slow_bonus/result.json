@@ -1,0 +1,131 @@
+{
+ "task": "slow_bonus",
+ "kind": "code",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1471,
+ "seconds": 104.8,
+ "input_tokens": 118874,
+ "output_tokens": 3409,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: slowed enemy takes +25%",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "В Enemy.TakeDamage добавить множитель ×1.25, если враг сейчас замедлен. Единственный вызов TakeDamage снаружи — Projectile.cs:167, поэтому весь урон уже идёт через этот метод. Замедление — это slowFactor < 1f, и оно сбрасывается в Update, когда истекает slowUntil.",
+    "steps": [
+     "В Assets/Scripts/Enemies/Enemy.cs добавить константу, например `private const float SlowedDamageMultiplier = 1.25f;` с комментарием на русском.",
+     "В TakeDamage после проверки `IsDead || Cheats.EnemiesImmortal` добавить: `if (slowFactor < 1f && Time.time < slowUntil) amount *= SlowedDamageMultiplier;`. Затем `Health -= amount;` как было. Проверка Time.time < slowUntil нужна, потому что slowFactor сбрасывается только в Update и может отставать на кадр.",
+     "Projectile.cs не менять. Он сначала вызывает ApplySlow, потом TakeDamage, так что выстрел Ice-башни, который накладывает замедление, тоже получает бонус. Это допустимо, но упомянуть в итоговом отчёте.",
+     "Других путей урона нет: Kill() намеренно обходит TakeDamage, его не трогать. Не менять Health напрямую в других местах.",
+     "По желанию добавить EditMode-тест в Assets/Tests/Editor нельзя (папка запрещена), поэтому проверять компиляцией и плейтестом."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data проходит без ошибок компиляции.",
+     "show_changes показывает правки только в Enemy.cs: множитель 1.25 в TakeDamage, условие на slowFactor < 1f и Time.time < slowUntil, множитель применяется до вычитания Health.",
+     "Grep по Assets/Scripts: `Health -=` или присваивание Health есть только в TakeDamage, а все вызовы урона по врагам идут через TakeDamage.",
+     "Kill() и проверка Cheats.EnemiesImmortal не изменились.",
+     "Playtest с bot=true завершается без runtime-ошибок или исключений, враги по-прежнему получают урон и умирают.",
+     "Значения в игровых данных (урон, стоимость башен, волны) не менялись."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.0359907,
+   "input_tokens": 5152,
+   "output_tokens": 1371,
+   "cache_read_tokens": 16847,
+   "turns": 5,
+   "seconds": 10.874,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Slowed enemies now take 25% more damage. In Enemy.cs I added `private const float SlowedDamageMultiplier = 1.25f;`. In `TakeDamage`, after the `IsDead || Cheats.EnemiesImmortal` check and before `Health -= amount`, I added `if (slowFactor < 1f && Time.time < slowUntil) amount *= SlowedDamageMultiplier;`. The `Time.time < slowUntil` part covers the frame where `Update` hasn't yet reset `slowFactor`. The project compiles with no errors, and game data (damage, tower costs, waves) is unchanged. I did not run the playtest, because the tool was denied permission in this session, so the bot run is still to do. A Projectile hit from an Ice tower applies the slow before it deals damage, so that hit also gets the bonus. `Projectile.cs` and `Kill()` are untouched.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.054814299999999996,
+   "input_tokens": 9685,
+   "output_tokens": 1173,
+   "cache_read_tokens": 43643,
+   "turns": 7,
+   "seconds": 16.407,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Компиляция",
+      "passed": true,
+      "evidence": "compile_errors пуст"
+     },
+     {
+      "check": "Diff только в Enemy.cs, множитель 1.25 до Health -=",
+      "passed": true,
+      "evidence": "3 добавленные строки: константа 1.25f и условие slowFactor<1f && Time.time<slowUntil перед Health -= amount"
+     },
+     {
+      "check": "Health меняется только в TakeDamage, весь урон через TakeDamage",
+      "passed": true,
+      "evidence": "Grep: Health -= только Enemy.cs:185 (плюс инициализация в Awake); единственный вызов урона — Projectile.cs:167 enemy.TakeDamage"
+     },
+     {
+      "check": "Kill() и Cheats.EnemiesImmortal не изменены",
+      "passed": true,
+      "evidence": "В diff нет изменений Kill/Die, проверка immortal осталась строкой выше"
+     },
+     {
+      "check": "Playtest bot=true",
+      "passed": true,
+      "evidence": "victory, 103 убийства, errors пуст, скриншот нормальный"
+     },
+     {
+      "check": "Игровые данные не менялись",
+      "passed": true,
+      "evidence": "Изменён только Enemy.cs; значения урона, цен и волн выглядят прежними"
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.056341100000000005,
+   "input_tokens": 11116,
+   "output_tokens": 865,
+   "cache_read_tokens": 32431,
+   "turns": 7,
+   "seconds": 74.343,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.2
+}

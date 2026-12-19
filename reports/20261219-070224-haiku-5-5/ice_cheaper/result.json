@@ -1,0 +1,129 @@
+{
+ "task": "ice_cheaper",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0104,
+ "seconds": 53.2,
+ "input_tokens": 113430,
+ "output_tokens": 3848,
+ "checks": [
+  {
+   "check": "Ice LV1 costs 60",
+   "passed": true,
+   "detail": "{\"name\": \"Ice LV1\", \"prefab\": \"Assets/BugPack/IceTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "other towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Lower the Ice LV1 tower cost from 75 to 60 gold. The cost is serialized data only: TowerPlacer.towers[4] (\"Ice LV1\", Assets/BugPack/IceTowerLV1.prefab) in the main scene. No hardcoded 75 exists in Assets/Scripts. Change only that one field via edit_game_data; nothing else changes.",
+    "steps": [
+     "Call mcp__unity__edit_game_data with target \"scene\", component \"TowerPlacer\", path \"towers.Array.data[4].cost\", op \"set\", value \"60\".",
+     "Do not change any other field, tower entry, prefab, or script. Do not edit .unity files as text.",
+     "Call mcp__unity__compile_and_read_game_data to confirm the new value and that nothing else moved."
+    ],
+    "acceptance_checks": [
+     "TowerPlacer.towers entry named \"Ice LV1\" has cost 60.",
+     "Other tower costs unchanged: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150; towers array still has 6 entries.",
+     "TowerPlacer gold 300, sellRefund 0.5, footprint 0.85 unchanged; WaveSpawner lives 20, firstWaveDelay 15, timeBetweenWaves 12 unchanged.",
+     "IceTowerLV1.prefab Tower stats unchanged (range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2).",
+     "Compile reports no errors.",
+     "show_changes shows only the main scene file modified; no script or prefab changes."
+    ],
+    "needs_playtest": false
+   },
+   "cost_usd": 0.0040481300000000005,
+   "input_tokens": 13745,
+   "output_tokens": 1994,
+   "cache_read_tokens": 30313,
+   "turns": 6,
+   "seconds": 17.226,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Ice LV1 tower cost changed from 75 to 60 gold via edit_game_data on TowerPlacer.towers[4].cost in the main scene. compile_and_read_game_data reports no compile errors and confirms the other tower costs, gold, sellRefund, footprint, WaveSpawner settings, and IceTowerLV1 stats are unchanged. show_changes shows only Assets/Scenes/TowerPlacement.unity modified (1 insertion, 1 deletion).",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0034158500000000002,
+   "input_tokens": 13050,
+   "output_tokens": 843,
+   "cache_read_tokens": 38555,
+   "turns": 6,
+   "seconds": 20.826,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "TowerPlacer.towers entry \"Ice LV1\" has cost 60",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: Ice LV1 (Assets/BugPack/IceTowerLV1.prefab) cost 60"
+     },
+     {
+      "check": "Other tower costs unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150); towers array has 6 entries",
+      "passed": true,
+      "evidence": "Data lists 6 towers: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 60, Ice LV2 150"
+     },
+     {
+      "check": "TowerPlacer gold 300, sellRefund 0.5, footprint 0.85; WaveSpawner lives 20, firstWaveDelay 15, timeBetweenWaves 12",
+      "passed": true,
+      "evidence": "TowerPlacer gold 300, sellRefund 0.5, footprint 0.85; WaveSpawner lives 20, firstWaveDelay 15, timeBetweenWaves 12"
+     },
+     {
+      "check": "IceTowerLV1.prefab Tower stats unchanged (range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2)",
+      "passed": true,
+      "evidence": "IceTowerLV1.prefab Tower: range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2"
+     },
+     {
+      "check": "Compile reports no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data ok: true, compile_errors: []"
+     },
+     {
+      "check": "show_changes shows only the main scene file modified; no script or prefab changes",
+      "passed": true,
+      "evidence": "show_changes: only Assets/Scenes/TowerPlacement.unity changed, 1 insertion / 1 deletion"
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.0029261,
+   "input_tokens": 11807,
+   "output_tokens": 1011,
+   "cache_read_tokens": 5960,
+   "turns": 4,
+   "seconds": 12.038,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.4
+}

@@ -1,0 +1,21 @@
+[project]
+name = "tdagents"
+version = "0.1.0"
+description = "Multi-agent system (Claude Agent SDK + MCP) that changes a Unity Tower Defence project, with QA, rollback, tracing and evals"
+requires-python = ">=3.11"
+dependencies = ["claude-agent-sdk>=0.2.200", "mcp>=2.4", "pillow>=11", "numpy>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "sqlite-vec>=0.1.6"]   # sqlite-vec so CI tests the vector index too
+# real embedding model for the agents' memory (bge-small, ONNX); without it a hashing embedder is used
+memory = ["onnxruntime>=1.20", "tokenizers>=0.20,<1", "huggingface_hub>=0.30", "sqlite-vec>=0.1.6"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tdagents", "evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

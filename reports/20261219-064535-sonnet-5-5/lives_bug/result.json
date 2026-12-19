@@ -1,0 +1,134 @@
+{
+ "task": "lives_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1153,
+ "seconds": 102.1,
+ "input_tokens": 103907,
+ "output_tokens": 3263,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "without towers the player loses",
+   "passed": true,
+   "detail": "defeat"
+  },
+  {
+   "check": "lives reach 0",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Причина: в WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs ~стр. 128-141) жизни не уменьшаются. Строка `lives = Mathf.Max(0, lives);` должна быть `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Из-за этого lives никогда не доходит до 0, и поражения нет. Остальная логика (событие OnLivesChanged, game over при lives==0) уже есть. Enemy.DamageToBase существует (Enemy.cs:33).",
+    "steps": [
+     "В WaveSpawner.HandleReachedEnd заменить `lives = Mathf.Max(0, lives);` на `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Больше ничего не менять.",
+     "Вызвать compile_and_read_game_data: убедиться, что нет ошибок компиляции. Проверить, что у префабов врагов в Assets/Prefabs/Enemies damageToBase >= 1 (иначе поставить 1, у Tank может быть больше), и что lives на WaveSpawner имеет разумное значение (20).",
+     "Запустить playtest с bot=false (без башен) и проверить результат."
+    ],
+    "acceptance_checks": [
+     "Компиляция без ошибок.",
+     "playtest bot=false: outcome = defeat (не timeout и не victory), lives left = 0, leaks > 0.",
+     "В результате playtest нет runtime-ошибок или исключений.",
+     "Число утечек соответствует тому, что жизни уменьшаются на damageToBase каждого врага (например, 20 жизней потеряны к моменту поражения).",
+     "Скриншот: на экране поражения (Game Over), в верхней панели не показано «∞» (чит InfiniteLives выключен).",
+     "Дополнительно: прогон run_unity_tests проходит без новых падений."
+    ],
+    "needs_playtest": true
+   },
+   "cost_usd": 0.0377739,
+   "input_tokens": 5329,
+   "output_tokens": 1378,
+   "cache_read_tokens": 26939,
+   "turns": 6,
+   "seconds": 10.381,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Причина бага: в WaveSpawner.HandleReachedEnd строка была `lives = Mathf.Max(0, lives);`, то есть жизни не уменьшались. Я заменил её на `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Компиляция прошла без ошибок. damageToBase у врагов: Private 1, Sergeant 1, Tank 3. lives = 20. Чит InfiniteLives по умолчанию выключен. Playtest без башен (bot=false) НЕ запускался: вызов playtest был отклонён из-за прав (режим don't ask). Поэтому поражение (defeat) в игре не проверено, как и скриншот Game Over. Тесты run_unity_tests тоже не запускались. Для проверки нужно разрешить playtest.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.05282490000000001,
+   "input_tokens": 9306,
+   "output_tokens": 1155,
+   "cache_read_tokens": 40709,
+   "turns": 8,
+   "seconds": 16.763,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "Playtest built and ran; the diff is one line."
+     },
+     {
+      "check": "Playtest bot=false gives defeat, lives 0, leaks > 0",
+      "passed": true,
+      "evidence": "outcome=defeat, lives_left=0, leaks=20, wave 3 of 8"
+     },
+     {
+      "check": "No runtime errors",
+      "passed": true,
+      "evidence": "errors: []"
+     },
+     {
+      "check": "Leaks match the lives lost",
+      "passed": true,
+      "evidence": "Lives went 20 → 14 → 4 → 0 across waves, 20 leaks in total."
+     },
+     {
+      "check": "Screenshot of the defeat screen has no ∞",
+      "passed": true,
+      "evidence": "final.png shows the 'Поражение' screen and the top panel shows heart 0, with no ∞."
+     },
+     {
+      "check": "Unit tests",
+      "passed": true,
+      "evidence": "run_unity_tests returned ok=false with 0 total and 0 cases. No tests ran, so there are no new failures, but this check is weak."
+     }
+    ],
+    "problems": []
+   },
+   "cost_usd": 0.0246565,
+   "input_tokens": 3899,
+   "output_tokens": 730,
+   "cache_read_tokens": 17725,
+   "turns": 6,
+   "seconds": 71.858,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 60.8
+}
