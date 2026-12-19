@@ -1,5 +1,7 @@
 # TDAgents
 
+[![CI](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml/badge.svg)](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml)
+
 Команда з чотирьох ШІ-агентів, яка сама вносить зміни в Unity-гру Tower Defence. Задачу пишеш звичайним текстом
 («додай нову вежу», «хвиля 3 надто легка», «вогняна вежа має виглядати як лава»). Планувальник читає проєкт і
 складає план. Художник малює текстури локальною моделлю FLUX.2 і вдягає їх на модель. Програміст змінює C# і дані

@@ -1,5 +1,7 @@
 # TDAgents
 
+[![CI](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml/badge.svg)](https://github.com/LeTigre/TDAgents/actions/workflows/ci.yml)
+
 A team of four AI agents that changes a Unity Tower Defence game from a plain-text task. The planner reads the
 project and writes a plan with acceptance checks. The artist draws textures with a local FLUX.2 model and puts
 them on the model. The coder edits C# and scene/prefab data. QA compiles the game, has a bot play a match and
