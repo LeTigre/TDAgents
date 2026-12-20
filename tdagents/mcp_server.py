@@ -21,7 +21,7 @@ EDIT_HELP = """Each edit is an object:
   component: component type name, e.g. "TowerPlacer", "WaveSpawner", "Tower", "Enemy"
   path:      Unity serialized property path, e.g. "towers.Array.data[2].cost",
              "waves.Array.data[1].groups.Array.data[0].count", "damage", "slowFactor"
-  op:        "set" | "resize" (array size; new elements copy the last one) | "duplicate_prefab" | "copy_asset" | "material" | "add_model"
+  op:        "set" | "resize" (array size; new elements copy the last one) | "duplicate_prefab" | "copy_asset" | "material" | "add_model" | "active"
   value:     new value as text. Numbers "12.5", bools "true", enums by name "Strongest",
              object references by asset path "Assets/Prefabs/Enemies/Enemy_Tank.prefab", colors "[1,0.5,0,1]".
 For duplicate_prefab / copy_asset: target = source asset (prefab, .mat...), value = new path (component/path = "-").
@@ -33,6 +33,8 @@ Renderers live on child objects: component "SkinnedMeshRenderer@<object name>" (
   are in compile_and_read_game_data -> prefabs.<prefab>.renderers), path "m_Materials.Array.data[0]",
   value = material path.
 Hide a renderer (e.g. the old creature mesh): component "SkinnedMeshRenderer@<object>", path "m_Enabled", value "0".
+Turn a whole child object off or on (GameObject.SetActive): op "active", target = prefab, component = object name,
+  path = "-", value "false" | "true".
 For add_model: target = prefab, component = name of the new child object (e.g. "CrystalModel"), path = "-",
   value = "<model .obj>|<material .mat or ->|<height or auto>". The model (from generate_model, 1 unit high)
   is placed where the prefab's visible meshes stand and "auto" gives it their height, so add the model first

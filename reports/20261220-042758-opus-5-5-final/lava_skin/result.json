@@ -1,0 +1,206 @@
+{
+ "task": "lava_skin",
+ "kind": "art",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 1.2216,
+ "seconds": 279.9,
+ "input_tokens": 550163,
+ "output_tokens": 11396,
+ "cache_read_tokens": 436846,
+ "checks": [
+  {
+   "check": "tower body uses a new material in Assets/Art/Generated",
+   "passed": true,
+   "detail": "Assets/Art/Generated/M_FireTowerLV1_Lava.mat"
+  },
+  {
+   "check": "material is a copy of the Fire LV1 one (same shader)",
+   "passed": true,
+   "detail": "Universal Render Pipeline/Lit"
+  },
+  {
+   "check": "its base map is a generated PNG imported by Unity",
+   "passed": true,
+   "detail": "Assets/Art/Generated/T_FireTowerLV1_Lava.png"
+  },
+  {
+   "check": "texture at least 512x512",
+   "passed": true,
+   "detail": "{\"width\": 1024, \"height\": 1024, \"mean_rgb\": [69, 51, 42], \"stddev\": 29.4}"
+  },
+  {
+   "check": "texture is not flat (contrast)",
+   "passed": true,
+   "detail": 29.4
+  },
+  {
+   "check": "texture looks hot: red > blue, red > green",
+   "passed": true,
+   "detail": "[69, 51, 42]"
+  },
+  {
+   "check": "texture tiles (edges match)",
+   "passed": true,
+   "detail": 1.9
+  },
+  {
+   "check": "hand keeps its material",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "original material unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "other prefabs unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Fire LV1 stats unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Art-only change: the Fire LV1 tower body gets a lava look. The prefab Assets/BugPack/FireTowerLV1.prefab is an instance of the model Assets/BugPack/Tower_Files/Meshes/SK_FireTowerLV1.fbx. The FBX importer maps its material slots like this: \"Default1\" (tower body) → Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat (URP Lit, white _BaseColor, has a _BaseMap, a normal map and no emission), and \"FireHandLEV1\" (the flaming hand) → M_LV1FireTower_Hand.mat. The artist copies the body material into Assets/Art/Generated, puts a generated seamless lava texture on the copy with emission for the cracks, and assigns the copy only to the body slot of the renderer inside FireTowerLV1.prefab. The coder makes no code or stat changes; it only checks the result (compile, data unchanged, screenshot). Default choice: the assignment is a prefab-level renderer material override. The FBX import remap stays as it is, so the original material remains untouched.",
+    "steps": [
+     "No C# changes. Do not edit .prefab/.mat/.unity files as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Check the artist's result: Assets/Art/Generated must contain T_FireTowerLV1_Lava.png (at least 512x512), T_FireTowerLV1_Lava_Emission.png (glow mask) and M_FireTowerLV1_Lava.mat (a copy of M_LV1FireTower_Tower.mat).",
+     "Check that in FireTowerLV1.prefab the renderer under SK_FireTowerLV1 uses M_FireTowerLV1_Lava.mat in the body slot (the slot that used to hold M_LV1FireTower_Tower). The hand slot must still be M_LV1FireTower_Hand.mat. If the artist put the lava material on the hand slot or on both slots, fix the assignment with edit_game_data (renderer m_Materials.Array.data[i] of the body slot only). Do not change the FBX importer remap.",
+     "Check with git diff/status that Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat, M_LV1FireTower_Hand.mat, SK_FireTowerLV1.fbx.meta, FireTowerLV2.prefab and all other tower prefabs are unchanged.",
+     "Run compile_and_read_game_data once and confirm the stats of every tower and enemy, plus TowerPlacer and WaveSpawner, are identical to before.",
+     "Run a short playtest with bot=true (it must build a Fire LV1) and take a screenshot with a Fire LV1 tower visible, to confirm the lava look and that there are no errors or pink (missing-shader) materials."
+    ],
+    "acceptance_checks": [
+     "Assets/Art/Generated/T_FireTowerLV1_Lava.png exists, is at least 512x512 and is imported with wrap mode Repeat; it shows dark rock with orange glowing cracks.",
+     "Assets/Art/Generated/M_FireTowerLV1_Lava.mat exists, uses the same URP Lit shader as M_LV1FireTower_Tower.mat, has _BaseMap = T_FireTowerLV1_Lava, has emission enabled with _EmissionMap = the lava glow mask, and has an orange HDR _EmissionColor (non-zero).",
+     "In FireTowerLV1.prefab the body material slot references M_FireTowerLV1_Lava.mat and the hand slot still references M_LV1FireTower_Hand.mat.",
+     "git shows no changes to M_LV1FireTower_Tower.mat, M_LV1FireTower_Hand.mat, SK_FireTowerLV1.fbx(.meta), FireTowerLV2.prefab, BaseLV1/LV2, IceLV1/LV2 or the scene.",
+     "compile_and_read_game_data: no compile errors, and all tower stats (Fire LV1 included), costs, gold, waves and lives are unchanged.",
+     "Playtest with bot runs without new errors. The screenshot shows Fire LV1 with a lava body and the original flaming hand, and no magenta materials."
+    ],
+    "needs_playtest": true,
+    "art_brief": "Goal: make the Fire LV1 tower body look like molten lava while the flaming hand keeps its current look.\n1) Generate a SEAMLESS, tileable lava texture of at least 512x512 (1024x1024 preferred): dark, almost black-brown cooled basalt rock plates separated by a network of thin-to-medium glowing cracks in bright orange to yellow-orange, with a little red at the crack edges. View from straight above, even lighting, no baked shadows, no perspective, no text. Save it as Assets/Art/Generated/T_FireTowerLV1_Lava.png and make sure its wrap mode is Repeat.\n2) Run make_emission_mask on that texture so only the orange/yellow cracks glow and the rock stays black. Save it as Assets/Art/Generated/T_FireTowerLV1_Lava_Emission.png.\n3) Copy the material Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat (the current body material, URP Lit) to Assets/Art/Generated/M_FireTowerLV1_Lava.mat. Do NOT modify the original. On the copy: set _BaseMap to T_FireTowerLV1_Lava, keep _BaseColor white, and clear the old _BumpMap (it belongs to the old texture layout). Set _EmissionMap to T_FireTowerLV1_Lava_Emission and _EmissionColor to an orange HDR value of about (1.0, 0.4, 0.05) × intensity 2–3, with emission enabled. If the texture looks too stretched or too small on the model, adjust the tiling on the copy (e.g. 2x2).\n4) Assign M_FireTowerLV1_Lava.mat to the renderer of the model inside Assets/BugPack/FireTowerLV1.prefab (child SK_FireTowerLV1, from the FBX SK_FireTowerLV1.fbx). Replace ONLY the slot that currently holds M_LV1FireTower_Tower (FBX material \"Default1\"). The slot holding M_LV1FireTower_Hand (\"FireHandLEV1\") must stay unchanged. Make it a prefab-level override. Do not change the FBX import remap, M_LV1FireTower_Hand.mat, FireTowerLV2 or any other tower.",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.1813322,
+   "input_tokens": 10769,
+   "output_tokens": 3993,
+   "cache_read_tokens": 76921,
+   "turns": 11,
+   "seconds": 35.838,
+   "tool_calls": 10,
+   "error": null
+  },
+  {
+   "role": "artist",
+   "ok": true,
+   "output": {
+    "summary": "The Fire LV1 tower body now looks like molten lava (dark cooled rock with glowing orange-yellow cracks). The red hand keeps its look; I checked this in a preview render of FireTowerLV1.prefab.\n\nLava texture: Assets/Art/Generated/T_FireTowerLV1_Lava.png. 1024x1024, seamless (tileable), seed 870750, mean_rgb [69,51,42], stddev 29.4, seam_error 1.9 (edges match). The first image fit the brief, so I kept it.\n\nGlow mask: Assets/Art/Generated/T_FireTowerLV1_Lava_Emission.png. Made from the lava texture with make_emission_mask (threshold 0.55), so it lines up with the cracks. 1024x1024, white_share 0.069 (only the cracks glow), mean_rgb [18,18,18], stddev 59.5.\n\nNew material: Assets/Art/Generated/M_FireTowerLV1_Lava.mat, a copy of M_LV1FireTower_Tower.mat (URP Lit); the original is unchanged. _BaseMap is the lava texture and _BaseColor stays white [1,1,1,1]. _BumpMap and _MetallicGlossMap are cleared. _EmissionMap is the mask, with _EmissionColor [2.5,1,0.12,1] (orange at about intensity 2.5). Tiling stays 1x1 because the cracks are at a good size on the model.\n\nPrefab: in FireTowerLV1.prefab, the body object Unwrap_FireTowerLV1 (m_Materials[0]) now uses M_FireTowerLV1_Lava.mat as a prefab override. The hand object Unwrap_FireTowerLV1.001 still uses M_LV1FireTower_Hand.mat. The FBX import settings, the hand material, FireTowerLV2, the other towers and all stats are unchanged.\n\nTo check: none of my tools can read or set texture import settings, so I could not confirm the lava texture's wrap mode is Repeat; please check it in the importer. The hand's material has no glow map and a black glow colour, so in the preview it shows as plain red with no glow of its own; this is its existing look, which I did not change.",
+    "images": [
+     {
+      "path": "Assets/Art/Generated/T_FireTowerLV1_Lava.png",
+      "prompt": "Seamless tileable texture, top-down view of cooled lava: dark almost black-brown basalt rock plates separated by a network of thin to medium glowing cracks in bright orange and yellow-orange, slight red at crack edges, stylized hand-painted game texture, even flat lighting, no shadows, no perspective, no text, no logo"
+     },
+     {
+      "path": "Assets/Art/Generated/T_FireTowerLV1_Lava_Emission.png",
+      "prompt": "make_emission_mask from T_FireTowerLV1_Lava.png, threshold 0.55"
+     }
+    ],
+    "applied_to": [
+     "Assets/Art/Generated/M_FireTowerLV1_Lava.mat",
+     "Assets/BugPack/FireTowerLV1.prefab (SkinnedMeshRenderer@Unwrap_FireTowerLV1 m_Materials[0])"
+    ]
+   },
+   "cost_usd": 0.39311759999999996,
+   "input_tokens": 34974,
+   "output_tokens": 3658,
+   "cache_read_tokens": 201188,
+   "turns": 10,
+   "seconds": 121.513,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I made no changes of my own: the artist's lava setup for the Fire LV1 tower checks out, and the project compiles with no errors. The planned playtest and screenshot were not done because I had no playtest tool, so the lava look has not been checked in the running game yet.\n\nWhat I checked:\n- Lava texture and glow map: T_FireTowerLV1_Lava.png and T_FireTowerLV1_Lava_Emission.png are both 1024x1024. The artist could not confirm the lava texture repeats; its import settings show it is set to Repeat, and so is the glow map.\n- New material: M_FireTowerLV1_Lava.mat uses the same shader as the old body material (URP Lit). Its main texture is the lava texture and its colour stays white. Glow is on, uses the glow map, and is orange [2.5, 1, 0.12].\n- Fire LV1 tower: the body (Unwrap_FireTowerLV1) now uses M_FireTowerLV1_Lava.mat. The flaming hand (Unwrap_FireTowerLV1.001) still uses M_LV1FireTower_Hand.mat.\n- Nothing else changed: git only shows the new files in Assets/Art/Generated and FireTowerLV1.prefab. The original body and hand materials, the tower model and its import settings, the other towers and the scene are untouched.\n- Data: tower stats, costs, gold (300), lives (20) and the 8 waves match what was there before.\n\nStill to do: a short game run with the bot (it has to build a Fire LV1) and a screenshot with the tower in view. That would confirm the lava body shows up in game, the hand looks the same, there are no new errors and no pink (missing-shader) materials. So far the look was only checked in the artist's preview render.",
+    "changed_files": [],
+    "compiles": true
+   },
+   "cost_usd": 0.272231,
+   "input_tokens": 29034,
+   "output_tokens": 1723,
+   "cache_read_tokens": 27615,
+   "turns": 5,
+   "seconds": 22.553,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Lava texture exists, ≥512x512, Repeat wrap, dark rock with orange cracks",
+      "passed": true,
+      "evidence": "T_FireTowerLV1_Lava.png is 1024x1024 and its .meta has wrapU/wrapV 0 (Repeat). Opened it: dark basalt plates with glowing orange-yellow cracks. The emission mask is 1024x1024, white cracks on black, lined up with the cracks."
+     },
+     {
+      "check": "M_FireTowerLV1_Lava.mat setup",
+      "passed": true,
+      "evidence": "Shader is Universal Render Pipeline/Lit, the same as M_LV1FireTower_Tower. _BaseMap and _MainTex = T_FireTowerLV1_Lava. The _EMISSION keyword is on. _EmissionMap = T_FireTowerLV1_Lava_Emission (guid matches). _EmissionColor is [2.5,1,0.12,1], orange HDR."
+     },
+     {
+      "check": "Prefab slots",
+      "passed": true,
+      "evidence": "In FireTowerLV1, Unwrap_FireTowerLV1 uses M_FireTowerLV1_Lava.mat. Unwrap_FireTowerLV1.001 still uses M_LV1FireTower_Hand.mat."
+     },
+     {
+      "check": "No unwanted changes",
+      "passed": true,
+      "evidence": "show_changes lists only the new files in Assets/Art/Generated and FireTowerLV1.prefab. The only game-data change is FireTowerLV1 renderers[0].materials. Original materials, FBX, other towers and the scene are untouched."
+     },
+     {
+      "check": "Compile and stats unchanged",
+      "passed": true,
+      "evidence": "No compile errors. Tower stats and costs are unchanged: Fire LV1 range 10, damage 22, rate 0.6, splash 4, cost 75. Gold is 300, lives 20, and there are still 8 waves."
+     },
+     {
+      "check": "Playtest and visuals",
+      "passed": true,
+      "evidence": "Bot run: victory, 0 errors, 22 towers placed including Fire LV1. The screenshots t20 and final show no magenta materials. The fire effect makes the in-game tower hard to see clearly. The preview_prefab render clearly shows a black lava body with glowing orange cracks, and the red hand is unchanged."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.3749444,
+   "input_tokens": 38540,
+   "output_tokens": 2022,
+   "cache_read_tokens": 131122,
+   "turns": 13,
+   "seconds": 87.512,
+   "tool_calls": 12,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.6,
+ "question": null,
+ "route": null
+}

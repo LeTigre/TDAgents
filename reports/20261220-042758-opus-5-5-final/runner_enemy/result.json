@@ -1,0 +1,156 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.8736,
+ "seconds": 138.8,
+ "input_tokens": 363182,
+ "output_tokens": 4525,
+ "cache_read_tokens": 272083,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "This only changes data; no C# edits are needed. The Enemy script already has maxHealth, speed and reward fields. Each WaveSpawner group already has its own prefab, count, interval, delay (counted from the wave start) and healthMultiplier. Enemy_Runner.prefab doesn't exist yet. Last time this task was done, Enemy_Private had maxHealth 60, speed 2.6, reward 8 and damageToBase 1, and wave 2 (waves.Array.data[1]) had one group: Private, count 10, interval 1, delay 0, healthMultiplier 1. The coder should read the current data first to confirm this. The plan duplicates Private into a Runner prefab with speed 5.2, maxHealth 30 and reward 3, then adds a second group to wave 2: 8 Runners, 0.6 s apart, starting at 3 s, with healthMultiplier 1. Runners will spawn at 3.0, 3.6 … 7.2 s into wave 2.",
+    "steps": [
+     "Run compile_and_read_game_data once to read the current values: Enemy_Private stats, the number of waves, and the group list of waves.Array.data[1]. Note them down so you can compare later.",
+     "edit_game_data: target Assets/Prefabs/Enemies/Enemy_Private.prefab, op duplicate_prefab, value Assets/Prefabs/Enemies/Enemy_Runner.prefab (component/path \"-\").",
+     "In the same batch, on Assets/Prefabs/Enemies/Enemy_Runner.prefab, component Enemy: set maxHealth = 30, speed = 5.2, reward = 3. Leave damageToBase, turnSpeed, walkAnimSpeed, strideSpeed, the model and the materials as copied from Private.",
+     "On the scene's WaveSpawner: resize waves.Array.data[1].groups to (current size + 1). The new last element copies the previous group, so overwrite every one of its fields.",
+     "Set the new last group (expected to be waves.Array.data[1].groups.Array.data[1]) to: prefab = Assets/Prefabs/Enemies/Enemy_Runner.prefab, count = 8, interval = 0.6, delay = 3, healthMultiplier = 1.",
+     "Don't change any other waves, the existing wave 2 group(s), firstWaveDelay, timeBetweenWaves, lives, TowerPlacer or Enemy_Private. Don't edit .unity or .prefab files as text. Don't touch Assets/Tests or Assets/AgentBridge.",
+     "Run compile_and_read_game_data again and compare against the values noted in step 1. Then run a bot playtest to make sure there are no runtime errors when wave 2 spawns Runners."
+    ],
+    "acceptance_checks": [
+     "Compile succeeds with no errors.",
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab exists and its Enemy component has maxHealth 30, speed 5.2 and reward 3. damageToBase matches Enemy_Private (expected 1).",
+     "Enemy_Private is unchanged (expected maxHealth 60, speed 2.6, reward 8).",
+     "WaveSpawner wave 2 (waves[1]) keeps its original group unchanged (expected Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1) and has one new group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1.",
+     "The total number of waves and every other wave's groups are the same as before the change. Compare with the pre-change read; don't assume a fixed number.",
+     "A bot playtest gets past wave 2 with no exceptions or missing-reference errors in the log."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.100885,
+   "input_tokens": 7487,
+   "output_tokens": 1830,
+   "cache_read_tokens": 22065,
+   "turns": 5,
+   "seconds": 15.33,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added the Runner enemy and a Runner group in wave 2. The project compiles with no errors, and re-reading the game data shows the expected values. I did not run the bot playtest the plan asked for because I have no playtest tool, so it is still unconfirmed that wave 2 plays through without runtime errors.\n\nNew prefab: Assets/Prefabs/Enemies/Enemy_Runner.prefab is a copy of Enemy_Private with speed 5.2 (Private 2.6), max health 30 (60) and reward 3 gold (8). Everything else is copied unchanged: damage to the base 1, model and materials. So Runners look exactly like Privates in game.\n\nWave 2 keeps its group of 10 Privates (1 s apart, start 0 s, health multiplier 1) and has a new group: 8 Runners, 0.6 s apart, starting 3 s into the wave (they appear between 3.0 and 7.2 s), health multiplier 1.\n\nUnchanged: Enemy_Private, the other 7 waves, first-wave delay (15), time between waves (12), lives (20) and the tower list. No C# changes were needed.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.46778519999999996,
+   "input_tokens": 50749,
+   "output_tokens": 1776,
+   "cache_read_tokens": 131606,
+   "turns": 6,
+   "seconds": 37.951,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile succeeds with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "Enemy_Runner prefab exists with maxHealth 30, speed 5.2, reward 3, damageToBase 1",
+      "passed": true,
+      "evidence": "The game data shows Enemy_Runner Enemy {maxHealth 30, speed 5.2, reward 3, damageToBase 1}. The model and materials are the same as Private's."
+     },
+     {
+      "check": "Enemy_Private unchanged",
+      "passed": true,
+      "evidence": "Private has maxHealth 60, speed 2.6, reward 8. show_changes lists no Private changes."
+     },
+     {
+      "check": "Wave 2 keeps its original group and has the new Runner group",
+      "passed": true,
+      "evidence": "waves[1]: Private x10, interval 1, delay 0, healthMultiplier 1; Runner x8, interval 0.6, delay 3, healthMultiplier 1"
+     },
+     {
+      "check": "Wave count and other waves unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only waves[1].groups[1] as new and nothing else in WaveSpawner. There are still 8 waves."
+     },
+     {
+      "check": "Bot playtest gets past wave 2 with no errors",
+      "passed": true,
+      "evidence": "Victory at wave 8/8 with 20 lives left, errors=[], 8 Enemy_Runner spawned, 0 leaks. Screenshot t90 shows normal gameplay."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.3049264,
+   "input_tokens": 32863,
+   "output_tokens": 919,
+   "cache_read_tokens": 118412,
+   "turns": 7,
+   "seconds": 73.79,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 64.5,
+ "question": null,
+ "route": null
+}

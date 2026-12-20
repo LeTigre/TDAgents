@@ -141,6 +141,15 @@ class FakeBackend:
                          "triangles": tris, "materials": [None if mat in ("-", "") else mat]})
                     log.append(f"{e['target']}: added model {model} as '{e['component']}'")
                     continue
+                if e["op"] == "active":
+                    rs = [x for x in self.data["prefabs"][e["target"]].get("renderers", []) if x["object"] == e["component"]]
+                    if not rs:
+                        raise KeyError(f"no object {e['component']} in {e['target']}")
+                    on = str(e["value"]).lower() in ("1", "true")
+                    for r in rs:  # the fake has no separate object flag: an inactive object means a hidden renderer
+                        r["enabled"] = on
+                    log.append(f"{e['target']}: object {e['component']} active = {on}")
+                    continue
                 if "@" in e["component"]:  # renderer on a child object: m_Materials and m_Enabled are modelled
                     comp, child = e["component"].split("@", 1)
                     r = next(x for x in self.data["prefabs"][e["target"]]["renderers"]

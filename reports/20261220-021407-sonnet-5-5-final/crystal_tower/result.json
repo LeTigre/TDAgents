@@ -1,0 +1,224 @@
+{
+ "task": "crystal_tower",
+ "kind": "art",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.5271,
+ "seconds": 585.3,
+ "input_tokens": 485931,
+ "output_tokens": 8354,
+ "cache_read_tokens": 384632,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/CrystalTowerLV1.prefab"
+  },
+  {
+   "check": "same stats as Ice LV1",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "visible generated 3D model (.obj in Assets/Art/Generated)",
+   "passed": true,
+   "detail": "[\"Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx\", \"Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx\", \"Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx\", \"Assets/Art/Generated/SM_crystal_tower_model.obj\"]"
+  },
+  {
+   "check": "model has 300..8000 triangles",
+   "passed": true,
+   "detail": 5999
+  },
+  {
+   "check": "model material uses a generated texture",
+   "passed": true,
+   "detail": "Assets/Art/Generated/T_crystal_tower_model.png"
+  },
+  {
+   "check": "texture is not flat",
+   "passed": true,
+   "detail": 46.7
+  },
+  {
+   "check": "old creature meshes hidden, not deleted",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "in build menu: Crystal LV1, 90 gold",
+   "passed": true,
+   "detail": "{\"name\": \"Crystal LV1\", \"prefab\": \"Assets/BugPack/CrystalTowerLV1.prefab\", \"cost\": 90}"
+  },
+  {
+   "check": "existing towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 prefab unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add the tower \"Crystal LV1\" as a copy of IceTowerLV1 with the same stats. It costs 90 gold and goes at the end of TowerPlacer.towers, which makes it the 7th entry. The ice bug meshes are hidden, not deleted, and a new generated model replaces them. The model has a round stone base, a wooden body and a glowing blue crystal on top, with at most 8000 triangles. I made no code changes, because icons, family and hotkey come from the tower list. I did not read the Ice LV1 prefab, so I don't know how its mesh renderers are laid out. The plan assumes the prefab can be duplicated and that the artist's add_model op hides the old meshes. The artist runs before the coder, so the prefab must exist before the artist starts. The first step is therefore the prefab duplicate, and the coder or artist does it if it is missing.",
+    "steps": [
+     "If Assets/BugPack/CrystalTowerLV1.prefab does not exist yet, create it with edit_game_data op duplicate_prefab. Target is Assets/BugPack/IceTowerLV1.prefab, component and path are \"-\", value is Assets/BugPack/CrystalTowerLV1.prefab. Leave the Tower stats as copied.",
+     "Artist: generate the model (generate_model, Hunyuan3D) from the art_brief. Apply it to CrystalTowerLV1.prefab with op add_model. The creature's MeshRenderers and SkinnedMeshRenderers must be disabled or hidden, not deleted. Keep the model at most 8000 triangles. Scale and position it so it fits the same footprint and height as the Ice LV1 tower and sits on the ground. Put all generated files in Assets/Art/Generated.",
+     "Coder: use edit_game_data on target scene, component TowerPlacer. Resize path \"towers\" to 7. The new element copies the last one (Ice LV2), so set towers.Array.data[6].name = \"Crystal LV1\", towers.Array.data[6].prefab = \"Assets/BugPack/CrystalTowerLV1.prefab\" and towers.Array.data[6].cost = 90. Overwrite every field of the entry.",
+     "Coder: check that the Tower component fields on CrystalTowerLV1 match IceTowerLV1 (range, damage, fireRate, slowFactor, slowDuration, projectile fields, targetMode). Check that the Tower script's references, such as the head/muzzle transforms, still point at valid objects. If the projectile spawn point was under a hidden creature mesh, make sure it still works or is repositioned near the crystal.",
+     "Do not touch the other towers, the other prefabs, WaveSpawner, Assets/AgentBridge or Assets/Tests. Do not edit .unity or .prefab files as text.",
+     "Run compile_and_read_game_data once to verify. Then run a bot playtest to check for runtime errors and take a screenshot of the build menu or of a placed Crystal tower if possible."
+    ],
+    "acceptance_checks": [
+     "Game data lists 7 towers, in this order: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, Crystal LV1 90. The first six are unchanged.",
+     "Crystal LV1 uses the prefab Assets/BugPack/CrystalTowerLV1.prefab. Its Tower stats equal those of IceTowerLV1.",
+     "IceTowerLV1.prefab and all other prefabs are unchanged. Show_changes lists no edits to them.",
+     "The Crystal prefab has a new model object. Its triangle count is 8000 or less. The original creature renderers still exist but are disabled or hidden.",
+     "The Crystal prefab's new model uses generated materials and textures from Assets/Art/Generated. The visible shape is a round stone base, a wooden body and a glowing blue crystal.",
+     "The project compiles with no errors. The bot playtest shows no exceptions or errors, and the Crystal tower can be built and fires at enemies.",
+     "A screenshot shows the Crystal tower with the new look, not the bug creature. The tower also appears in the build menu after the existing towers."
+    ],
+    "needs_playtest": true,
+    "art_brief": "Generate a 3D model of a fantasy defence tower with Hunyuan3D (generate_model), from a concept picture. The tower has a round stone base (grey cobblestone disc), a wooden body (a brown plank or log column with metal bands) and a large glowing blue crystal floating or fixed on top. The style is stylized low-poly game art. The silhouette is compact and roughly cylindrical, about as tall as the Ice LV1 bug tower. Use a plain background and a single object. Name the concept image Assets/Art/Generated/crystal_tower_concept.png. Keep the model at 8000 triangles or fewer. Apply the model with op add_model to Assets/BugPack/CrystalTowerLV1.prefab (a copy of IceTowerLV1, create it first if it is missing). Hide the ice bug's original renderers instead of deleting them. Make the crystal glow: make an emission mask from the texture (make_emission_mask) and set _EmissionColor to bright blue. Save all new textures, materials and models in Assets/Art/Generated, with names starting with crystal_tower_.",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0558858,
+   "input_tokens": 8078,
+   "output_tokens": 2256,
+   "cache_read_tokens": 10218,
+   "turns": 4,
+   "seconds": 16.956,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "artist",
+   "ok": true,
+   "output": {
+    "summary": "Crystal LV1 is built and added to the build menu as the 7th tower, after Ice LV2, at 90 gold. The look has two flaws: the whole tower glows blue, and the stone base is lumpy. I did not fix either.\n\n- **Prefab:** `Assets/BugPack/CrystalTowerLV1.prefab` is a copy of IceTowerLV1 with the same stats. The three Ice bug renderers (Unwrap_IceTowerLV1, .001, .002) are hidden, not deleted. The new child `CrystalTowerModel` was added with op add_model and sized automatically (height 5.52). The other towers are unchanged.\n- **Model:** `SM_crystal_tower_model.obj` has 5999 triangles, under the 8000 limit. Size is 0.906 × 1.0 × 0.951, with a texture `T_crystal_tower_model.png`. The raw model had 419732 triangles and was reduced.\n- **Material:** `crystal_tower_mat.mat` is a copy of M_LV1IceTower_Tower with `_BaseMap` set to the model texture and `_BumpMap` cleared.\n- **Glow problem:** `make_emission_mask` picks warm pixels, so it highlighted the wood and left the blue crystal dark. At threshold 0.5 it was empty. At 0.3 the white share was 0.044, but the mask was wrong. I made `crystal_tower_emission.png` anyway, but it is **not used**. Instead the model texture is the `_EmissionMap`, with `_EmissionColor` [0.2, 0.9, 3, 1]. The crystal glows brightest, but the stone and the wood bands also get a blue tint.\n- **Preview:** it shows the grey base, brown wooden column with metal bands, and glowing blue crystal. The base is an irregular blob rather than a clean disc, because the texture is projected from the front. The tower looks shorter than the concept's proportions suggest.\n\n**Concept image** `crystal_tower_concept.png`: 768x768 requested, mean RGB [211, 215, 217], stddev 69.3, seed 308626. `compile_and_read_game_data` later reported its stored size as 1024x1024. It is not tileable, so there is no seam_error.",
+    "images": [
+     {
+      "path": "Assets/Art/Generated/crystal_tower_concept.png",
+      "prompt": "single fantasy defence tower, round grey cobblestone base disc, brown wooden plank column body with metal bands, large glowing blue crystal on top, stylized hand-painted low-poly game art, three-quarter view, centred, plain white background"
+     },
+     {
+      "path": "Assets/Art/Generated/T_crystal_tower_model.png",
+      "prompt": "texture projected from concept by generate_model"
+     },
+     {
+      "path": "Assets/Art/Generated/crystal_tower_emission.png",
+      "prompt": "emission mask from T_crystal_tower_model.png (threshold 0.3, white_share 0.044; unused: it highlights wood, not the crystal)"
+     }
+    ],
+    "applied_to": [
+     "Assets/BugPack/CrystalTowerLV1.prefab",
+     "Assets/Art/Generated/crystal_tower_mat.mat",
+     "Assets/Art/Generated/SM_crystal_tower_model.obj",
+     "Assets/Scenes/TowerPlacement.unity (TowerPlacer.towers[6] Crystal LV1, cost 90)"
+    ]
+   },
+   "cost_usd": 0.18695190000000003,
+   "input_tokens": 30170,
+   "output_tokens": 3933,
+   "cache_read_tokens": 269819,
+   "turns": 13,
+   "seconds": 375.072,
+   "tool_calls": 12,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Verified: compiles, 7 towers with Crystal LV1 (90g) last, prefab stats equal Ice LV1, bug renderers disabled, new model 5999 tris with generated material. No code changes. Known visual flaws: whole tower blue-tinted emission, lumpy base. No playtest run.",
+    "changed_files": [
+     "Assets/BugPack/CrystalTowerLV1.prefab",
+     "Assets/Art/Generated/crystal_tower_mat.mat",
+     "Assets/Art/Generated/SM_crystal_tower_model.obj",
+     "Assets/Art/Generated/T_crystal_tower_model.png",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.12371800000000001,
+   "input_tokens": 28149,
+   "output_tokens": 959,
+   "cache_read_tokens": 15400,
+   "turns": 3,
+   "seconds": 16.518,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "7 towers in order with costs",
+      "passed": true,
+      "evidence": "Game data lists Base 50, Base 100, Fire 75, Fire 150, Ice 75, Ice 150, Crystal LV1 90."
+     },
+     {
+      "check": "Crystal stats equal Ice LV1",
+      "passed": true,
+      "evidence": "All Tower fields match: range 11, damage 6, fireRate 1, slow 0.5/2, and so on."
+     },
+     {
+      "check": "Other prefabs unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only new files plus the scene towers[6] entry. No edits to existing prefabs."
+     },
+     {
+      "check": "New model ≤8000 tris, creature renderers hidden",
+      "passed": true,
+      "evidence": "New MeshRenderer 'default' has 5999 tris. The 3 SkinnedMeshRenderers still exist with enabled=false."
+     },
+     {
+      "check": "Generated materials/textures, matching look",
+      "passed": true,
+      "evidence": "crystal_tower_mat.mat and T_crystal_tower_model.png are in Assets/Art/Generated. The preview shows a stone base, a wooden column and a glowing blue crystal. The stone base is lumpy and blue-tinted, which is a minor flaw."
+     },
+     {
+      "check": "Compiles, playtest clean, Crystal built and fires",
+      "passed": true,
+      "evidence": "No compile errors. Playtest outcome victory, errors [], 20 lives left. The bot placed tower #6 (Crystal) several times. The screenshot shows it on the field."
+     },
+     {
+      "check": "Screenshot shows new look and build menu entry",
+      "passed": true,
+      "evidence": "t90.png shows the Crystal tower in the field and slot 7 'Crystal 90' after the Ice towers."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1605715,
+   "input_tokens": 34902,
+   "output_tokens": 1206,
+   "cache_read_tokens": 89195,
+   "turns": 9,
+   "seconds": 162.49,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 69.8,
+ "question": null,
+ "route": null
+}

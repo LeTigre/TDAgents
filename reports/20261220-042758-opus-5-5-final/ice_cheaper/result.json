@@ -1,0 +1,130 @@
+{
+ "task": "ice_cheaper",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.62,
+ "seconds": 57.7,
+ "input_tokens": 106487,
+ "output_tokens": 2657,
+ "cache_read_tokens": 36531,
+ "checks": [
+  {
+   "check": "Ice LV1 costs 60",
+   "passed": true,
+   "detail": "{\"name\": \"Ice LV1\", \"prefab\": \"Assets/BugPack/IceTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "other towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "This is a single data change. In TowerPlacer's tower list in Assets/Scenes/TowerPlacement.unity, change the cost of the \"Ice LV1\" entry from 75 to 60. That entry is towers[4], after Base LV1, Base LV2, Fire LV1 and Fire LV2, and its prefab guid is 9ff4d8342fd2b9c4e84b4b60c379a816. No code change is needed. TowerPlacer.Cost() reads towers[i].cost, and the shop price label and the sell refund (cost × sellRefund) both come from that value, so the refund goes down on its own. Nothing else changes.",
+    "steps": [
+     "Use mcp__unity__edit_game_data on target \"scene\", component \"TowerPlacer\", to set \"towers.Array.data[4].cost\" = 60. First confirm that element [4] has the name \"Ice LV1\".",
+     "Change nothing else. Leave the other tower costs, the tower names and prefab references, sellRefund, gold, the prefab stats, WaveSpawner and the C# code as they are. Do not edit the .unity file as text.",
+     "Run compile_and_read_game_data once to confirm the result."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data compiles with no errors.",
+     "In the TowerPlacer tower list, Ice LV1 costs 60.",
+     "The other towers keep their costs: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150. The list order and its 6 entries are unchanged.",
+     "Starting gold, sellRefund, the Tower/Enemy prefab stats and the WaveSpawner data are the same as before.",
+     "git diff shows a single changed line (Ice LV1 cost: 75 -> 60) in Assets/Scenes/TowerPlacement.unity, and no other files changed."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.1144612,
+   "input_tokens": 10872,
+   "output_tokens": 1219,
+   "cache_read_tokens": 15646,
+   "turns": 5,
+   "seconds": 10.379,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "The Ice LV1 tower now costs 60 gold instead of 75. The project compiles with no errors.\n\n- **What I changed:** one value in the TowerPlacer tower list in `Assets/Scenes/TowerPlacement.unity`. I checked that entry [4] is \"Ice LV1\" before changing it.\n- **What stayed the same:** the other towers keep their prices (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150), and the list still has its 6 entries in the same order. Starting gold (300), the sell refund rate (0.5), tower and enemy stats, and the waves and lives are as before. No code changed.\n- **Diff:** one line changed in the scene file and no other files changed.\n- **Side effect:** the shop price and the sell refund both come from this cost, so selling an Ice LV1 now gives back 30 gold instead of 37.5.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.2603798,
+   "input_tokens": 30313,
+   "output_tokens": 748,
+   "cache_read_tokens": 14699,
+   "turns": 6,
+   "seconds": 22.133,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data compiles with no errors",
+      "passed": true,
+      "evidence": "ok=true, compile_errors=[]"
+     },
+     {
+      "check": "Ice LV1 costs 60",
+      "passed": true,
+      "evidence": "TowerPlacer.towers[4] {name: 'Ice LV1', prefab IceTowerLV1.prefab, cost: 60}"
+     },
+     {
+      "check": "Other tower costs, the order and the 6 entries are unchanged",
+      "passed": true,
+      "evidence": "Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 60, Ice LV2 150, in the original order, 6 entries"
+     },
+     {
+      "check": "Starting gold, sellRefund, prefab stats and WaveSpawner are unchanged",
+      "passed": true,
+      "evidence": "gold 300, sellRefund 0.5. show_changes lists only TowerPlacer.towers[4].cost as a game-data change, so prefabs, waves and lives (20) are untouched"
+     },
+     {
+      "check": "The diff is a single line in TowerPlacement.unity and no other files changed",
+      "passed": true,
+      "evidence": "show_changes: 1 file changed (Assets/Scenes/TowerPlacement.unity), 1 insertion and 1 deletion. GAME DATA CHANGES: TowerPlacer.towers[4].cost: 75 -> 60"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2451892,
+   "input_tokens": 28771,
+   "output_tokens": 690,
+   "cache_read_tokens": 6186,
+   "turns": 4,
+   "seconds": 13.715,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.8,
+ "question": null,
+ "route": null
+}

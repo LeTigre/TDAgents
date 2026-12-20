@@ -1,0 +1,159 @@
+{
+ "task": "poison_tower",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.6697,
+ "seconds": 129.8,
+ "input_tokens": 214410,
+ "output_tokens": 3896,
+ "cache_read_tokens": 144024,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+  },
+  {
+   "check": "damage 6, fireRate 3, range 10",
+   "passed": true,
+   "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+  },
+  {
+   "check": "projectile is green",
+   "passed": true,
+   "detail": "[0.3, 1, 0.3, 1]"
+  },
+  {
+   "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+   "passed": true,
+   "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "existing 6 towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "source prefab Base LV1 unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a new tower, \"Poison LV1\". It is a copy of BaseLV1 saved as Assets/BugPack/PoisonTowerLV1.prefab, with damage 6, fireRate 3, range 10 and a green projectileColor. It costs 60 gold and goes at the end of TowerPlacer.towers (index 6), so it shows in the build menu after the six current towers and gets hotkey 7. Current list: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150. The prefab does not exist yet. No C# changes are needed: icons, grouping by family and hotkeys are all built from the list. An identical past task worked with this exact sequence of steps. The tower list stores no label text, so the menu card will read \"Poison\", unlike the Russian names on the other cards. This is acceptable because the task gives no label.",
+    "steps": [
+     "In one edit_game_data batch (edits run in order): op \"duplicate_prefab\", target \"Assets/BugPack/BaseLV1.prefab\", component/path \"-\", value \"Assets/BugPack/PoisonTowerLV1.prefab\".",
+     "In the same batch, set these on target \"Assets/BugPack/PoisonTowerLV1.prefab\", component \"Tower\": range = 10, damage = 6, fireRate = 3, projectileColor = [0.3, 1, 0.3, 1] (green). Leave all other fields as copied from BaseLV1.",
+     "In the same batch, on target \"scene\", component \"TowerPlacer\": op \"resize\" path \"towers\" to 7. The new element copies Ice LV2, so overwrite all its fields: towers.Array.data[6].name = \"Poison LV1\", towers.Array.data[6].prefab = \"Assets/BugPack/PoisonTowerLV1.prefab\", towers.Array.data[6].cost = 60. If the entry has any other per-entry fields (e.g. footprint), keep the values copied from it.",
+     "Do not touch towers[0..5], BaseLV1.prefab or any other existing tower prefab, WaveSpawner, Assets/AgentBridge or Assets/Tests. Never hand-edit .unity/.prefab YAML. If duplicate_prefab fails, stop and report.",
+     "Run compile_and_read_game_data once to verify, then run a short playtest with bot=true to check for runtime errors."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data succeeds with no compile errors.",
+     "Assets/BugPack/PoisonTowerLV1.prefab exists and has a Tower component with damage 6, fireRate 3, range 10, and a projectileColor whose green channel is clearly the strongest (e.g. [0.3,1,0.3,1]).",
+     "TowerPlacer.towers has 7 entries; entry [6] is name 'Poison LV1', prefab PoisonTowerLV1, cost 60.",
+     "Entries [0..5] are unchanged: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, each still pointing to its original prefab.",
+     "Stats of BaseLV1/BaseLV2/Fire/Ice LV1/LV2 prefabs are the same as before (BaseLV1 is not modified by the duplicate).",
+     "Playtest with bot runs with no exceptions or errors in the log."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.140988,
+   "input_tokens": 12094,
+   "output_tokens": 1787,
+   "cache_read_tokens": 42640,
+   "turns": 6,
+   "seconds": 16.038,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I added the 'Poison LV1' tower. It compiles with no errors, but I haven't playtested it: the bot playtest in the plan isn't one of the tools I have, so runtime behaviour in a real game is still unchecked.\n\n- **New prefab:** I copied BaseLV1 to Assets/BugPack/PoisonTowerLV1.prefab. On its Tower component, damage is now 6 (was 20), fire rate 3 shots/s (was 1.2), range 10 (was 12) and projectile colour green [0.3,1,0.3,1]. Everything else is unchanged from the copy.\n- **Build menu:** the tower list now has 7 entries. The new last entry is 'Poison LV1', costs 60 gold and points to the new prefab, so it appears after the existing six towers.\n- **Existing towers:** the game data confirms the other six entries kept their prices and prefabs, and the BaseLV1, BaseLV2, Fire and Ice prefabs have the same stats as before.\n\nNo C# was changed.\n\nTwo things you'll see in the game:\n- The menu card will read \"Poison\", while the other cards show Russian names, because the task didn't give a label.\n- The tower looks exactly like Base LV1, since no new model or materials were made. Only the shots are green.",
+    "changed_files": [
+     "Assets/BugPack/PoisonTowerLV1.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.249888,
+   "input_tokens": 27668,
+   "output_tokens": 1194,
+   "cache_read_tokens": 23440,
+   "turns": 4,
+   "seconds": 25.745,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "PoisonTowerLV1.prefab Tower stats",
+      "passed": true,
+      "evidence": "damage 6, fireRate 3, range 10, projectileColor [0.3,1,0.3,1]; the other fields match the BaseLV1 copy"
+     },
+     {
+      "check": "TowerPlacer.towers[6] is Poison LV1 / PoisonTowerLV1 / 60",
+      "passed": true,
+      "evidence": "There are 7 entries and the last one is {name 'Poison LV1', prefab Assets/BugPack/PoisonTowerLV1.prefab, cost 60}"
+     },
+     {
+      "check": "Entries 0..5 unchanged",
+      "passed": true,
+      "evidence": "Base 50/100, Fire 75/150, Ice 75/150 all point to their original prefabs. show_changes lists only the towers[6] additions"
+     },
+     {
+      "check": "Existing prefabs unchanged",
+      "passed": true,
+      "evidence": "show_changes has data changes only for the new prefab. BaseLV1 is still range 12, damage 20, fireRate 1.2, colour [1,0.9,0.5,1]"
+     },
+     {
+      "check": "Playtest with bot, no errors",
+      "passed": true,
+      "evidence": "Victory on 8/8 waves with 20 lives and errors=[]. The bot placed tower #6 (gold went 100→40, so it cost 60). Screenshot t20 shows the 7th build-menu card 'Poison 60' after the six existing cards"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2788488,
+   "input_tokens": 30624,
+   "output_tokens": 915,
+   "cache_read_tokens": 77944,
+   "turns": 6,
+   "seconds": 76.5,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 66.0,
+ "question": null,
+ "route": null
+}

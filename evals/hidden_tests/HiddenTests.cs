@@ -113,7 +113,11 @@ public class HiddenTests
         var list = new List<TowerPlacer.TowerOption>();
         foreach (var (n, c) in new[] { ("Fire LV2", 150), ("Base LV1", 50), ("Ice LV1", 75), ("Base LV2", 100),
                                        ("Fire LV1", 75), ("Ice LV2", 150), ("Poison LV1", 60) })
-            list.Add(new TowerPlacer.TowerOption { name = n, cost = c });
+        {
+            var prefab = new GameObject(n);   // a real option always has a prefab; code may rightly skip ones without
+            trash.Add(prefab);
+            list.Add(new TowerPlacer.TowerOption { name = n, prefab = prefab, cost = c });
+        }
         typeof(TowerPlacer).GetField("towers", Any).SetValue(placer, list);
         return placer;
     }

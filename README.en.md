@@ -25,33 +25,58 @@ Full video (MP4): [docs/demo.mp4](docs/demo.mp4)
 
 ## Eval results
 
-Eight tasks, same game baseline, one model for all roles. A separate grader checks every task without trusting
-the agents: it reads the scene and prefab data, runs the bot, and adds hidden NUnit tests the agents never saw.
+Sixteen tasks, the same game baseline, one model for all roles. The last row is the router, which picks a model for
+each task and role. A separate grader checks every task without trusting the agents: it reads the scene and prefab
+data, runs the bot, and adds hidden NUnit tests the agents never saw.
 
-| model | solved | first try | QA = grader | QA false accepts | $ per task | median time | total time |
+| model | solved | first try | QA false accepts | $ per task | $ total | median time | total time |
 |---|---|---|---|---|---|---|---|
-| Opus 5.5 | 8/8 | 8/8 | 100% | 0 | $0.358 | 2.4 min | 18.2 min |
-| Sonnet 5.5 | 8/8 | 8/8 | 100% | 0 | $0.131 | 1.3 min | 10.6 min |
-| Haiku 5.5 | 8/8 | 7/8 | 100% | 0 | $0.013 | 2.1 min | 16.7 min |
+| Opus 5.5 | 16/16 | 15/16 | 0 | $0.800 | $12.80 | 2.3 min | 57 min |
+| Sonnet 5.5 | 16/16 | 15/16 | 0 | $0.299 | $4.78 | 1.9 min | 43 min |
+| Haiku 5.5 | 15/16 | 13/16 | 0 | $0.033 | $0.53 | 2.5 min | 82 min |
+| Router | 16/16 | 14/16 | 0 | $0.236 | $3.78 | 2.0 min | 56 min |
 
 Reports with a full trace per task are in [reports/](reports/model_comparison.md) (open a run's `index.html`).
-Cost is what the Claude Agent SDK reports at API prices.
+Cost is what the Claude Agent SDK reports at API prices. The runs themselves went through a Claude subscription:
+all 64 task runs used about 4% of its weekly limit.
 
-This set turned out to be easy: all three models solve all of it, so it separates them only on cost and time.
-I added eight harder tasks after these runs; the table will be redone with all 16 tasks:
+Opus and Sonnet both solved every task, and Sonnet did it 2.7 times cheaper and a bit faster, so on this game Opus
+gains nothing. The router solved everything for 21% less than Sonnet on all roles. It never picked Opus: planner and
+QA ran on Sonnet, the worker ran on Haiku for data, content, art and balance tasks of medium difficulty, and on Sonnet
+for code and hard tasks.
+
+Haiku is nine times cheaper than Sonnet and failed one task, `crystal_tower`, in both runs. Both times the team
+added a requirement the task did not have. In the first run QA asked to switch the old child objects off, although
+the task only says to hide the meshes. In the re-run the planner asked for three materials on a generated model that
+has a single one, and the coder could not do it.
+
+QA never accepted broken work. Its verdict differs from the grader only on `conflicting_prices`, where the right
+outcome is a question to the user: nothing gets built, so QA does not run (the report shows 94% agreement because of it).
+
+Two failures of the first run were mine, and the table already includes the fixes. Sonnet, Opus and the router failed
+`tower_upgrade` because their code skips tower options without a prefab. That is right for the game, but the hidden
+test built options without prefabs. Haiku's first `crystal_tower` failure showed a missing tool: edit_game_data could
+not switch an object off. I fixed the test, added the `active` operation, and re-ran only those tasks for every row.
+The first-run reports are in reports/ as well, and both stories are in [docs/postmortems.md](docs/postmortems.md).
+
+The tasks:
 
 | task | what makes it hard | graded by |
 |---|---|---|
+| `ice_cheaper`, `wave3_tanks`, `final_wave` | data edits in the scene | data |
+| `poison_tower`, `runner_enemy` | a new tower or enemy: prefab, stats, menu or wave | data, playtest |
+| `slow_bonus`, `weakest_target` | a new rule in C# | hidden NUnit tests |
+| `lives_bug` | lives do not go down, the cause is not named | playtest |
+| `lava_skin` | generated, tileable texture with glow | image facts, data, QA's eyes |
 | `armor_tank` | new C# field and rule plus prefab data | hidden NUnit test, data |
 | `tower_upgrade` | click to upgrade LV1 → LV2: input, price, UI tag, sell refund | hidden tests on the rules, playtest |
 | `double_reward_bug` | a bug report with no hint where the bug is (an enemy can die twice) | hidden test |
 | `conflicting_prices` | the request contradicts itself | the right answer is a question and no change |
 | `crystal_tower` | a new tower with a generated 3D model | data, triangle count, playtest |
 | `balance_waves` | make the game harder for a good player but not unwinnable | two bot playtests |
-| `lava_skin` | generated, tileable texture with glow | image facts, data, QA's eyes |
 | `longer_road` | a new map layout: the road, its paint and no-build zones must agree | layout rules, terrain paint per cell, playtest |
 
-All new graders were checked to fail on the untouched game.
+Every grader was checked to fail on the untouched game.
 
 ## How it works
 
@@ -354,8 +379,8 @@ TD_BACKEND=fake .venv/bin/python -m pytest -q
 
 ## Limitations
 
-- Small tasks on one game that I made myself; the prompts know its structure.
-- One run per model, so run-to-run variance is not measured.
+- One game that I made myself; the prompts know its structure. Eight of the sixteen tasks are small.
+- One full run per model (plus the re-runs of the two fixed tasks), so run-to-run variance is not measured.
 - The bot plays one simple strategy (towers next to the path, in turn). Balance is measured against it and its
   weaker variant, not against real players.
 - 3D models get one texture projected from the front, so the back repeats the front, and Hunyuan3D-2mini makes
@@ -365,6 +390,5 @@ TD_BACKEND=fake .venv/bin/python -m pytest -q
   and the road is made of straight legs along cells. No branching roads.
 - The fine-tuned router learned from synthetic requests labelled by Opus. On the real eval tasks it is still weaker
   than Haiku (see above), so it is off by default.
-- The artist, the queue, the memory, the router, the balancer, the level designer and the eight harder tasks came after the
-  three-model eval runs; the full eval has not been re-run with them yet. They were tested live on Haiku with
-  single tasks (see above). Failures found along the way: [docs/postmortems.md](docs/postmortems.md).
+- The task queue and the agents' memory are not part of the eval: they were tested on their own (see above).
+  Failures found along the way: [docs/postmortems.md](docs/postmortems.md).

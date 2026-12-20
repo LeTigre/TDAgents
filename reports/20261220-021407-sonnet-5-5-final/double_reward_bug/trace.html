@@ -1,0 +1,479 @@
+<!doctype html><meta charset=utf-8><title>double_reward_bug: PASS</title><style>
+body{font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#1d2330;color:#fff;padding:18px 28px}header h1{margin:0 0 6px;font-size:19px}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}.kpi b{display:block;font-size:18px}.kpi span{opacity:.7;font-size:12px}
+main{padding:18px 28px;max-width:1200px}
+.lane{position:relative;height:26px;background:#e6e8ee;border-radius:6px;margin:4px 0 14px}
+.seg{position:absolute;top:0;height:26px;border-radius:5px;color:#fff;font-size:11px;padding:4px 6px;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+.ev{background:#fff;border:1px solid #e3e5ea;border-left:4px solid #888;border-radius:6px;margin:6px 0;padding:6px 10px}
+.ev .h{display:flex;gap:10px;align-items:baseline}.t{color:#8a90a0;font-variant-numeric:tabular-nums;min-width:58px}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;color:#fff}
+pre{white-space:pre-wrap;word-break:break-word;background:#f3f4f7;padding:8px;border-radius:5px;max-height:420px;overflow:auto;font-size:12px;margin:6px 0 0}
+details summary{cursor:pointer;color:#4a5160}
+.ok{color:#1f9d74;font-weight:600}.bad{color:#c8382c;font-weight:600}
+.big{border-left-width:6px;background:#fbfbfd}
+img.shot{max-width:520px;border-radius:6px;border:1px solid #ddd;margin:6px 8px 0 0}
+table{border-collapse:collapse;background:#fff;margin:8px 0}td,th{border:1px solid #e3e5ea;padding:5px 10px;text-align:left}
+</style><header><h1>double_reward_bug: PASS</h1><div>Bug report from players: when several towers hit the same enemy at the same moment (for example a Fire splash and a direct hit), the kill reward is sometimes paid two or three times. Find the root cause and fix it, so that a kill always pays exactly once.</div><div class=kpis><div class=kpi><b><span class=ok>SUCCESS</span></b><span>result</span></div><div class=kpi><b>3.6 min</b><span>time</span></div><div class=kpi><b>$0.30</b><span>cost</span></div><div class=kpi><b>178,932</b><span>input tokens</span></div><div class=kpi><b>65%</b><span>from cache</span></div><div class=kpi><b>3,608</b><span>output tokens</span></div><div class=kpi><b>17</b><span>tool calls</span></div><div class=kpi><b>3</b><span>agent runs</span></div></div></header><main><h3>Timeline</h3><div class=lane><div class=seg title='planner 11s $0.03' style='left:8.929239985024335%;width:5.1385248970423065%;background:#7c5cff'>planner 11s $0.03</div><div class=seg title='coder 18s $0.14' style='left:14.06776488206664%;width:8.573567952077875%;background:#1f9d74'>coder 18s $0.14</div><div class=seg title='qa 80s $0.13' style='left:22.641332834144514%;width:37.32684387869711%;background:#e07a1f'>qa 80s $0.13</div></div><h3>Agents</h3><table><tr><th>agent</th><th>model</th><th>time</th><th>cost</th><th>turns</th><th>tool calls</th><th>tokens in (cached) / out</th></tr><tr><td>planner</td><td>claude-sonnet-5-5</td><td>10s</td><td>$0.029</td><td>5</td><td>4</td><td>3,480 (16,288) / 1,347</td></tr><tr><td>coder</td><td>claude-sonnet-5-5</td><td>17s</td><td>$0.141</td><td>8</td><td>7</td><td>31,375 (26,768) / 1,264</td></tr><tr><td>qa</td><td>claude-sonnet-5-5</td><td>79s</td><td>$0.132</td><td>7</td><td>6</td><td>28,655 (72,366) / 997</td></tr></table><h3>Steps</h3><div class='ev' style='border-left-color:#888'><div class=h><span class=t>0s</span><span class=tag style='background:#888'>orchestrator</span><b>run_start</b></div></div><div class='ev big' style='border-left-color:#888'><div class=h><span class=t>11s</span><span class=tag style='background:#888'>orchestrator</span><b>checkpoint</b></div><pre>{
+ &quot;commit&quot;: &quot;5c1bee751fef1a40028358f9a8ba57d129a05081&quot;
+}</pre></div><div class='ev big' style='border-left-color:#7c5cff'><div class=h><span class=t>19s</span><span class=tag style='background:#7c5cff'>planner</span><b>agent_start</b> model <code>claude-sonnet-5-5</code></div><details><summary>prompt</summary><pre>TASK:
+Bug report from players: when several towers hit the same enemy at the same moment (for example a Fire splash and a direct hit), the kill reward is sometimes paid two or three times. Find the root cause and fix it, so that a kill always pays exactly once.
+
+Write the plan.</pre></details></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>21s</span><span class=tag style='background:#7c5cff'>planner</span><code><b>Grep</b></code> <span style='color:#6b7280'>TakeDamage|Die\(|reward|AddGold</span> · 0s</div><details><summary>input / output (1005 chars)</summary><pre>{
+ &quot;pattern&quot;: &quot;TakeDamage|Die\\(|reward|AddGold&quot;,
+ &quot;path&quot;: &quot;Assets/Scripts&quot;,
+ &quot;output_mode&quot;: &quot;content&quot;,
+ &quot;glob&quot;: &quot;*.cs&quot;
+}</pre><pre>Assets/Scripts/Enemies/Enemy.cs:11:    [SerializeField] private int reward = 10;            // gold for a kill
+Assets/Scripts/Enemies/Enemy.cs:32:    public int Reward =&gt; reward;
+Assets/Scripts/Enemies/Enemy.cs:179:    public void TakeDamage(float amount)
+Assets/Scripts/Enemies/Enemy.cs:183:        if (Health &lt;= 0f) Die();
+Assets/Scripts/Enemies/Enemy.cs:186:    // Kill instantly, even an immortal one (&quot;Kill all&quot; button in tests). The reward is paid.
+Assets/Scripts/Enemies/Enemy.cs:189:        if (!IsDead) Die();
+Assets/Scripts/Enemies/Enemy.cs:192:    private void Die()
+Assets/Scripts/Enemies/WaveSpawner.cs:125:        if (placer != null) placer.AddGold(enemy.Reward);
+Assets/Scripts/Game/GameControls.cs:319:        if (UiStyle.Clicked(&quot;+500 gold&quot;, UiStyle.Button, GUILayout.Height(30f))) placer.AddGold(500);
+Assets/Scripts/TowerPlacement/TowerPlacer.cs:41:    public void AddGold(int amount) =&gt; gold += amount;
+Assets/Scripts/Towers/Projectile.cs:167:            enemy.TakeDamage(shot.damage);</pre></details></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>22s</span><span class=tag style='background:#7c5cff'>planner</span><code><b>Read</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs</span> · 0s</div><details><summary>input / output (2250 chars)</summary><pre>{
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs&quot;,
+ &quot;offset&quot;: 170,
+ &quot;limit&quot;: 50
+}</pre><pre>170	        if (animator == null || walkAnimSpeed &lt;= 0f) return v;
+171	        animator.speed = v / walkAnimSpeed;
+172	        if (strideSpeed == null || strideSpeed.length &lt; 2 || strideFollow &lt;= 0f) return v;
+173	        float phase = Mathf.Repeat(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f);
+174	        // average speed is always v, pulsation only by the strideFollow share
+175	        float pulse = strideSpeed.Evaluate(phase) - walkAnimSpeed;
+176	        return (walkAnimSpeed + pulse * strideFollow) * animator.speed;
+177	    }
+178	
+179	    public void TakeDamage(float amount)
+180	    {
+181	        if (Cheats.EnemiesImmortal) return;
+182	        Health -= amount;
+183	        if (Health &lt;= 0f) Die();
+184	    }
+185	
+186	    // Kill instantly, even an immortal one (&quot;Kill all&quot; button in tests). The reward is paid.
+187	    public void Kill()
+188	    {
+189	        if (!IsDead) Die();
+190	    }
+191	
+192	    private void Die()
+193	    {
+194	        IsDead = true;
+195	        GameAudio.Play(damageToBase &gt; 1 ? Sfx.BigEnemyDie : Sfx.EnemyDie, AimPoint); // big ones (Tank) — with an explosion
+196	        Died?.Invoke(this);
+197	        Destroy(gameObject);
+198	    }
+199	
+200	    private static Vector3 Flat(Vector3 v) =&gt; new Vector3(v.x, 0f, v.z);
+201	
+202	#if UNITY_EDITOR
+203	    // Plays through the walk clip and builds the body speed curve: in each phase it takes the speed
+204	    // at which the support (ground-touching) paw moves backward relative to the body.
+205	    [ContextMenu(&quot;Measure step&quot;)]
+206	    private void MeasureWalkSpeed()
+207	    {
+208	        var anim = GetComponentInChildren&lt;Animator&gt;();
+209	        var ctrl = anim != null ? anim.runtimeAnimatorController as UnityEditor.Animations.AnimatorController : null;
+210	        var clip = ctrl != null ? ctrl.layers[0].stateMachine.defaultState?.motion as AnimationClip : null;
+211	        if (clip == null) { Debug.LogWarning($&quot;{name}: walk clip not found in Animator&quot;, this); return; }
+212	
+213	        var probe = Instantiate(gameObject);
+214	        probe.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+215	        try
+216	        {
+217	            const int samples = 240;
+218	            float dt = clip.length / samples;
+219	</pre></details></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>23s</span><span class=tag style='background:#7c5cff'>planner</span><code><b>Read</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/WaveSpawner.cs</span> · 0s</div><details><summary>input / output (1437 chars)</summary><pre>{
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/WaveSpawner.cs&quot;,
+ &quot;offset&quot;: 100,
+ &quot;limit&quot;: 40
+}</pre><pre>100	
+101	    private IEnumerator RunGroup(SpawnGroup group, Action done)
+102	    {
+103	        if (group.delay &gt; 0f) yield return new WaitForSeconds(group.delay);
+104	        for (int i = 0; i &lt; group.count &amp;&amp; !finished; i++)
+105	        {
+106	            Spawn(group.prefab, group.healthMultiplier);
+107	            if (i &lt; group.count - 1) yield return new WaitForSeconds(group.interval);
+108	        }
+109	        done();
+110	    }
+111	
+112	    private void Spawn(Enemy prefab, float healthMultiplier)
+113	    {
+114	        if (prefab == null) return;
+115	        var enemy = Instantiate(prefab, path.GetPoint(0), Quaternion.identity, transform);
+116	        enemy.Init(path, healthMultiplier);
+117	        enemy.Died += HandleDied;
+118	        enemy.ReachedEnd += HandleReachedEnd;
+119	        alive.Add(enemy);
+120	    }
+121	
+122	    private void HandleDied(Enemy enemy)
+123	    {
+124	        alive.Remove(enemy);
+125	        if (placer != null) placer.AddGold(enemy.Reward);
+126	    }
+127	
+128	    private void HandleReachedEnd(Enemy enemy)
+129	    {
+130	        alive.Remove(enemy);
+131	        if (finished || Cheats.InfiniteLives) return;
+132	        lives = Mathf.Max(0, lives - enemy.DamageToBase);
+133	        OnLivesChanged?.Invoke(lives);
+134	        if (lives == 0)
+135	        {
+136	            finished = true;
+137	            StopAllCoroutines();
+138	            spawningWaves = 0;
+139	            OnGameOver?.Invoke();</pre></details></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>24s</span><span class=tag style='background:#7c5cff'>planner</span><b>assistant_text</b></div><div style='margin:4px 0 0 68px;color:#374151'>Root cause: TakeDamage calls Die() every time Health&lt;=0, and Destroy is deferred, so several hits in one frame each fire Died. I&#x27;ll also check ReachedEnd.</div></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>29s</span><span class=tag style='background:#7c5cff'>planner</span><code><b>StructuredOutput</b></code> <span style='color:#6b7280'>{&quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage calls Die() whenever Health &lt;= 0 with no IsDead check. Destroy(gameO</span> · 0s</div><details><summary>input / output (39 chars)</summary><pre>{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage calls Die() whenever Health &lt;= 0 with no IsDead check. Destroy(gameObject) is deferred to the end of the frame, so several hits in the same frame (splash plus direct hit) each call Die(). Each call raises Died, and WaveSpawner.HandleDied pays AddGold(enemy.Reward) each time. Fix: guard against a repeat death in Enemy.&quot;,
+ &quot;steps&quot;: [
+  &quot;In Assets/Scripts/Enemies/Enemy.cs, TakeDamage: change the start to `if (IsDead || Cheats.EnemiesImmortal) return;` so a dead enemy takes no more damage and cannot die twice.&quot;,
+  &quot;In Die(): add `if (IsDead) return;` as the first line, before `IsDead = true;`. This makes Die idempotent for every caller, including Kill().&quot;,
+  &quot;Check how ReachedEnd is raised (in Enemy.cs). If an enemy that is already dead can still raise ReachedEnd, or one that reached the end can still die, add an IsDead guard there too. Do not change the reward logic in WaveSpawner.&quot;,
+  &quot;As a second safeguard in WaveSpawner.HandleDied, pay only if `alive.Remove(enemy)` returns true: `if (!alive.Remove(enemy)) return;`. Only do this if every enemy is added to `alive` in Spawn, which is the case at lines 112-120.&quot;,
+  &quot;Compile. If a unit-test harness exists outside Assets/Tests, don&#x27;t edit it.&quot;
+ ],
+ &quot;acceptance_checks&quot;: [
+  &quot;Project compiles with no errors.&quot;,
+  &quot;Enemy.TakeDamage returns early when IsDead is true, and Die() returns early when IsDead is already true.&quot;,
+  &quot;Enemy.Died can be raised at most once per enemy, even when TakeDamage is called several times in one frame after Health &lt;= 0.&quot;,
+  &quot;Playtest: kills still pay the Reward once. Gold rises by exactly the Reward per killed enemy, and there are no new errors in the log.&quot;,
+  &quot;Kill all (Kill()) still pays the reward once.&quot;
+ ],
+ &quot;needs_playtest&quot;: true,
+ &quot;art_brief&quot;: &quot;&quot;,
+ &quot;blocking_question&quot;: &quot;&quot;,
+ &quot;worker&quot;: &quot;coder&quot;
+}</pre><pre>Structured output provided successfully</pre></details></div><div class='ev big' style='border-left-color:#7c5cff'><div class=h><span class=t>30s</span><span class=tag style='background:#7c5cff'>planner</span><b>agent_end</b> <span class=ok>ok</span> · 10s · $0.029 · 5 turns · 4 tools</div><details open><summary>structured output</summary><pre>{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage calls Die() whenever Health &lt;= 0 with no IsDead check. Destroy(gameObject) is deferred to the end of the frame, so several hits in the same frame (splash plus direct hit) each call Die(). Each call raises Died, and WaveSpawner.HandleDied pays AddGold(enemy.Reward) each time. Fix: guard against a repeat death in Enemy.&quot;,
+ &quot;steps&quot;: [
+  &quot;In Assets/Scripts/Enemies/Enemy.cs, TakeDamage: change the start to `if (IsDead || Cheats.EnemiesImmortal) return;` so a dead enemy takes no more damage and cannot die twice.&quot;,
+  &quot;In Die(): add `if (IsDead) return;` as the first line, before `IsDead = true;`. This makes Die idempotent for every caller, including Kill().&quot;,
+  &quot;Check how ReachedEnd is raised (in Enemy.cs). If an enemy that is already dead can still raise ReachedEnd, or one that reached the end can still die, add an IsDead guard there too. Do not change the reward logic in WaveSpawner.&quot;,
+  &quot;As a second safeguard in WaveSpawner.HandleDied, pay only if `alive.Remove(enemy)` returns true: `if (!alive.Remove(enemy)) return;`. Only do this if every enemy is added to `alive` in Spawn, which is the case at lines 112-120.&quot;,
+  &quot;Compile. If a unit-test harness exists outside Assets/Tests, don&#x27;t edit it.&quot;
+ ],
+ &quot;acceptance_checks&quot;: [
+  &quot;Project compiles with no errors.&quot;,
+  &quot;Enemy.TakeDamage returns early when IsDead is true, and Die() returns early when IsDead is already true.&quot;,
+  &quot;Enemy.Died can be raised at most once per enemy, even when TakeDamage is called several times in one frame after Health &lt;= 0.&quot;,
+  &quot;Playtest: kills still pay the Reward once. Gold rises by exactly the Reward per killed enemy, and there are no new errors in the log.&quot;,
+  &quot;Kill all (Kill()) still pays the reward once.&quot;
+ ],
+ &quot;needs_playtest&quot;: true,
+ &quot;art_brief&quot;: &quot;&quot;,
+ &quot;blocking_question&quot;: &quot;&quot;,
+ &quot;worker&quot;: &quot;coder&quot;
+}</pre></details></div><div class='ev' style='border-left-color:#7c5cff'><div class=h><span class=t>30s</span><span class=tag style='background:#7c5cff'>planner</span><b>assign</b></div><pre>{
+ &quot;worker&quot;: &quot;coder&quot;
+}</pre></div><div class='ev' style='border-left-color:#888'><div class=h><span class=t>30s</span><span class=tag style='background:#888'>orchestrator</span><b>attempt</b></div><pre>{
+ &quot;n&quot;: 1
+}</pre></div><div class='ev big' style='border-left-color:#1f9d74'><div class=h><span class=t>30s</span><span class=tag style='background:#1f9d74'>coder</span><b>agent_start</b> model <code>claude-sonnet-5-5</code></div><details><summary>prompt</summary><pre>TASK:
+Bug report from players: when several towers hit the same enemy at the same moment (for example a Fire splash and a direct hit), the kill reward is sometimes paid two or three times. Find the root cause and fix it, so that a kill always pays exactly once.
+
+PLAN:
+{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage calls Die() whenever Health &lt;= 0 with no IsDead check. Destroy(gameObject) is deferred to the end of the frame, so several hits in the same frame (splash plus direct hit) each call Die(). Each call raises Died, and WaveSpawner.HandleDied pays AddGold(enemy.Reward) each time. Fix: guard against a repeat death in Enemy.&quot;,
+ &quot;steps&quot;: [
+  &quot;In Assets/Scripts/Enemies/Enemy.cs, TakeDamage: change the start to `if (IsDead || Cheats.EnemiesImmortal) return;` so a dead enemy takes no more damage and cannot die twice.&quot;,
+  &quot;In Die(): add `if (IsDead) return;` as the first line, before `IsDead = true;`. This makes Die idempotent for every caller, including Kill().&quot;,
+  &quot;Check how ReachedEnd is raised (in Enemy.cs). If an enemy that is already dead can still raise ReachedEnd, or one that reached the end can still die, add an IsDead guard there too. Do not change the reward logic in WaveSpawner.&quot;,
+  &quot;As a second safeguard in WaveSpawner.HandleDied, pay only if `alive.Remove(enemy)` returns true: `if (!alive.Remove(enemy)) return;`. Only do this if every enemy is added to `alive` in Spawn, which is the case at lines 112-120.&quot;,
+  &quot;Compile. If a unit-test harness exists outside Assets/Tests, don&#x27;t edit it.&quot;
+ ],
+ &quot;acceptance_checks&quot;: [
+  &quot;Project compiles with no errors.&quot;,
+  &quot;Enemy.TakeDamage returns early when IsDead is true, and Die() returns early when IsDead is already true.&quot;,
+  &quot;Enemy.Died can be raised at most once per enemy, even when TakeDamage is called several times in one frame after Health &lt;= 0.&quot;,
+  &quot;Playtest: kills still pay the Reward once. Gold rises by exactly the Reward per killed enemy, and there are no new errors in the log.&quot;,
+  &quot;Kill all (Kill()) still pays the reward once.&quot;
+ ],
+ &quot;needs_playtest&quot;: true,
+ &quot;art_brief&quot;: &quot;&quot;,
+ &quot;blocking_question&quot;: &quot;&quot;,
+ &quot;worker&quot;: &quot;coder&quot;
+}</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>32s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>Read</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs</span> · 0s</div><details><summary>input / output (4014 chars)</summary><pre>{
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs&quot;
+}</pre><pre>1	using System;
+2	using System.Collections.Generic;
+3	using UnityEngine;
+4	
+5	// Enemy: walks along the EnemyPath, takes damage, dies or reaches the end.
+6	public class Enemy : MonoBehaviour
+7	{
+8	    [Header(&quot;Stats&quot;)]
+9	    [SerializeField] private float maxHealth = 100f;
+10	    [SerializeField] private float speed = 3f;
+11	    [SerializeField] private int reward = 10;            // gold for a kill
+12	    [SerializeField] private int damageToBase = 1;       // how many lives it takes on reaching the end
+13	
+14	    [Header(&quot;Movement&quot;)]
+15	    [SerializeField] private float turnSpeed = 540f;     // degrees per second
+16	    [Tooltip(&quot;Average speed (m/s) from the walk animation at ×1. Filled by the &#x27;Measure step&#x27; menu item.&quot;)]
+17	    [SerializeField] private float walkAnimSpeed = 3f;
+18	    [Tooltip(&quot;Body speed by step phase (0..1) at animation ×1: the body moves as the support paws push off.&quot;)]
+19	    [SerializeField] private AnimationCurve strideSpeed = new AnimationCurve();
+20	    [Tooltip(&quot;How closely the body follows paw pushes: 0 — smooth motion (feet slide a bit), 1 — exactly by paws (jerky).&quot;)]
+21	    [SerializeField, Range(0f, 1f)] private float strideFollow = 0.15f;
+22	
+23	    public event Action&lt;Enemy&gt; Died;
+24	    public event Action&lt;Enemy&gt; ReachedEnd;
+25	
+26	    // All enemies on the field — towers pick a target from this list.
+27	    private static readonly List&lt;Enemy&gt; all = new List&lt;Enemy&gt;();
+28	    public static IReadOnlyList&lt;Enemy&gt; All =&gt; all;
+29	
+30	    public float Health { get; private set; }
+31	    public float MaxHealth =&gt; maxHealth;
+32	    public int Reward =&gt; reward;
+33	    public int DamageToBase =&gt; damageToBase;
+34	    public bool IsDead { get; private set; }
+35	    public float DistanceTravelled { get; private set; }
+36	
+37	    // Where projectiles aim — the middle of the body.
+38	    public Vector3 AimPoint =&gt; transform.position + Vector3.up * aimHeight;
+39	    // Above the head — the health bar is drawn here.
+40	    public Vector3 TopPoint =&gt; transform.position + Vector3.up * topHeight;
+41	
+42	    private EnemyPath path;
+43	    private int nextPoint;
+44	    private Animator animator;
+45	    private float aimHeight = 1f;
+46	    private float topHeight = 2f;
+47	
+48	    private static readonly Color SlowTint = new Color(0.55f, 0.8f, 1f);
+49	    private float slowFactor = 1f;
+50	    private float slowUntil;
+51	    private Renderer[] renderers;
+52	    private MaterialPropertyBlock tintBlock;
+53	
+54	    private void OnEnable() =&gt; all.Add(this);
+55	    private void OnDisable() =&gt; all.Remove(this);
+56	
+57	    // Called by the spawner right after Instantiate.
+58	    public void Init(EnemyPath route, float healthMultiplier = 1f)
+59	    {
+60	        path = route;
+61	        maxHealth *= healthMultiplier * Cheats.EnemyHealth;
+62	        Health = maxHealth;
+63	        nextPoint = 1;
+64	        transform.position = path.GetPoint(0);
+65	        if (path.Count &gt; 1)
+66	            transform.rotation = Quaternion.LookRotation(Flat(path.GetPoint(1) - path.GetPoint(0)));
+67	
+68	        animator = GetComponentInChildren&lt;Animator&gt;();
+69	        if (animator != null)
+70	            animator.applyRootMotion = false;
+71	
+72	        renderers = GetComponentsInChildren&lt;Renderer&gt;();
+73	        bool has = false;
+74	        Bounds b = default;
+75	        foreach (var r in renderers)
+76	        {
+77	            if (r is ParticleSystemRenderer) continue;
+78	            if (!has) { b = r.bounds; has = true; }
+79	            else b.Encapsulate(r.bounds);
+80	        }
+81	        if (has)
+82	        {
+83	            aimHeight = b.center.y - transform.position.y;
+84	            topHeight = b.max.y - transform.position.y;
+85	        }
+86	    }
+87	
+88	    // Slow: the strongest applied one is in effect until it expires.
+89	    public void ApplySlow(float factor, float duration)
+90	    {
+91	        if (IsDead) return;
+92	        bool slowed = slowFactor &lt; 1f;
+93	        if (!slowed || factor &lt; slowFactor)
+94	        {
+95	            slowFa…(+9327 chars)</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>32s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>Grep</b></code> <span style='color:#6b7280'>HandleDied</span> · 0s</div><details><summary>input / output (1266 chars)</summary><pre>{
+ &quot;pattern&quot;: &quot;HandleDied&quot;,
+ &quot;path&quot;: &quot;workspace/TowerDefence/Assets/Scripts&quot;,
+ &quot;output_mode&quot;: &quot;content&quot;,
+ &quot;-A&quot;: 12
+}</pre><pre>Assets/Scripts/Enemies/WaveSpawner.cs:117:        enemy.Died += HandleDied;
+Assets/Scripts/Enemies/WaveSpawner.cs-118-        enemy.ReachedEnd += HandleReachedEnd;
+Assets/Scripts/Enemies/WaveSpawner.cs-119-        alive.Add(enemy);
+Assets/Scripts/Enemies/WaveSpawner.cs-120-    }
+Assets/Scripts/Enemies/WaveSpawner.cs-121-
+Assets/Scripts/Enemies/WaveSpawner.cs:122:    private void HandleDied(Enemy enemy)
+Assets/Scripts/Enemies/WaveSpawner.cs-123-    {
+Assets/Scripts/Enemies/WaveSpawner.cs-124-        alive.Remove(enemy);
+Assets/Scripts/Enemies/WaveSpawner.cs-125-        if (placer != null) placer.AddGold(enemy.Reward);
+Assets/Scripts/Enemies/WaveSpawner.cs-126-    }
+Assets/Scripts/Enemies/WaveSpawner.cs-127-
+Assets/Scripts/Enemies/WaveSpawner.cs-128-    private void HandleReachedEnd(Enemy enemy)
+Assets/Scripts/Enemies/WaveSpawner.cs-129-    {
+Assets/Scripts/Enemies/WaveSpawner.cs-130-        alive.Remove(enemy);
+Assets/Scripts/Enemies/WaveSpawner.cs-131-        if (finished || Cheats.InfiniteLives) return;
+Assets/Scripts/Enemies/WaveSpawner.cs-132-        lives = Mathf.Max(0, lives - enemy.DamageToBase);
+Assets/Scripts/Enemies/WaveSpawner.cs-133-        OnLivesChanged?.Invoke(lives);
+Assets/Scripts/Enemies/WaveSpawner.cs-134-        if (lives == 0)</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>33s</span><span class=tag style='background:#1f9d74'>coder</span><b>assistant_text</b></div><div style='margin:4px 0 0 68px;color:#374151'>ReachedEnd is only raised from Update, which returns early when the enemy is dead, so it needs no guard.</div></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>35s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>Edit</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs</span> · 0s</div><details><summary>input / output (192 chars)</summary><pre>{
+ &quot;replace_all&quot;: false,
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs&quot;,
+ &quot;old_string&quot;: &quot;        if (Cheats.EnemiesImmortal) return;\n        Health&quot;,
+ &quot;new_string&quot;: &quot;        if (IsDead || Cheats.EnemiesImmortal) return;\n        Health&quot;
+}</pre><pre>The file workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>35s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>Edit</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs</span> · 0s</div><details><summary>input / output (192 chars)</summary><pre>{
+ &quot;replace_all&quot;: false,
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs&quot;,
+ &quot;old_string&quot;: &quot;    {\n        IsDead = true;&quot;,
+ &quot;new_string&quot;: &quot;    {\n        if (IsDead) return;\n        IsDead = true;&quot;
+}</pre><pre>The file workspace/TowerDefence/Assets/Scripts/Enemies/Enemy.cs has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>36s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>Edit</b></code> <span style='color:#6b7280'>workspace/TowerDefence/Assets/Scripts/Enemies/WaveSpawner.cs</span> · 0s</div><details><summary>input / output (132 chars)</summary><pre>{
+ &quot;replace_all&quot;: false,
+ &quot;file_path&quot;: &quot;workspace/TowerDefence/Assets/Scripts/Enemies/WaveSpawner.cs&quot;,
+ &quot;old_string&quot;: &quot;        alive.Remove(enemy);\n        if (placer != null) placer.AddGold&quot;,
+ &quot;new_string&quot;: &quot;        if (!alive.Remove(enemy)) return;\n        if (placer != null) placer.AddGold&quot;
+}</pre><pre>The file workspace/TowerDefence/Assets/Scripts/Enemies/WaveSpawner.cs has been updated successfully.</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>36s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>unity.compile_and_read_game_data</b></code> <span style='color:#6b7280'></span> · 9s</div><details><summary>input / output (4015 chars)</summary><pre>{}</pre><pre>{&quot;result&quot;:&quot;{\n \&quot;ok\&quot;: true,\n \&quot;compile_errors\&quot;: [],\n \&quot;seconds\&quot;: 8.6,\n \&quot;data\&quot;: {\n  \&quot;scene\&quot;: \&quot;Assets/Scenes/TowerPlacement.unity\&quot;,\n  \&quot;TowerPlacer\&quot;: {\n   \&quot;gridOrigin\&quot;: [\n    -30,\n    0,\n    -20\n   ],\n   \&quot;gridSize\&quot;: [\n    12,\n    8\n   ],\n   \&quot;cellSize\&quot;: 5,\n   \&quot;markerMaterial\&quot;: \&quot;Assets/Scripts/TowerPlacement/CellMarker.mat\&quot;,\n   \&quot;towers\&quot;: [\n    {\n     \&quot;name\&quot;: \&quot;Base LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/BaseLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 50\n    },\n    {\n     \&quot;name\&quot;: \&quot;Base LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/BaseLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 100\n    },\n    {\n     \&quot;name\&quot;: \&quot;Fire LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/FireTowerLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 75\n    },\n    {\n     \&quot;name\&quot;: \&quot;Fire LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/FireTowerLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 150\n    },\n    {\n     \&quot;name\&quot;: \&quot;Ice LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/IceTowerLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 75\n    },\n    {\n     \&quot;name\&quot;: \&quot;Ice LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/IceTowerLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 150\n    }\n   ],\n   \&quot;footprint\&quot;: 0.85,\n   \&quot;sellRefund\&quot;: 0.5,\n   \&quot;gold\&quot;: 300\n  },\n  \&quot;WaveSpawner\&quot;: {\n   \&quot;path\&quot;: \&quot;scene:EnemyPath\&quot;,\n   \&quot;placer\&quot;: \&quot;scene:TowerPlacer\&quot;,\n   \&quot;waves\&quot;: [\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1.4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 10,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 3,\n       \&quot;interval\&quot;: 2,\n       \&quot;delay\&quot;: 5,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 8,\n       \&quot;interval\&quot;: 1.4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 12,\n       \&quot;interval\&quot;: 0.7,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 1,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 7,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 8,\n       \&quot;interval\&quot;: 1.2,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 2,\n       \&quot;interval\&quot;: 4,\n       \&quot;delay\&quot;: 4,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 16,\n       \&quot;interval\&quot;: 0.5,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.25\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1.2,\n       \&quot;delay\&quot;: 6,\n       \&quot;healthMultiplier\&quot;: 1.25\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 3,\n       \&quot;interval\&quot;: 4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.3\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: …(+35778 chars)</pre></details></div><div class='ev' style='border-left-color:#1f9d74'><div class=h><span class=t>48s</span><span class=tag style='background:#1f9d74'>coder</span><code><b>StructuredOutput</b></code> <span style='color:#6b7280'>{&quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage called Die() on every hit while Health &lt;= 0. Destroy is deferred to </span> · 0s</div><details><summary>input / output (39 chars)</summary><pre>{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage called Die() on every hit while Health &lt;= 0. Destroy is deferred to the end of the frame, so several hits in one frame each raised Died, and WaveSpawner.HandleDied paid the reward each time. I added guards in three places. TakeDamage now returns early when IsDead. Die() returns early when IsDead, which also covers Kill(). HandleDied now pays only if alive.Remove(enemy) succeeds. ReachedEnd is raised only from Update, which already returns when the enemy is dead, so it needed no change. The project compiles with no errors. I haven&#x27;t playtested it, so the reward-once behaviour is untested.&quot;,
+ &quot;changed_files&quot;: [
+  &quot;Assets/Scripts/Enemies/Enemy.cs&quot;,
+  &quot;Assets/Scripts/Enemies/WaveSpawner.cs&quot;
+ ],
+ &quot;compiles&quot;: true
+}</pre><pre>Structured output provided successfully</pre></details></div><div class='ev big' style='border-left-color:#1f9d74'><div class=h><span class=t>48s</span><span class=tag style='background:#1f9d74'>coder</span><b>agent_end</b> <span class=ok>ok</span> · 17s · $0.141 · 8 turns · 7 tools</div><details open><summary>structured output</summary><pre>{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage called Die() on every hit while Health &lt;= 0. Destroy is deferred to the end of the frame, so several hits in one frame each raised Died, and WaveSpawner.HandleDied paid the reward each time. I added guards in three places. TakeDamage now returns early when IsDead. Die() returns early when IsDead, which also covers Kill(). HandleDied now pays only if alive.Remove(enemy) succeeds. ReachedEnd is raised only from Update, which already returns when the enemy is dead, so it needed no change. The project compiles with no errors. I haven&#x27;t playtested it, so the reward-once behaviour is untested.&quot;,
+ &quot;changed_files&quot;: [
+  &quot;Assets/Scripts/Enemies/Enemy.cs&quot;,
+  &quot;Assets/Scripts/Enemies/WaveSpawner.cs&quot;
+ ],
+ &quot;compiles&quot;: true
+}</pre></details></div><div class='ev big' style='border-left-color:#e07a1f'><div class=h><span class=t>48s</span><span class=tag style='background:#e07a1f'>qa</span><b>agent_start</b> model <code>claude-sonnet-5-5</code></div><details><summary>prompt</summary><pre>TASK:
+Bug report from players: when several towers hit the same enemy at the same moment (for example a Fire splash and a direct hit), the kill reward is sometimes paid two or three times. Find the root cause and fix it, so that a kill always pays exactly once.
+
+ACCEPTANCE CHECKS (from the planner):
+[
+ &quot;Project compiles with no errors.&quot;,
+ &quot;Enemy.TakeDamage returns early when IsDead is true, and Die() returns early when IsDead is already true.&quot;,
+ &quot;Enemy.Died can be raised at most once per enemy, even when TakeDamage is called several times in one frame after Health &lt;= 0.&quot;,
+ &quot;Playtest: kills still pay the Reward once. Gold rises by exactly the Reward per killed enemy, and there are no new errors in the log.&quot;,
+ &quot;Kill all (Kill()) still pays the reward once.&quot;
+]
+Planner says playtest needed: True
+
+CODER REPORT:
+{
+ &quot;summary&quot;: &quot;Root cause: Enemy.TakeDamage called Die() on every hit while Health &lt;= 0. Destroy is deferred to the end of the frame, so several hits in one frame each raised Died, and WaveSpawner.HandleDied paid the reward each time. I added guards in three places. TakeDamage now returns early when IsDead. Die() returns early when IsDead, which also covers Kill(). HandleDied now pays only if alive.Remove(enemy) succeeds. ReachedEnd is raised only from Update, which already returns when the enemy is dead, so it needed no change. The project compiles with no errors. I haven&#x27;t playtested it, so the reward-once behaviour is untested.&quot;,
+ &quot;changed_files&quot;: [
+  &quot;Assets/Scripts/Enemies/Enemy.cs&quot;,
+  &quot;Assets/Scripts/Enemies/WaveSpawner.cs&quot;
+ ],
+ &quot;compiles&quot;: true
+}
+
+Verify the task.</pre></details></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>50s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>unity.show_changes</b></code> <span style='color:#6b7280'></span> · 8s</div><details><summary>input / output (1620 chars)</summary><pre>{}</pre><pre>{&quot;result&quot;:&quot; Assets/Scripts/Enemies/Enemy.cs       | 3 ++-\n Assets/Scripts/Enemies/WaveSpawner.cs | 2 +-\n 2 files changed, 3 insertions(+), 2 deletions(-)\n\ndiff --git a/Assets/Scripts/Enemies/Enemy.cs b/Assets/Scripts/Enemies/Enemy.cs\nindex 6a3aace..254d936 100644\n--- a/Assets/Scripts/Enemies/Enemy.cs\n+++ b/Assets/Scripts/Enemies/Enemy.cs\n@@ -178,7 +178,7 @@ public class Enemy : MonoBehaviour\n \n     public void TakeDamage(float amount)\n     {\n-        if (Cheats.EnemiesImmortal) return;\n+        if (IsDead || Cheats.EnemiesImmortal) return;\n         Health -= amount;\n         if (Health &lt;= 0f) Die();\n     }\n@@ -191,6 +191,7 @@ public class Enemy : MonoBehaviour\n \n     private void Die()\n     {\n+        if (IsDead) return;\n         IsDead = true;\n         GameAudio.Play(damageToBase &gt; 1 ? Sfx.BigEnemyDie : Sfx.EnemyDie, AimPoint); // big ones (Tank) — with an explosion\n         Died?.Invoke(this);\ndiff --git a/Assets/Scripts/Enemies/WaveSpawner.cs b/Assets/Scripts/Enemies/WaveSpawner.cs\nindex 1a7b140..6738770 100644\n--- a/Assets/Scripts/Enemies/WaveSpawner.cs\n+++ b/Assets/Scripts/Enemies/WaveSpawner.cs\n@@ -121,7 +121,7 @@ public class WaveSpawner : MonoBehaviour\n \n     private void HandleDied(Enemy enemy)\n     {\n-        alive.Remove(enemy);\n+        if (!alive.Remove(enemy)) return;\n         if (placer != null) placer.AddGold(enemy.Reward);\n     }\n \n\nGAME DATA CHANGES since the task started (scene, prefabs, materials; everything else is unchanged):\n  (none)\n(.prefab/.unity line counts above include Unity re-serialisation noise; trust the data changes.)&quot;}</pre></details></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>50s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>unity.compile_and_read_game_data</b></code> <span style='color:#6b7280'></span> · 8s</div><details><summary>input / output (4015 chars)</summary><pre>{}</pre><pre>{&quot;result&quot;:&quot;{\n \&quot;ok\&quot;: true,\n \&quot;compile_errors\&quot;: [],\n \&quot;data\&quot;: {\n  \&quot;scene\&quot;: \&quot;Assets/Scenes/TowerPlacement.unity\&quot;,\n  \&quot;TowerPlacer\&quot;: {\n   \&quot;gridOrigin\&quot;: [\n    -30,\n    0,\n    -20\n   ],\n   \&quot;gridSize\&quot;: [\n    12,\n    8\n   ],\n   \&quot;cellSize\&quot;: 5,\n   \&quot;markerMaterial\&quot;: \&quot;Assets/Scripts/TowerPlacement/CellMarker.mat\&quot;,\n   \&quot;towers\&quot;: [\n    {\n     \&quot;name\&quot;: \&quot;Base LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/BaseLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 50\n    },\n    {\n     \&quot;name\&quot;: \&quot;Base LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/BaseLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 100\n    },\n    {\n     \&quot;name\&quot;: \&quot;Fire LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/FireTowerLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 75\n    },\n    {\n     \&quot;name\&quot;: \&quot;Fire LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/FireTowerLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 150\n    },\n    {\n     \&quot;name\&quot;: \&quot;Ice LV1\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/IceTowerLV1.prefab\&quot;,\n     \&quot;cost\&quot;: 75\n    },\n    {\n     \&quot;name\&quot;: \&quot;Ice LV2\&quot;,\n     \&quot;prefab\&quot;: \&quot;Assets/BugPack/IceTowerLV2.prefab\&quot;,\n     \&quot;cost\&quot;: 150\n    }\n   ],\n   \&quot;footprint\&quot;: 0.85,\n   \&quot;sellRefund\&quot;: 0.5,\n   \&quot;gold\&quot;: 300\n  },\n  \&quot;WaveSpawner\&quot;: {\n   \&quot;path\&quot;: \&quot;scene:EnemyPath\&quot;,\n   \&quot;placer\&quot;: \&quot;scene:TowerPlacer\&quot;,\n   \&quot;waves\&quot;: [\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1.4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 10,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 3,\n       \&quot;interval\&quot;: 2,\n       \&quot;delay\&quot;: 5,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 8,\n       \&quot;interval\&quot;: 1.4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 12,\n       \&quot;interval\&quot;: 0.7,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 1,\n       \&quot;interval\&quot;: 1,\n       \&quot;delay\&quot;: 7,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 8,\n       \&quot;interval\&quot;: 1.2,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.1\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 2,\n       \&quot;interval\&quot;: 4,\n       \&quot;delay\&quot;: 4,\n       \&quot;healthMultiplier\&quot;: 1\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Private.prefab\&quot;,\n       \&quot;count\&quot;: 16,\n       \&quot;interval\&quot;: 0.5,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.25\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 6,\n       \&quot;interval\&quot;: 1.2,\n       \&quot;delay\&quot;: 6,\n       \&quot;healthMultiplier\&quot;: 1.25\n      }\n     ]\n    },\n    {\n     \&quot;groups\&quot;: [\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Tank.prefab\&quot;,\n       \&quot;count\&quot;: 3,\n       \&quot;interval\&quot;: 4,\n       \&quot;delay\&quot;: 0,\n       \&quot;healthMultiplier\&quot;: 1.3\n      },\n      {\n       \&quot;prefab\&quot;: \&quot;Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\&quot;,\n       \&quot;count\&quot;: 10,\n       \&quot;interv…(+35778 chars)</pre></details></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>60s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>Grep</b></code> <span style='color:#6b7280'>Died|IsDead|AddGold|Kill\(</span> · 0s</div><details><summary>input / output (1936 chars)</summary><pre>{
+ &quot;pattern&quot;: &quot;Died|IsDead|AddGold|Kill\\(&quot;,
+ &quot;path&quot;: &quot;workspace/TowerDefence/Assets/Scripts&quot;,
+ &quot;output_mode&quot;: &quot;content&quot;
+}</pre><pre>Assets/Scripts/Enemies/Enemy.cs:23:    public event Action&lt;Enemy&gt; Died;
+Assets/Scripts/Enemies/Enemy.cs:34:    public bool IsDead { get; private set; }
+Assets/Scripts/Enemies/Enemy.cs:91:        if (IsDead) return;
+Assets/Scripts/Enemies/Enemy.cs:127:        if (IsDead || path == null) return;
+Assets/Scripts/Enemies/Enemy.cs:181:        if (IsDead || Cheats.EnemiesImmortal) return;
+Assets/Scripts/Enemies/Enemy.cs:187:    public void Kill()
+Assets/Scripts/Enemies/Enemy.cs:189:        if (!IsDead) Die();
+Assets/Scripts/Enemies/Enemy.cs:194:        if (IsDead) return;
+Assets/Scripts/Enemies/Enemy.cs:195:        IsDead = true;
+Assets/Scripts/Enemies/Enemy.cs:197:        Died?.Invoke(this);
+Assets/Scripts/Enemies/WaveSpawner.cs:117:        enemy.Died += HandleDied;
+Assets/Scripts/Enemies/WaveSpawner.cs:122:    private void HandleDied(Enemy enemy)
+Assets/Scripts/Enemies/WaveSpawner.cs:125:        if (placer != null) placer.AddGold(enemy.Reward);
+Assets/Scripts/Game/GameControls.cs:103:            enemy.Kill();
+Assets/Scripts/Game/GameControls.cs:319:        if (UiStyle.Clicked(&quot;+500 gold&quot;, UiStyle.Button, GUILayout.Height(30f))) placer.AddGold(500);
+Assets/Scripts/TowerPlacement/TowerPlacer.cs:41:    public void AddGold(int amount) =&gt; gold += amount;
+Assets/Scripts/Towers/Projectile.cs:129:        if (target != null &amp;&amp; !target.IsDead)
+Assets/Scripts/Towers/Projectile.cs:153:                if (!enemy.IsDead &amp;&amp; d.x * d.x + d.z * d.z &lt;= r2) hits.Add(enemy);
+Assets/Scripts/Towers/Projectile.cs:158:        else if (target != null &amp;&amp; !target.IsDead)
+Assets/Scripts/Towers/Tower.cs:174:            Enemy target = pendingTarget != null &amp;&amp; !pendingTarget.IsDead &amp;&amp; InRange(pendingTarget)
+Assets/Scripts/Towers/Tower.cs:199:        if (aimTarget != null &amp;&amp; !aimTarget.IsDead)
+Assets/Scripts/Towers/Tower.cs:327:            if (enemy.IsDead) continue;
+Assets/Scripts/UI/HealthBars.cs:22:            if (enemy.IsDead) continue;</pre></details></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>60s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>unity.playtest</b></code> <span style='color:#6b7280'></span> · 62s</div><details><summary>input / output (2388 chars)</summary><pre>{}</pre><pre>{&quot;result&quot;:&quot;{\n \&quot;outcome\&quot;: \&quot;victory\&quot;,\n \&quot;game_time\&quot;: 237,\n \&quot;real_seconds\&quot;: 40,\n \&quot;wave_reached\&quot;: 8,\n \&quot;wave_count\&quot;: 8,\n \&quot;lives_left\&quot;: 20,\n \&quot;gold_left\&quot;: 111,\n \&quot;bot_skill\&quot;: 1,\n \&quot;towers_placed_by_bot\&quot;: 22,\n \&quot;kills\&quot;: 103,\n \&quot;leaks\&quot;: 0,\n \&quot;spawned\&quot;: {\n  \&quot;Enemy_Private\&quot;: 62,\n  \&quot;Enemy_Sergeant\&quot;: 35,\n  \&quot;Enemy_Tank\&quot;: 6\n },\n \&quot;errors\&quot;: [],\n \&quot;events\&quot;: [\n  \&quot;t=0 bot placed tower #0 at (0, 3), gold left 250\&quot;,\n  \&quot;t=1 bot placed tower #2 at (0, 5), gold left 175\&quot;,\n  \&quot;t=1 bot placed tower #4 at (1, 3), gold left 100\&quot;,\n  \&quot;t=2 bot placed tower #0 at (1, 5), gold left 50\&quot;,\n  \&quot;t=15 wave 1 started, lives 20, gold 50\&quot;,\n  \&quot;t=31 bot placed tower #2 at (2, 1), gold left 7\&quot;,\n  \&quot;t=33 wave 2 started, lives 20, gold 23\&quot;,\n  \&quot;t=51 bot placed tower #4 at (2, 2), gold left 4\&quot;,\n  \&quot;t=54 wave 3 started, lives 20, gold 28\&quot;,\n  \&quot;t=68 bot placed tower #0 at (2, 3), gold left 2\&quot;,\n  \&quot;t=79 wave 4 started, lives 20, gold 71\&quot;,\n  \&quot;t=94 bot placed tower #2 at (2, 5), gold left 11\&quot;,\n  \&quot;t=103 bot placed tower #4 at (3, 0), gold left 11\&quot;,\n  \&quot;t=106 wave 5 started, lives 20, gold 41\&quot;,\n  \&quot;t=119 bot placed tower #0 at (3, 5), gold left 7\&quot;,\n  \&quot;t=127 bot placed tower #2 at (4, 0), gold left 4\&quot;,\n  \&quot;t=135 wave 6 started, lives 20, gold 52\&quot;,\n  \&quot;t=152 bot placed tower #4 at (4, 2), gold left 7\&quot;,\n  \&quot;t=157 bot placed tower #0 at (4, 3), gold left 2\&quot;,\n  \&quot;t=164 bot placed tower #2 at (4, 4), gold left 12\&quot;,\n  \&quot;t=168 wave 7 started, lives 20, gold 52\&quot;,\n  \&quot;t=182 bot placed tower #4 at (5, 0), gold left 1\&quot;,\n  \&quot;t=187 bot placed tower #0 at (5, 2), gold left 7\&quot;,\n  \&quot;t=194 bot placed tower #2 at (6, 0), gold left 10\&quot;,\n  \&quot;t=199 wave 8 started, lives 20, gold 70\&quot;,\n  \&quot;t=216 bot placed tower #4 at (6, 2), gold left 10\&quot;,\n  \&quot;t=223 bot placed tower #0 at (7, 0), gold left 13\&quot;,\n  \&quot;t=227 bot placed tower #2 at (7, 2), gold left 0\&quot;,\n  \&quot;t=229 bot placed tower #4 at (7, 3), gold left 11\&quot;,\n  \&quot;t=232 bot placed tower #0 at (7, 4), gold left 16\&quot;,\n  \&quot;t=237 victory, lives 20\&quot;\n ],\n \&quot;screenshots\&quot;: [\n  \&quot;workspace/out/probe-1797727360989/t20.png\&quot;,\n  \&quot;workspace/out/probe-1797727360989/t90.png\&quot;,\n  \&quot;workspace/out/probe-1797727360989/final.png\&quot;\n ],\n \&quot;ok\&quot;: true,\n \&quot;real_seconds_total\&quot;: 44.2\n}&quot;}</pre></details><img class=shot src='shots/probe-1797727360989-t20.jpg'><img class=shot src='shots/probe-1797727360989-t90.jpg'><img class=shot src='shots/probe-1797727360989-final.jpg'></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>124s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>Read</b></code> <span style='color:#6b7280'>workspace/out/probe-1797727360989/t90.png</span> · 0s</div><details><summary>input / output (7 chars)</summary><pre>{
+ &quot;file_path&quot;: &quot;workspace/out/probe-1797727360989/t90.png&quot;
+}</pre><pre>&lt;image&gt;</pre></details></div><div class='ev' style='border-left-color:#e07a1f'><div class=h><span class=t>128s</span><span class=tag style='background:#e07a1f'>qa</span><code><b>StructuredOutput</b></code> <span style='color:#6b7280'>{&quot;passed&quot;: true, &quot;checks&quot;: [{&quot;check&quot;: &quot;Compiles&quot;, &quot;passed&quot;: true, &quot;evidence&quot;: &quot;compile_and_read_game_data retu</span> · 0s</div><details><summary>input / output (39 chars)</summary><pre>{
+ &quot;passed&quot;: true,
+ &quot;checks&quot;: [
+  {
+   &quot;check&quot;: &quot;Compiles&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;compile_and_read_game_data returned no compile errors&quot;
+  },
+  {
+   &quot;check&quot;: &quot;TakeDamage and Die return early when IsDead&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;The diff shows `if (IsDead || Cheats.EnemiesImmortal) return;` in TakeDamage and `if (IsDead) return;` at the top of Die().&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Died raised at most once&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;IsDead is set before Died is invoked. Later TakeDamage calls and Die() return early. HandleDied also pays only if alive.Remove succeeds.&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Playtest: reward paid once, no errors&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;Victory. 103 kills against 103 enemies spawned (62+35+6). The errors list is empty. A screenshot at t=90 shows the game running normally. I did not measure gold per kill directly.&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Kill() pays once&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;Kill() calls Die() only when not dead, and Die() has its own IsDead guard. The kill-all call in GameControls.cs:103 goes through Kill().&quot;
+  },
+  {
+   &quot;check&quot;: &quot;No unrelated changes&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;show_changes lists only Enemy.cs (3 lines) and WaveSpawner.cs (1 line), with no game data changes.&quot;
+  }
+ ],
+ &quot;problems&quot;: [],
+ &quot;redo_art&quot;: false
+}</pre><pre>Structured output provided successfully</pre></details></div><div class='ev big' style='border-left-color:#e07a1f'><div class=h><span class=t>128s</span><span class=tag style='background:#e07a1f'>qa</span><b>agent_end</b> <span class=ok>ok</span> · 79s · $0.132 · 7 turns · 6 tools</div><details open><summary>structured output</summary><pre>{
+ &quot;passed&quot;: true,
+ &quot;checks&quot;: [
+  {
+   &quot;check&quot;: &quot;Compiles&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;compile_and_read_game_data returned no compile errors&quot;
+  },
+  {
+   &quot;check&quot;: &quot;TakeDamage and Die return early when IsDead&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;The diff shows `if (IsDead || Cheats.EnemiesImmortal) return;` in TakeDamage and `if (IsDead) return;` at the top of Die().&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Died raised at most once&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;IsDead is set before Died is invoked. Later TakeDamage calls and Die() return early. HandleDied also pays only if alive.Remove succeeds.&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Playtest: reward paid once, no errors&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;Victory. 103 kills against 103 enemies spawned (62+35+6). The errors list is empty. A screenshot at t=90 shows the game running normally. I did not measure gold per kill directly.&quot;
+  },
+  {
+   &quot;check&quot;: &quot;Kill() pays once&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;Kill() calls Die() only when not dead, and Die() has its own IsDead guard. The kill-all call in GameControls.cs:103 goes through Kill().&quot;
+  },
+  {
+   &quot;check&quot;: &quot;No unrelated changes&quot;,
+   &quot;passed&quot;: true,
+   &quot;evidence&quot;: &quot;show_changes lists only Enemy.cs (3 lines) and WaveSpawner.cs (1 line), with no game data changes.&quot;
+  }
+ ],
+ &quot;problems&quot;: [],
+ &quot;redo_art&quot;: false
+}</pre></details></div><div class='ev big' style='border-left-color:#e07a1f'><div class=h><span class=t>128s</span><span class=tag style='background:#e07a1f'>qa</span><b>verdict</b> <span class=ok>PASSED</span></div><table><tr><td>✅</td><td>Compiles</td><td>compile_and_read_game_data returned no compile errors</td></tr><tr><td>✅</td><td>TakeDamage and Die return early when IsDead</td><td>The diff shows `if (IsDead || Cheats.EnemiesImmortal) return;` in TakeDamage and `if (IsDead) return;` at the top of Die().</td></tr><tr><td>✅</td><td>Died raised at most once</td><td>IsDead is set before Died is invoked. Later TakeDamage calls and Die() return early. HandleDied also pays only if alive.Remove succeeds.</td></tr><tr><td>✅</td><td>Playtest: reward paid once, no errors</td><td>Victory. 103 kills against 103 enemies spawned (62+35+6). The errors list is empty. A screenshot at t=90 shows the game running normally. I did not measure gold per kill directly.</td></tr><tr><td>✅</td><td>Kill() pays once</td><td>Kill() calls Die() only when not dead, and Die() has its own IsDead guard. The kill-all call in GameControls.cs:103 goes through Kill().</td></tr><tr><td>✅</td><td>No unrelated changes</td><td>show_changes lists only Enemy.cs (3 lines) and WaveSpawner.cs (1 line), with no game data changes.</td></tr></table></div><div class='ev big' style='border-left-color:#888'><div class=h><span class=t>128s</span><span class=tag style='background:#888'>orchestrator</span><b>checkpoint</b></div><pre>{
+ &quot;commit&quot;: &quot;ebd8f11f5d56e5193a4ff3d14cc664b22b7f3abe&quot;,
+ &quot;label&quot;: &quot;task accepted&quot;
+}</pre></div><div class='ev big' style='border-left-color:#888'><div class=h><span class=t>128s</span><span class=tag style='background:#888'>orchestrator</span><b>task_end</b></div><pre>{
+ &quot;success&quot;: true,
+ &quot;attempts&quot;: 1,
+ &quot;cost_usd&quot;: 0.3016,
+ &quot;seconds&quot;: 117.4
+}</pre></div><div class='ev big' style='border-left-color:#888'><div class=h><span class=t>214s</span><span class=tag style='background:#888'>orchestrator</span><b>grade</b> <span class=ok>GRADER: PASS</span></div><table><tr><td>✅</td><td>compiles</td><td>[]</td></tr><tr><td>✅</td><td>hidden test: a kill pays once</td><td></td></tr><tr><td>✅</td><td>hidden test: normal damage still works</td><td></td></tr><tr><td>✅</td><td>game data unchanged</td><td></td></tr><tr><td>✅</td><td>playtest without errors</td><td>[]</td></tr></table></div></main>

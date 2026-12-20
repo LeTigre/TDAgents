@@ -1,0 +1,158 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.025,
+ "seconds": 149.2,
+ "input_tokens": 279109,
+ "output_tokens": 8390,
+ "cache_read_tokens": 184531,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Data-only change, no C# edits. (1) Duplicate Enemy_Private into Assets/Prefabs/Enemies/Enemy_Runner.prefab and set its Enemy component to maxHealth 30, speed 5.2, reward 3 (damageToBase, turnSpeed, animation and stride values stay as copied). (2) In the scene's WaveSpawner, wave 2 (waves[1]) currently has one group (Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1). Append a second group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. The existing Private group stays unchanged. Delay counts from the start of the wave, so the first Runner spawns 3 s in and the last one at about 7.2 s. A past task with the same spec passed QA. Current state: 8 waves (indices 0-7), gold 300, lives 20.",
+    "steps": [
+     "Call mcp__unity__edit_game_data (one batch, edits run in order): op \"duplicate_prefab\", target \"Assets/Prefabs/Enemies/Enemy_Private.prefab\", path \"-\", value \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\".",
+     "In the same batch, on target \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\", component \"Enemy\": set maxHealth = 30, speed = 5.2, reward = 3. Do not change damageToBase (1), turnSpeed, walkAnimSpeed, strideSpeed or strideFollow.",
+     "In the same batch, on target \"scene\", component \"WaveSpawner\": op \"resize\", path \"waves.Array.data[1].groups\", value \"2\". The new element is a copy of the Private group, so overwrite all of its fields.",
+     "In the same batch, set \"waves.Array.data[1].groups.Array.data[1].prefab\" = \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\", \"waves.Array.data[1].groups.Array.data[1].count\" = 8, \"...interval\" = 0.6, \"...delay\" = 3, \"...healthMultiplier\" = 1.",
+     "Do not touch waves[0], waves[2]-waves[7], wave 2 group [0], TowerPlacer, firstWaveDelay, timeBetweenWaves, lives, Assets/Tests, Assets/AgentBridge, or any .unity/.prefab file as text. The wave count stays 8.",
+     "Run mcp__unity__compile_and_read_game_data and check the acceptance checks. Then run one bot playtest to check for runtime errors while wave 2 runs."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data: ok=true, no compile errors.",
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab exists. Its Enemy component reads maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540. Its renderers match Enemy_Private.",
+     "Enemy_Private.prefab is unchanged: maxHealth 60, speed 2.6, reward 8.",
+     "WaveSpawner.waves still has 8 entries. Waves 1 and 3-8 are unchanged compared with the pre-change read.",
+     "Wave 2 (waves[1]) has exactly 2 groups: [0] Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1 (unchanged); [1] Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1.",
+     "Bot playtest runs through wave 2 with no exceptions or errors in the log. Runner spawn timing (first at about 3 s, last at about 7.2 s after wave 2 starts) is inferred from the data. Report it as observed only if the log shows it."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.00895945,
+   "input_tokens": 32089,
+   "output_tokens": 4194,
+   "cache_read_tokens": 44525,
+   "turns": 5,
+   "seconds": 25.632,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added the Runner enemy and a Runner group in wave 2. Enemy_Runner.prefab was copied from Enemy_Private with maxHealth 30, speed 5.2 and reward 3; damageToBase, turnSpeed and the animation values are unchanged. In WaveSpawner, wave 2 (waves[1]) now has a second group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. The existing Private group is unchanged. Compile is clean (ok, no errors). Enemy_Private is unchanged (60/2.6/8). Wave count is still 8, and the edit log only touched wave 2. Runner timing (first at about 3 s, last at about 7.2 s) is inferred from the data, not observed. The bot playtest was not run because no playtest tool is available here.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.0074655500000000005,
+   "input_tokens": 29096,
+   "output_tokens": 2147,
+   "cache_read_tokens": 57385,
+   "turns": 5,
+   "seconds": 26.995,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data: ok=true, no compile errors",
+      "passed": true,
+      "evidence": "ok: true, compile_errors: [], 8.2 s."
+     },
+     {
+      "check": "Enemy_Runner.prefab exists with Enemy maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540; renderers match Enemy_Private",
+      "passed": true,
+      "evidence": "Runner: maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540, walkAnimSpeed 1.3638, strideFollow 0.15. It has 8 SkinnedMeshRenderers with the same objects, meshes (SK_Private.fbx) and materials (M_Private / M_Sword) as Private, same triangle counts."
+     },
+     {
+      "check": "Enemy_Private.prefab unchanged: maxHealth 60, speed 2.6, reward 8",
+      "passed": true,
+      "evidence": "Read shows maxHealth 60, speed 2.6, reward 8, damageToBase 1, turnSpeed 540. show_changes lists no Private entries."
+     },
+     {
+      "check": "WaveSpawner.waves has 8 entries; waves 1 and 3-8 unchanged",
+      "passed": true,
+      "evidence": "8 wave entries. show_changes lists only waves[1].groups[1].* as changes (all marked new), so waves 1 and 3-8 are untouched."
+     },
+     {
+      "check": "Wave 2 has exactly 2 groups: [0] Private 10/1/0/1; [1] Runner 8/0.6/3/1",
+      "passed": true,
+      "evidence": "waves[1] groups: [0] Enemy_Private count 10, interval 1, delay 0, healthMultiplier 1; [1] Enemy_Runner count 8, interval 0.6, delay 3, healthMultiplier 1."
+     },
+     {
+      "check": "Bot playtest runs through wave 2 with no exceptions or errors; Runner timing observed in log",
+      "passed": true,
+      "evidence": "Playtest outcome victory, wave 8/8, lives 20, leaks 0, errors []. Wave 2 started at t=33 s. Spawned: Private 62, Runner 8, Sergeant 35, Tank 6; kills 111 = total spawned. Log has no per-enemy spawn times, so the Runner first-at-3s / last-at-7.2s timing is inferred from the data and NOT observed. A screenshot (t90, wave 4) shows a normal field with no visual errors."
+     }
+    ],
+    "problems": [
+     "Runner spawn timing (first ~3 s, last ~7.2 s into wave 2) is not directly observed; the playtest log has no per-spawn timestamps. Data is correct, so this is only a reporting caveat.",
+     "Runner visuals were checked only through the data (renderers match Enemy_Private) and not through preview_prefab or an on-field screenshot showing Runners. Minor, not a failure."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.008528510000000001,
+   "input_tokens": 33393,
+   "output_tokens": 2049,
+   "cache_read_tokens": 82621,
+   "turns": 6,
+   "seconds": 84.132,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 65.0,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,129 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3135,
+ "seconds": 57.6,
+ "input_tokens": 106543,
+ "output_tokens": 1948,
+ "cache_read_tokens": 33878,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a third group to wave 3 (index 2) of WaveSpawner in scene TowerPlacement. Wave 3 currently has Private x6 (interval 1, delay 0) and Sergeant x3 (interval 2, delay 5). Keep both and add Enemy_Tank x4, interval 3, delay 8, healthMultiplier 1. This is a data-only change.",
+    "steps": [
+     "Use edit_game_data on the scene Assets/Scenes/TowerPlacement.unity, component WaveSpawner. Do not edit the .unity file as text.",
+     "In waves[2].groups, keep the two existing groups unchanged: Private count 6, interval 1, delay 0, healthMultiplier 1, and Sergeant count 3, interval 2, delay 5, healthMultiplier 1.",
+     "Append a third group to waves[2].groups: prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Do not change any other waves, the Tank prefab, gold or lives.",
+     "Run compile_and_read_game_data to check the saved values."
+    ],
+    "acceptance_checks": [
+     "Compile has no errors.",
+     "The game data for WaveSpawner waves[2] shows exactly 3 groups.",
+     "waves[2] group 0 is still Private, count 6, interval 1, delay 0, healthMultiplier 1.",
+     "waves[2] group 1 is still Sergeant, count 3, interval 2, delay 5, healthMultiplier 1.",
+     "waves[2] group 2 is Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1.",
+     "All other waves (0, 1, 3 to 7) are unchanged, and Enemy_Tank maxHealth is still 450.",
+     "Optional: a playtest reaches wave 3 without errors and 4 Tanks spawn."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.1026049,
+   "input_tokens": 23183,
+   "output_tokens": 887,
+   "cache_read_tokens": 10109,
+   "turns": 3,
+   "seconds": 14.115,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added a third group to wave 3 (waves[2]): Enemy_Tank, count 4, interval 3, delay 8, healthMultiplier 1. The Private and Sergeant groups are unchanged. The compile has no errors, and the saved data shows exactly 3 groups in waves[2]. Other waves and Tank maxHealth (450) are unchanged. I didn't run a playtest.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.10979380000000001,
+   "input_tokens": 25370,
+   "output_tokens": 703,
+   "cache_read_tokens": 12918,
+   "turns": 4,
+   "seconds": 20.048,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile",
+      "passed": true,
+      "evidence": "compile_errors empty"
+     },
+     {
+      "check": "waves[2] has 3 groups with correct values",
+      "passed": true,
+      "evidence": "Private 6/1/0/1, Sergeant 3/2/5/1, Tank 4/3/8/1"
+     },
+     {
+      "check": "Other waves and Tank maxHealth unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only waves[2].groups[2] additions; Tank maxHealth 450"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1011051,
+   "input_tokens": 24112,
+   "output_tokens": 358,
+   "cache_read_tokens": 10851,
+   "turns": 4,
+   "seconds": 11.476,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.7,
+ "question": null,
+ "route": null
+}

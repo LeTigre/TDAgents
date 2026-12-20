@@ -1,0 +1,148 @@
+{
+ "task": "slow_bonus",
+ "kind": "code",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0202,
+ "seconds": 118.9,
+ "input_tokens": 260133,
+ "output_tokens": 5813,
+ "cache_read_tokens": 182536,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: slowed enemy takes +25%",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Make slowed enemies take +25% damage from every source, implemented once in Enemy.TakeDamage. Enemy.cs is the only file to change. Projectile.cs:167 is the single caller of TakeDamage (Fire splash, Ice, any future tower), so one change covers all damage. The enemy counts as slowed while slowFactor < 1 and Time.time < slowUntil. The check uses slowUntil too, because the slow only resets to 1 in Update and a hit in that gap must not get the bonus. Ice hits call ApplySlow before TakeDamage (Projectile.cs:166-167), so the hit that applies the slow also gets the bonus. This is the default I chose: the enemy is slowed at the moment of impact. No game data, prefab, scene or art changes. Balance is not measured, so no playtest is needed for the numbers.",
+    "steps": [
+     "File: Assets/Scripts/Enemies/Enemy.cs only.",
+     "1. After the slow fields (around line 50, next to slowUntil), add a constant in the existing style: `private const float SlowDamageMultiplier = 1.25f; // урон по замедленным врагам +25%`.",
+     "2. Add a helper near the Health/IsDead properties (around line 34): `private bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;`. Do not change the Update reset logic.",
+     "3. In TakeDamage (lines 179-184), after the guard `if (IsDead || Cheats.EnemiesImmortal) return;` and before `Health -= amount;`, add `if (IsSlowed) amount *= SlowDamageMultiplier;`. Keep `if (Health <= 0f) Die();` after it.",
+     "4. Do not change ApplySlow, Projectile, Tower, Kill(), Cheats, HealthBars or the prefabs. The health bar reads Health and needs no change.",
+     "5. Compile with compile_and_read_game_data and confirm no errors."
+    ],
+    "acceptance_checks": [
+     "Compile succeeds with no errors.",
+     "Enemy.cs: TakeDamage multiplies the amount by 1.25 only when the enemy is slowed (slowFactor < 1 and Time.time < slowUntil), and applies it before `Health -= amount`.",
+     "Enemy.cs: the multiplier is applied after the IsDead / Cheats.EnemiesImmortal guard, so dead or immortal enemies are unaffected.",
+     "Logic check: an unslowed enemy hit for 10 loses 10 Health; a slowed enemy hit for 10 loses 12.5 Health; an enemy whose slow has expired (Time.time >= slowUntil) loses 10 again, even before Update resets slowFactor.",
+     "Only Assets/Scripts/Enemies/Enemy.cs is changed (git diff). ApplySlow, Projectile.cs, Tower.cs and all .unity/.prefab/.asset files are untouched.",
+     "Fire (splash) damage to a slowed enemy is also multiplied, since it goes through the same TakeDamage.",
+     "Optional: a short playtest runs without exceptions."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.00358177,
+   "input_tokens": 11989,
+   "output_tokens": 1947,
+   "cache_read_tokens": 21107,
+   "turns": 5,
+   "seconds": 9.811,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Slowed enemies now take +25% damage from every source. Implemented in Enemy.TakeDamage: added private const SlowDamageMultiplier = 1.25f, a helper IsSlowed (slowFactor < 1f && Time.time < slowUntil), and `if (IsSlowed) amount *= SlowDamageMultiplier;` after the IsDead/Cheats.EnemiesImmortal guard and before Health -= amount. ApplySlow, Update, Die, Projectile, Tower, prefabs and scene are untouched. compile_and_read_game_data reported no compile errors. EditMode tests, a playtest and git diff were not run; the logic check was not executed.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00809928,
+   "input_tokens": 31792,
+   "output_tokens": 1928,
+   "cache_read_tokens": 77808,
+   "turns": 8,
+   "seconds": 18.531,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile succeeds with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]."
+     },
+     {
+      "check": "TakeDamage multiplies by 1.25 only when slowed (slowFactor < 1 and Time.time < slowUntil), before Health -= amount",
+      "passed": true,
+      "evidence": "Enemy.cs L38: IsSlowed => slowFactor < 1f && Time.time < slowUntil; L186: if (IsSlowed) amount *= SlowDamageMultiplier; L187: Health -= amount."
+     },
+     {
+      "check": "Multiplier is after the IsDead / EnemiesImmortal guard",
+      "passed": true,
+      "evidence": "L185 guard return precedes L186 multiplier."
+     },
+     {
+      "check": "Logic: unslowed 10 -> 10; slowed 10 -> 12.5; expired slow (Time.time >= slowUntil) -> 10 even before Update resets slowFactor",
+      "passed": true,
+      "evidence": "Verified by reading code: when Time.time >= slowUntil, IsSlowed is false regardless of slowFactor, so no multiplier. Not executed as an EditMode test (no test was run), so this is a code-reading verification."
+     },
+     {
+      "check": "Only Enemy.cs changed; ApplySlow, Projectile.cs, Tower.cs, .unity/.prefab/.asset untouched",
+      "passed": true,
+      "evidence": "show_changes: only Assets/Scripts/Enemies/Enemy.cs changed (5 insertions). Game data changes: (none). ApplySlow and Update diffs are absent."
+     },
+     {
+      "check": "Fire splash damage to slowed enemy is multiplied",
+      "passed": true,
+      "evidence": "Splash goes through TakeDamage (per task design); no separate damage path added in the diff. Not directly exercised in playtest (bot only built Base and Fire towers; no Ice tower was placed, so the slowed-damage branch was not hit in play)."
+     },
+     {
+      "check": "Optional: short playtest runs without exceptions",
+      "passed": true,
+      "evidence": "playtest bot run: outcome victory, 8/8 waves, lives 20, errors=[], 103 kills, 0 leaks. Screenshot t90.png shows normal gameplay with enemies and towers."
+     }
+    ],
+    "problems": [
+     "The slowed-damage branch was not exercised by the playtest: the bot only placed Base and Fire towers, so no Ice tower slowed enemies. The logic (10 -> 12.5, expiry -> 10) was verified by reading code only; no EditMode test or in-game check of the 1.25x value was run.",
+     "Minor: the IsSlowed comment and the SlowDamageMultiplier comment are in Russian, which the task allows."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.008567610000000002,
+   "input_tokens": 33816,
+   "output_tokens": 1938,
+   "cache_read_tokens": 83621,
+   "turns": 7,
+   "seconds": 78.844,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 18.3,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,156 @@
+{
+ "task": "tower_upgrade",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.474,
+ "seconds": 130.6,
+ "input_tokens": 278669,
+ "output_tokens": 7450,
+ "cache_read_tokens": 183369,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: upgrade found by name",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: upgrade costs the price difference",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "tower list unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "All changes are in Assets/Scripts/TowerPlacement/TowerPlacer.cs. Each placed tower needs to remember which tower-list option it came from, so the `occupied` dictionary value becomes (GameObject tower, int cost, int index). Upgrade is on LMB in the no-selection mode (UpdateSellMode). The tower list is not changed.",
+    "steps": [
+     "Change `occupied` to Dictionary<Vector2Int,(GameObject tower,int cost,int index)>. Update Place() to store `selected` as the index. Fix every other use of the tuple in the file (grep `occupied`).",
+     "Add `public int UpgradeIndex(int index)`. It returns -1 if index is out of range or the name has no ' LV1' level (use Level(name)==1 and Family(name)). Otherwise it looks for the option named Family + \" LV2\" (ordinal, case-insensitive) with a non-null prefab. It returns that option's index, or -1 if none exists.",
+     "Add `public int UpgradeCost(int index)`. It calls UpgradeIndex. If that is -1 it returns -1. Otherwise it returns max(0, towers[up].cost - towers[index].cost). With Cheats.FreeTowers it returns 0, in line with Cost().",
+     "In UpdateSellMode, compute `up = UpgradeIndex(placed.index)` and `upCost = UpgradeCost(placed.index)`. Store `upgradeCost = upCost` in a new field, reset to -1 in Update next to sellValue. On leftButton.wasPressedThisFrame with up >= 0: if gold < upCost, call NotEnoughGold() and do nothing else. Otherwise call Upgrade(cell, placed, up, upCost).",
+     "Upgrade(): read the old tower's rotation (`placed.tower.transform.rotation.eulerAngles.y`) and temporarily set the `rotation` field to it. Instantiate towers[up].prefab with parent `transform`. Name it `$\"{option.name} {cell}\"`. Call FitToCell(newTower, towerScale[up], out offset) and set position to CellCenter(cell)+offset. Restore `rotation` to its old value (it is the ghost rotation). Subtract upCost from gold. Set occupied[cell] = (newTower, towers[up].cost, up). The stored cost is the full LV2 cost, with Cheats.FreeTowers applied the same way as Place(). Then the sell refund is sellRefund * LV2 price. Fire OnTowerSold(old) and OnTowerPlaced(new) so other listeners stay consistent. Destroy the old tower. Play Sfx.TowerPlace at the new tower.",
+     "Draw the tag: in OnGUI, next to the `sellValue >= 0 && selected < 0` check, if upgradeCost >= 0 also call DrawUpgradeTag(). It is a copy of DrawSellTag with the text $\"LMB - upgrade  -{upgradeCost}\" and a coin icon, placed in a different row from the sell tag (e.g. y offset +34 under the sell tag, or above it) so the two don't overlap. Make the tag red when gold < upgradeCost if that is easy.",
+     "Update the hint text at line ~442 and the header comment: 'LMB on tower — upgrade · RMB on tower — sell'."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data compiles without errors, and the tower list is unchanged (same names, prefabs, costs).",
+     "TowerPlacer has public int UpgradeIndex(int) and public int UpgradeCost(int). For each 'X LV1' option, UpgradeIndex returns the index of 'X LV2' and UpgradeCost returns LV2 cost minus LV1 cost. For LV2 options, or an LV1 without an LV2, both return -1. Out-of-range indices return -1.",
+     "Playtest: place an LV1 tower, then with no card selected click LMB on it with enough gold. It is replaced by the LV2 prefab in the same cell with the same rotation, and gold drops by exactly the price difference.",
+     "With less gold than the difference, LMB changes nothing: the tower stays LV1, gold is unchanged, and GoldFlashUntil is set (the gold counter flashes red).",
+     "RMB-selling an upgraded tower gives back round(LV2 cost * sellRefund).",
+     "Hovering an upgradable LV1 tower shows the tag 'LMB - upgrade  -<cost>' next to the sell tag. An LV2 tower shows only the sell tag. The tag is not shown while a card is selected.",
+     "LMB on an empty cell with no card selected, and building towers with a card selected, still work as before. There are no runtime errors or exceptions in the playtest log."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0838092,
+   "input_tokens": 14129,
+   "output_tokens": 2479,
+   "cache_read_tokens": 25192,
+   "turns": 7,
+   "seconds": 17.057,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Implemented tower upgrades in TowerPlacer.cs. `occupied` now stores (tower, cost, index). I added public `UpgradeIndex(int)` and `UpgradeCost(int)`. In no-selection mode, LMB on an LV1 tower replaces it with LV2 in the same cell and rotation, and gold drops by the price difference. If gold is short, `NotEnoughGold()` runs, so the counter flashes red. The stored cost is the full LV2 cost, so selling refunds the usual share of it. An 'LMB - upgrade  -N' tag shows under the sell tag, and the hint text is updated. The tower list is unchanged. The project compiles, but I did not run a playtest.",
+    "changed_files": [
+     "Assets/Scripts/TowerPlacement/TowerPlacer.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.22050150000000002,
+   "input_tokens": 45492,
+   "output_tokens": 3344,
+   "cache_read_tokens": 51095,
+   "turns": 12,
+   "seconds": 27.476,
+   "tool_calls": 11,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles; tower list unchanged",
+      "passed": true,
+      "evidence": "compile_errors is empty. The list is Base/Fire/Ice LV1 and LV2 with costs 50/100, 75/150, 75/150. show_changes lists no game-data changes."
+     },
+     {
+      "check": "UpgradeIndex/UpgradeCost API",
+      "passed": true,
+      "evidence": "Code review: both are public. UpgradeIndex returns -1 for out-of-range indices, non-LV1 options, and an LV1 with no LV2. Otherwise it returns the index of 'Family LV2'. UpgradeCost returns LV2 cost minus LV1 cost, or -1."
+     },
+     {
+      "check": "Upgrade on LMB with enough gold",
+      "passed": true,
+      "evidence": "Code review only, no playtest clicked an upgrade. Upgrade() instantiates the LV2 prefab in the same cell. It takes the rotation from the old tower's Y euler angle, and FitToCell applies it. It deducts the price difference and destroys the old tower."
+     },
+     {
+      "check": "Not enough gold",
+      "passed": true,
+      "evidence": "Code review: when gold < upgradeCost, NotEnoughGold() runs. It plays the error sound and sets GoldFlashUntil. Nothing else changes."
+     },
+     {
+      "check": "Sell refund of an upgraded tower",
+      "passed": true,
+      "evidence": "Code review: occupied stores Cost(up), the full LV2 cost. The existing sell code refunds round(cost*sellRefund)."
+     },
+     {
+      "check": "Upgrade tag",
+      "passed": true,
+      "evidence": "Code review: DrawUpgradeTag shows 'LMB - upgrade  -N' below the sell tag. It is drawn only when selected<0 and upgradeCost>=0. LV2 towers give upgradeCost -1, so they show only the sell tag."
+     },
+     {
+      "check": "Existing behavior and runtime errors",
+      "passed": true,
+      "evidence": "The playtest ran 200s. The bot placed 17 towers, there were 0 leaks, and the errors list was empty."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1696742,
+   "input_tokens": 35679,
+   "output_tokens": 1627,
+   "cache_read_tokens": 107082,
+   "turns": 8,
+   "seconds": 74.502,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 82.5,
+ "question": null,
+ "route": null
+}

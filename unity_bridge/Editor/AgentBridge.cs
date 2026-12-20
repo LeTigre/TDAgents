@@ -264,6 +264,19 @@ public static partial class AgentBridge
                     PrefabUtility.UnloadPrefabContents(root);
                     continue;
                 }
+                if (op == "active")
+                {
+                    // target = prefab, comp = child object name, value = "true" | "false": turns the whole object on or off
+                    var root = PrefabUtility.LoadPrefabContents(target);
+                    var t = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.gameObject.name == comp)
+                            ?? throw new Exception($"no object {comp} in {target}");
+                    bool before = t.gameObject.activeSelf, on = value == "true" || value == "1";
+                    t.gameObject.SetActive(on);
+                    log.Add($"{target}: object {comp} active {before.ToString().ToLower()} -> {on.ToString().ToLower()}");
+                    PrefabUtility.SaveAsPrefabAsset(root, target);
+                    PrefabUtility.UnloadPrefabContents(root);
+                    continue;
+                }
                 if (op == "material")
                 {
                     // target = material asset, path = shader property (_BaseMap, _BaseColor, _Smoothness...), value = texture path / color / number

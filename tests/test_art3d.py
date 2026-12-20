@@ -82,3 +82,17 @@ def test_crystal_grader_fails_on_baseline_and_passes_on_reference():
     assert r["ok"], r
     passed, checks = Grader(b, task, base).run()
     assert passed, [c for c in checks if not c["passed"]]
+
+
+def test_active_op_hides_a_child_object():
+    """The QA can ask to turn whole child objects off; edit_game_data op "active" does it (found in the full eval:
+    Haiku's coder had no way to do this and the crystal_tower task failed three times)."""
+    b = FakeBackend()
+    base = b.compile_and_dump()["data"]
+    ice = "Assets/BugPack/IceTowerLV1.prefab"
+    obj = base["prefabs"][ice]["renderers"][0]["object"]
+    r = b.edit([{"target": ice, "component": obj, "path": "-", "op": "active", "value": "false"}])
+    assert r["ok"], r
+    after = b.compile_and_dump()["data"]["prefabs"][ice]["renderers"]
+    assert not any(x["enabled"] for x in after if x["object"] == obj)
+    assert not b.edit([{"target": ice, "component": "NoSuchObject", "path": "-", "op": "active", "value": "false"}])["ok"]

@@ -1,0 +1,257 @@
+{
+ "task": "longer_road",
+ "kind": "level",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.102,
+ "seconds": 192.7,
+ "input_tokens": 63373,
+ "output_tokens": 3429,
+ "cache_read_tokens": 47717,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "road in the field at least 50% longer",
+   "passed": true,
+   "detail": "170 vs 100"
+  },
+  {
+   "check": "at least 6 turns",
+   "passed": true,
+   "detail": 8
+  },
+  {
+   "check": "at least 60 buildable cells",
+   "passed": true,
+   "detail": 62
+  },
+  {
+   "check": "terrain paint follows the road",
+   "passed": true,
+   "detail": "[\"............\", \"....###.####\", \"....#.#.#...\", \"###.#.#.#...\", \"..#.#.#.#...\", \"..#.#.#.#...\", \"..#.#.#.#...\", \"..###.###...\"]"
+  },
+  {
+   "check": "no-build zone on every leg",
+   "passed": true,
+   "detail": 9
+  },
+  {
+   "check": "entry and exit in the forest unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "good player (bot_skill 1) wins",
+   "passed": true,
+   "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+  },
+  {
+   "check": "towers, waves, gold and lives unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "level",
+    "difficulty": "hard",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-sonnet-5-5",
+     "coder": "claude-sonnet-5-5",
+     "balancer": "claude-sonnet-5-5",
+     "level_designer": "claude-sonnet-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "The task changes the map layout: the enemy road through the build field must be at least 50% longer with at least 6 turns, while keeping the left entry and right exit fixed and leaving at least 60 buildable cells. It also has to pass a playtest (bot_skill 1 must still win), so the result needs measured verification. The constraints interact (a longer road reduces buildable cells, and a longer path may make the game unwinnable), which makes it risky. Towers, waves, gold, lives and code are explicitly off-limits, so the change is confined to the level layout."
+   },
+   "cost_usd": 0.00038578,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Replace the road with a 4-column serpentine (8 corners, 34 road cells, about 170 length against 100 now, 62 buildable cells). The entry stays at row 4 on the left and the exit at row 6 on the right. No tower, wave, gold, lives or code changes.",
+    "steps": [
+     "Check show_level for the layout rules and the edit op. Change only the road layout and the terrain paint, using the level editing tool (edit_game_data or the level tool). Grid is 12 columns by 8 rows, col 0-11, row 0-7.",
+     "Set the new route (col,row) with entry at (0,4): (0,4)->(2,4) right; corner (2,4) down to (2,0); right to (4,0); up to (4,6); right to (6,6); down to (6,0); right to (8,0); up to (8,6); right to (11,6) as the exit.",
+     "Corners are (2,4), (2,0), (4,0), (4,6), (6,6), (6,0), (8,0), (8,6). Legs alternate horizontal and vertical, starting and ending horizontal. One-cell buildable gaps stay between the parallel vertical legs at cols 3, 5 and 7.",
+     "Move the waypoints/path the enemies follow to match the new corners, and repaint the terrain so the paint follows the new road (the old road cells become buildable ground). Keep the forest parts as they are.",
+     "Check the tower spots. If the tower list or the build-cell logic depends on the old road cells, make sure it still works on the new layout without changing code.",
+     "Run show_level to check: no problems, road_length_in_field ≥150 (expected about 170), corners ≥6, buildable cells ≥60 (expected 62), paint agrees with the road. Then compile and run a playtest with bot_skill 1."
+    ],
+    "acceptance_checks": [
+     "show_level reports no problems and terrain_paint_agrees_with_road = 1",
+     "road_length_in_field ≥ 150 (old value 100)",
+     "corners ≥ 6",
+     "buildable_cells ≥ 60",
+     "Entry is still on the left at row 4 and exit on the right at row 6",
+     "compile_and_read_game_data compiles with no errors, and tower, wave, gold and lives data are unchanged from before",
+     "Playtest with bot_skill 1 ends in a win with no errors"
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "level_designer"
+   },
+   "cost_usd": 0.028236400000000002,
+   "input_tokens": 1507,
+   "output_tokens": 2120,
+   "cache_read_tokens": 10164,
+   "turns": 3,
+   "seconds": 24.132,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "level_designer",
+   "ok": true,
+   "output": {
+    "summary": "I replaced the road with a 4-column serpentine. It is 170 long in the field, up from 100, which is 70% longer. It has 8 corners, up from 4, and leaves 62 buildable cells. The entry is still on the left at row 4, and the exit is still on the right at row 6. show_level reports no problems, and the terrain paint matches the road. I didn't change towers, waves, gold, lives or code. I didn't run level_preview, so I haven't looked at the orange line or the decor on the new road. The only playtest was bot_skill 1. It ended in victory with 20 of 20 lives left, no leaks and no errors.",
+    "corners": [
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      6
+     ]
+    ],
+    "numbers": "road_length_in_field 170 (was 100); corners 8 (was 4); road_cells 34; buildable_cells 62 (was 76); cells_next_to_road 43; terrain_paint_agrees_with_road 1; problems none",
+    "measurements": [
+     {
+      "bot_skill": 1,
+      "outcome": "victory",
+      "lives_left": 20
+     }
+    ]
+   },
+   "cost_usd": 0.041914099999999996,
+   "input_tokens": 8302,
+   "output_tokens": 693,
+   "cache_read_tokens": 17921,
+   "turns": 5,
+   "seconds": 78.074,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "show_level no problems, paint agrees=1",
+      "passed": true,
+      "evidence": "problems [], terrain_paint_agrees_with_road 1"
+     },
+     {
+      "check": "length>=150, corners>=6, buildable>=60",
+      "passed": true,
+      "evidence": "170, 8, 62"
+     },
+     {
+      "check": "entry/exit rows",
+      "passed": true,
+      "evidence": "map: '>' at r4 left, '>' at r6 right"
+     },
+     {
+      "check": "only level data changed",
+      "passed": true,
+      "evidence": "show_changes lists only level path/paint/no_build_boxes"
+     },
+     {
+      "check": "playtest bot_skill 1",
+      "passed": true,
+      "evidence": "victory, 20 lives, no errors"
+     },
+     {
+      "check": "preview",
+      "passed": true,
+      "evidence": "clean serpentine road with orange line"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.0314992,
+   "input_tokens": 5847,
+   "output_tokens": 616,
+   "cache_read_tokens": 19632,
+   "turns": 7,
+   "seconds": 75.721,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 63.1,
+ "question": null,
+ "route": {
+  "kind": "level",
+  "difficulty": "hard",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-sonnet-5-5",
+   "coder": "claude-sonnet-5-5",
+   "balancer": "claude-sonnet-5-5",
+   "level_designer": "claude-sonnet-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "The task changes the map layout: the enemy road through the build field must be at least 50% longer with at least 6 turns, while keeping the left entry and right exit fixed and leaving at least 60 buildable cells. It also has to pass a playtest (bot_skill 1 must still win), so the result needs measured verification. The constraints interact (a longer road reduces buildable cells, and a longer path may make the game unwinnable), which makes it risky. Towers, waves, gold, lives and code are explicitly off-limits, so the change is confined to the level layout."
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0267,
+ "seconds": 169.5,
+ "input_tokens": 328828,
+ "output_tokens": 6079,
+ "cache_read_tokens": 221528,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Data-only change, no C# edits. Wave 3 is WaveSpawner.waves[2] in Assets/Scenes/TowerPlacement.unity. Its current groups stay as they are: Enemy_Private (count 6, interval 1, delay 0, healthMultiplier 1) and Enemy_Sergeant (count 3, interval 2, delay 5, healthMultiplier 1). Append one group: Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1. Enemy_Tank already exists (maxHealth 450, speed 1.8, reward 40, damageToBase 3), so no prefab work is needed. Delay is measured from the start of the wave, so the tanks spawn at 8, 11, 14 and 17 s. Waves 1, 2 and 4 to 8, TowerPlacer, lives, firstWaveDelay and timeBetweenWaves are not touched. Note: 4 tanks at 450 HP each is a large jump in wave 3 and will make it much harder; this is what was asked, so no balance change is made.",
+    "steps": [
+     "Call edit_game_data on target \"scene\" (Assets/Scenes/TowerPlacement.unity), component WaveSpawner: add a third entry to waves.Array.data[2].groups with prefab = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count = 4, interval = 3, delay = 8, healthMultiplier = 1. Use the add/resize op on the groups array of index 2 only. Keep groups[0] (Private 6/1/0/1) and groups[1] (Sergeant 3/2/5/1) exactly as they are.",
+     "Make no other edits: do not change waves[0], waves[1] or waves[3]-[7] (there are 8 waves in total), TowerPlacer, lives, firstWaveDelay or timeBetweenWaves. Do not edit .unity files as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Run compile_and_read_game_data and check that the scene's WaveSpawner.waves[2] now has 3 groups with the values above, and that the other waves and TowerPlacer data are unchanged."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports ok:true with no compile errors.",
+     "WaveSpawner.waves[2].groups has exactly 3 entries; groups[0] is Enemy_Private count 6, interval 1, delay 0, healthMultiplier 1; groups[1] is Enemy_Sergeant count 3, interval 2, delay 5, healthMultiplier 1 (both unchanged).",
+     "groups[2] is Assets/Prefabs/Enemies/Enemy_Tank.prefab with count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Waves 1, 2 and 4 to 8 are unchanged (wave count still 8), and firstWaveDelay 15, timeBetweenWaves 12, lives 20, and TowerPlacer gold 300 / towers list are unchanged.",
+     "Enemy_Tank.prefab stats are unchanged (maxHealth 450, speed 1.8, reward 40, damageToBase 3)."
+    ],
+    "art_brief": "",
+    "blocking_question": "",
+    "needs_playtest": false,
+    "worker": "coder"
+   },
+   "cost_usd": 0.0068967,
+   "input_tokens": 29499,
+   "output_tokens": 1792,
+   "cache_read_tokens": 10130,
+   "turns": 4,
+   "seconds": 21.486,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Wave 3 (WaveSpawner.waves[2]) now has a third group: 4 Enemy_Tank, interval 3 s, delay 8 s, healthMultiplier 1. The existing groups (6 Private, interval 1, delay 0; 3 Sergeant, interval 2, delay 5) are unchanged. Compile is clean. Waves 1, 2 and 4-8, TowerPlacer, lives, firstWaveDelay, timeBetweenWaves and Enemy_Tank.prefab stats are unchanged. The first resize attempt used a wrong path and failed without changes. Note: 4 tanks at 450 HP each is a large jump in difficulty for wave 3; balance was not adjusted.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.012534830000000002,
+   "input_tokens": 49831,
+   "output_tokens": 2339,
+   "cache_read_tokens": 140053,
+   "turns": 7,
+   "seconds": 49.035,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data reports ok:true with no compile errors",
+      "passed": true,
+      "evidence": "ok: true, compile_errors: []"
+     },
+     {
+      "check": "WaveSpawner.waves[2].groups has exactly 3 entries; groups[0] Private count 6, interval 1, delay 0, healthMultiplier 1; groups[1] Sergeant count 3, interval 2, delay 5, healthMultiplier 1",
+      "passed": true,
+      "evidence": "Wave 3 (index 2) has 3 groups; groups[0] Private 6/1/0/1; groups[1] Sergeant 3/2/5/1. show_changes shows only groups[2] added."
+     },
+     {
+      "check": "groups[2] is Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1",
+      "passed": true,
+      "evidence": "groups[2]: Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1"
+     },
+     {
+      "check": "Waves 1, 2, 4-8 unchanged; wave count 8; firstWaveDelay 15, timeBetweenWaves 12, lives 20; TowerPlacer gold 300 and towers list unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only the 5 added fields of waves[2].groups[2]. Wave count 8, firstWaveDelay 15, timeBetweenWaves 12, lives 20, gold 300, 6 towers at the same costs."
+     },
+     {
+      "check": "Enemy_Tank.prefab stats unchanged (maxHealth 450, speed 1.8, reward 40, damageToBase 3)",
+      "passed": true,
+      "evidence": "Enemy_Tank Enemy: maxHealth 450, speed 1.8, reward 40, damageToBase 3; no prefab changes in show_changes."
+     },
+     {
+      "check": "Playtest runs without runtime errors (task changes gameplay)",
+      "passed": true,
+      "evidence": "Bot playtest: outcome victory, wave 8/8, lives 20, leaks 0, errors []. Spawned tanks 10 = 4 new in wave 3 + 1 (wave 6) + 2 (wave 7) + 3 (wave 8). Screenshot at t=90 shows wave 3/8 with enemies and towers on the road, no UI problems."
+     }
+    ],
+    "problems": [
+     "Not a check failure: the coder notes that 4 tanks at 450 HP in wave 3 is a large difficulty jump. The bot still won with 20 lives, so the balance is not broken, but a human player may find it harder. The task asked for exactly this group, so it is left as is."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.00728065,
+   "input_tokens": 27970,
+   "output_tokens": 1948,
+   "cache_read_tokens": 71345,
+   "turns": 6,
+   "seconds": 83.625,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 9.6,
+ "question": null,
+ "route": null
+}

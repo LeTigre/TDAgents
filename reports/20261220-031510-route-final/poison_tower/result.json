@@ -1,0 +1,191 @@
+{
+ "task": "poison_tower",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1918,
+ "seconds": 136.6,
+ "input_tokens": 297600,
+ "output_tokens": 4811,
+ "cache_read_tokens": 211927,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+  },
+  {
+   "check": "damage 6, fireRate 3, range 10",
+   "passed": true,
+   "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+  },
+  {
+   "check": "projectile is green",
+   "passed": true,
+   "detail": "[0.2, 1, 0.2, 1]"
+  },
+  {
+   "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+   "passed": true,
+   "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "existing 6 towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "source prefab Base LV1 unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "content",
+    "difficulty": "medium",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-haiku-5-5",
+     "coder": "claude-haiku-5-5",
+     "balancer": "claude-haiku-5-5",
+     "level_designer": "claude-haiku-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "Creates a new tower ('Poison LV1') by duplicating the existing Base LV1 tower prefab into Assets/BugPack/PoisonTowerLV1.prefab, which is a new tower built from existing parts. It requires several related changes: setting damage 6, fire rate 3/s, range 10, a green projectile color, a cost of 60 gold, and registering it in the build menu after the existing towers. The task is clear and does not contradict itself, and existing towers must stay unchanged."
+   },
+   "cost_usd": 0.00036788,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Duplicate BaseLV1.prefab as PoisonTowerLV1.prefab (a new prefab, not a variant of an edited original), set its Tower stats, and add it as the last entry of TowerPlacer.towers. Existing towers stay unchanged. The TowerOption name \"Poison LV1\" follows the \"<Family> LV<n>\" convention that Family() uses to group towers. Assumption: no art is needed, because the green colour is only the Tower.projectileColor field.",
+    "steps": [
+     "Use edit_game_data to copy Assets/BugPack/BaseLV1.prefab to Assets/BugPack/PoisonTowerLV1.prefab. If a copy op doesn't exist, create a prefab from a BaseLV1 instance. Make sure the copy is independent: BaseLV1 must not change.",
+     "On the Tower component of PoisonTowerLV1, set damage=6, fireRate=3, range=10 and projectileColor=green (about (0.2,1,0.2,1)). Leave the splash and slow fields at the Base values (0). Also clear the upgrade/next-level reference, or point it at nothing, if the Tower component has one. Don't point it at BaseLV2.",
+     "On the scene TowerPlacement, TowerPlacer.towers: append a new element at the END of the list with name 'Poison LV1', prefab=PoisonTowerLV1, cost=60. Don't reorder or edit the existing entries.",
+     "Run compile_and_read_game_data and check the values. Optionally run a short playtest to confirm that building the tower works and that its projectiles are green."
+    ],
+    "acceptance_checks": [
+     "Assets/BugPack/PoisonTowerLV1.prefab exists, and the game data shows a Tower with damage 6, fireRate 3, range 10 and a green projectileColor (g is much larger than r and b).",
+     "TowerPlacer.towers has the existing entries first, in the same order and with the same data. The last entry is 'Poison LV1' with cost 60 and prefab PoisonTowerLV1.",
+     "BaseLV1, BaseLV2, FireTower and IceTower prefab stats are identical to before.",
+     "The project compiles with no errors, and the playtest shows no exceptions.",
+     "The build menu shows Poison LV1 after the existing towers. A tower can be built for 60 gold and fires green projectiles."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.042155500000000005,
+   "input_tokens": 5506,
+   "output_tokens": 1737,
+   "cache_read_tokens": 27775,
+   "turns": 7,
+   "seconds": 11.947,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added the Poison LV1 tower. Created Assets/BugPack/PoisonTowerLV1.prefab as a copy of BaseLV1 (copy_asset), then set Tower.damage=6, fireRate=3, range=10, projectileColor=[0.2,1,0.2,1]. Other Tower fields (projectileSpeed 30, projectileSize 0.5, splash 0, slow 1/0, attackClip null) stay at the Base values. The Tower component has no upgrade/next-level reference, so there was nothing to clear. In the scene, TowerPlacer.towers was resized from 6 to 7 and the new last entry (index 6) is {name \"Poison LV1\", prefab PoisonTowerLV1.prefab, cost 60}. The first six entries are unchanged. compile_and_read_game_data reports no compile errors, and the data matches: BaseLV1, BaseLV2, FireTowerLV1/2 and IceTowerLV1/2 have the same stats as before. The playtest was not run; the task plan listed it as optional.",
+    "changed_files": [
+     "Assets/BugPack/PoisonTowerLV1.prefab (new)",
+     "Assets/Scenes/TowerPlacement.unity (TowerPlacer.towers: appended Poison LV1 entry)"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.012167569999999999,
+   "input_tokens": 49905,
+   "output_tokens": 2238,
+   "cache_read_tokens": 106857,
+   "turns": 7,
+   "seconds": 42.699,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Prefab exists with damage 6, fireRate 3, range 10, green color",
+      "passed": true,
+      "evidence": "PoisonTowerLV1.prefab Tower: damage 6, fireRate 3, range 10, projectileColor [0.2,1,0.2,1]"
+     },
+     {
+      "check": "TowerPlacer.towers order and last entry",
+      "passed": true,
+      "evidence": "The first 6 entries are unchanged; index 6 is Poison LV1, cost 60, prefab PoisonTowerLV1"
+     },
+     {
+      "check": "Existing prefabs unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only the new prefab and the TowerPlacer entry; the Base, Fire and Ice stats match the earlier data"
+     },
+     {
+      "check": "Compiles, no playtest exceptions",
+      "passed": true,
+      "evidence": "compile_errors is empty; playtest errors is []; 17 towers placed, 0 leaks"
+     },
+     {
+      "check": "Build menu shows Poison after the existing towers",
+      "passed": true,
+      "evidence": "Screenshot t90 shows slot 7 'Poison 60' after Ice 150. The bot placed towers from slot #6 (Poison, 0-indexed). I did not look at green projectiles in a screenshot."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1371215,
+   "input_tokens": 30262,
+   "output_tokens": 836,
+   "cache_read_tokens": 77295,
+   "turns": 6,
+   "seconds": 66.525,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 68.4,
+ "question": null,
+ "route": {
+  "kind": "content",
+  "difficulty": "medium",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-haiku-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "Creates a new tower ('Poison LV1') by duplicating the existing Base LV1 tower prefab into Assets/BugPack/PoisonTowerLV1.prefab, which is a new tower built from existing parts. It requires several related changes: setting damage 6, fire rate 3/s, range 10, a green projectile color, a cost of 60 gold, and registering it in the build menu after the existing towers. The task is clear and does not contradict itself, and existing towers must stay unchanged."
+ }
+}

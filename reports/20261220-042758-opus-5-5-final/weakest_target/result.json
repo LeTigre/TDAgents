@@ -1,0 +1,144 @@
+{
+ "task": "weakest_target",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.6185,
+ "seconds": 134.5,
+ "input_tokens": 219316,
+ "output_tokens": 4118,
+ "cache_read_tokens": 156192,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: Weakest picks lowest health",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 uses Weakest",
+   "passed": true,
+   "detail": "Weakest"
+  },
+  {
+   "check": "other towers keep their mode",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "I checked Assets/Scripts/Towers/Tower.cs. The TargetMode enum is First, Last, Strongest, Closest, and only Tower.cs uses it. FindTarget() gives each enemy a score and shoots the one with the highest. Closest has no case of its own: it is the `_ => -distSqr` fallback. The plan is:\n1. Add Weakest at the end of the enum as value 4, so the modes already saved in prefabs don't shift.\n2. Give Weakest an explicit score of -enemy.Health. The highest score is then the enemy with the lowest current health.\n3. Set targetMode to Weakest on Assets/BugPack/IceTowerLV1.prefab through edit_game_data.\nAll other towers stay on their current mode (First). The same task was done before with this approach and passed QA.",
+    "steps": [
+     "Tower.cs, enum TargetMode: after `Closest` add a comma and a new last value `Weakest     // least current health`. Keep the order First, Last, Strongest, Closest, Weakest, so serialized values 0-3 don't shift.",
+     "Tower.cs FindTarget() switch (around line 332): add `TargetMode.Weakest => -enemy.Health,` after the Strongest line and before the `_ => -distSqr` fallback. The highest score wins, so negating health picks the lowest current health. Leave the rest of FindTarget unchanged.",
+     "Run compile_and_read_game_data once to confirm there are no compile errors.",
+     "edit_game_data: target \"Assets/BugPack/IceTowerLV1.prefab\", component \"Tower\", path \"targetMode\", op \"set\", value \"Weakest\" (if the tool wants an int, use 4). Make no other edits: do not touch IceTowerLV2, FireTowerLV1/LV2, BaseLV1/LV2, the scene, Assets/Tests or Assets/AgentBridge, and edit no .prefab/.unity file as text.",
+     "Re-read game data to confirm the result, then run a short playtest with bot=true to check that there are no runtime exceptions."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports no compile errors.",
+     "Tower.cs enum TargetMode contains First, Last, Strongest, Closest, Weakest, in that order (Weakest = 4).",
+     "In Tower.cs FindTarget(), the switch has an explicit `TargetMode.Weakest => -enemy.Health` case, so the lowest-health enemy in range wins.",
+     "Game data: IceTowerLV1 Tower.targetMode = Weakest.",
+     "Game data: IceTowerLV2, FireTowerLV1, FireTowerLV2, BaseLV1 and BaseLV2 keep their previous targetMode (First). Their stats and the TowerPlacer costs are unchanged.",
+     "A playtest with bot=true finishes without exceptions or errors in the log."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.111008,
+   "input_tokens": 8953,
+   "output_tokens": 1616,
+   "cache_read_tokens": 35480,
+   "turns": 7,
+   "seconds": 14.842,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "The new 'Weakest' targeting mode is in place and the Ice LV1 tower now uses it. The project compiles with no errors. I didn't run the bot playtest from the plan because I don't have a playtest tool, so runtime behaviour in a real game is still untested.\n\n- **Code (`Assets/Scripts/Towers/Tower.cs`):** I added `Weakest` as the last entry of the targeting-mode list (value 4, after First, Last, Strongest, Closest), so modes already saved on prefabs don't shift. In `FindTarget()`, the tower already shoots the enemy with the highest score, so the new case scores each enemy as minus its current health (`TargetMode.Weakest => -enemy.Health`). That makes it shoot the enemy in range with the lowest current health.\n- **Prefab:** I set `targetMode` to `Weakest` on `IceTowerLV1.prefab` (it was First) using `edit_game_data`.\n- **Checked in the game data:** IceTowerLV1 reads `Weakest`. IceTowerLV2, FireTowerLV1/LV2 and BaseLV1/LV2 are still on `First`, and their stats, tower costs, waves and gold are unchanged.",
+    "changed_files": [
+     "Assets/Scripts/Towers/Tower.cs",
+     "Assets/BugPack/IceTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.2499866,
+   "input_tokens": 26216,
+   "output_tokens": 1529,
+   "cache_read_tokens": 48633,
+   "turns": 9,
+   "seconds": 30.527,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "No compile errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "TargetMode enum order First, Last, Strongest, Closest, Weakest (Weakest=4)",
+      "passed": true,
+      "evidence": "Diff adds 'Weakest // least current health' after Closest as the last entry"
+     },
+     {
+      "check": "FindTarget has explicit TargetMode.Weakest => -enemy.Health",
+      "passed": true,
+      "evidence": "Diff line added in the switch. Enemy.Health is the current health (it drops in TakeDamage). The tower takes the highest score, so the enemy with the lowest health wins."
+     },
+     {
+      "check": "IceTowerLV1 targetMode = Weakest",
+      "passed": true,
+      "evidence": "Game data reads targetMode: Weakest. show_changes lists only First -> Weakest."
+     },
+     {
+      "check": "Other towers keep First; stats and costs unchanged",
+      "passed": true,
+      "evidence": "IceLV2, FireLV1/2 and BaseLV1/2 are all on First. show_changes reports IceTowerLV1.targetMode as the only game-data change. Costs are 50/100/75/150/75/150."
+     },
+     {
+      "check": "Playtest bot=true without errors",
+      "passed": true,
+      "evidence": "Victory with 20/20 lives, 103 kills, 0 leaks, errors=[]. Checked the t90 screenshot: Ice towers placed and the game renders normally."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2574838,
+   "input_tokens": 27955,
+   "output_tokens": 973,
+   "cache_read_tokens": 72079,
+   "turns": 7,
+   "seconds": 78.179,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.1,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,166 @@
+{
+ "task": "slow_bonus",
+ "kind": "code",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.2715,
+ "seconds": 61.9,
+ "input_tokens": 150004,
+ "output_tokens": 3916,
+ "cache_read_tokens": 94353,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: slowed enemy takes +25%",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "code",
+    "difficulty": "medium",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-haiku-5-5",
+     "coder": "claude-sonnet-5-5",
+     "balancer": "claude-haiku-5-5",
+     "level_designer": "claude-haiku-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "This adds new C# logic: when an enemy is slowed by an Ice tower, it takes 25% more damage. The change goes in Enemy.TakeDamage so every damage source is covered. It is one small code change, but it depends on the existing slow state, so it is more than a single value edit. It does not need UI or new data, so it is not hard."
+   },
+   "cost_usd": 0.00033257999999999996,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a slowed-damage multiplier in Enemy.TakeDamage, the only place Health is reduced. Projectile.cs is the only caller, and splash goes through the same method. The slowed state already exists as slowFactor < 1f with slowUntil. Default I picked: 25% is a named constant, and the bonus applies after the slow check at the moment of the hit.",
+    "steps": [
+     "In Assets/Scripts/Enemies/Enemy.cs add `private const float SlowedDamageMultiplier = 1.25f;` near the slow fields (~line 50), with a short comment.",
+     "Add `public bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;`. The time check is there because Update only clears slowFactor on its next tick.",
+     "In TakeDamage, after the `IsDead || EnemiesImmortal` early return, add `if (IsSlowed) amount *= SlowedDamageMultiplier;` before `Health -= amount;`. Keep the Die logic unchanged.",
+     "Don't change Projectile.cs. It already calls ApplySlow before TakeDamage, so an Ice hit's own damage gets the bonus. Optionally mention the bonus in the tower info text in TowerPlacer.cs if that is trivial; skip it otherwise.",
+     "Run compile_and_read_game_data to confirm it compiles."
+    ],
+    "acceptance_checks": [
+     "Project compiles with no errors.",
+     "Enemy.TakeDamage multiplies damage by 1.25 when the enemy is slowed, and there is no other code path that subtracts Health.",
+     "Unslowed enemies take unchanged damage. An enemy whose slow has expired takes normal damage.",
+     "If a unit test or playtest is available: an Ice-slowed enemy hit with 10 damage loses 12.5 HP, and an unslowed one loses 10.",
+     "A playtest runs with no new errors in the log."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.033166799999999996,
+   "input_tokens": 4497,
+   "output_tokens": 1345,
+   "cache_read_tokens": 17408,
+   "turns": 5,
+   "seconds": 9.676,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "В Enemy.cs добавлены константа SlowedDamageMultiplier = 1.25f и свойство IsSlowed (slowFactor < 1f && Time.time < slowUntil). В TakeDamage после раннего выхода по IsDead/EnemiesImmortal урон умножается на 1.25, если враг замедлен. Логика Die не менялась. Projectile.cs не трогал: он уже вызывает ApplySlow перед TakeDamage, так что удар Ice-башни тоже получает бонус. Проект компилируется без ошибок. Юнит-тесты и плейтест не запускал.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.11759359999999999,
+   "input_tokens": 25532,
+   "output_tokens": 1260,
+   "cache_read_tokens": 28816,
+   "turns": 8,
+   "seconds": 19.297,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_errors empty"
+     },
+     {
+      "check": "TakeDamage multiplies by 1.25 when slowed; single Health path",
+      "passed": true,
+      "evidence": "Only Health -= amount at Enemy.cs:186 after IsSlowed multiplier; only caller Projectile.cs:167"
+     },
+     {
+      "check": "Unslowed/expired unchanged",
+      "passed": true,
+      "evidence": "IsSlowed checks slowFactor<1 && Time.time<slowUntil"
+     },
+     {
+      "check": "Playtest",
+      "passed": true,
+      "evidence": "Not required by planner; not run"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1203949,
+   "input_tokens": 25622,
+   "output_tokens": 1311,
+   "cache_read_tokens": 48129,
+   "turns": 7,
+   "seconds": 17.287,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 19.4,
+ "question": null,
+ "route": {
+  "kind": "code",
+  "difficulty": "medium",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-sonnet-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "This adds new C# logic: when an enemy is slowed by an Ice tower, it takes 25% more damage. The change goes in Enemy.TakeDamage so every damage source is covered. It is one small code change, but it depends on the existing slow state, so it is more than a single value edit. It does not need UI or new data, so it is not hard."
+ }
+}

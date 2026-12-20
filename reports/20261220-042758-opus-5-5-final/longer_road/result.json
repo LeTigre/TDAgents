@@ -1,0 +1,232 @@
+{
+ "task": "longer_road",
+ "kind": "level",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.5478,
+ "seconds": 298.0,
+ "input_tokens": 207335,
+ "output_tokens": 6166,
+ "cache_read_tokens": 158216,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "road in the field at least 50% longer",
+   "passed": true,
+   "detail": "170 vs 100"
+  },
+  {
+   "check": "at least 6 turns",
+   "passed": true,
+   "detail": 8
+  },
+  {
+   "check": "at least 60 buildable cells",
+   "passed": true,
+   "detail": 62
+  },
+  {
+   "check": "terrain paint follows the road",
+   "passed": true,
+   "detail": "[\"............\", \"....####..##\", \"....#..#..#.\", \"##..#..#..#.\", \".#..#..#..#.\", \".#..#..#..#.\", \".#..#..#..#.\", \".####..####.\"]"
+  },
+  {
+   "check": "no-build zone on every leg",
+   "passed": true,
+   "detail": 9
+  },
+  {
+   "check": "entry and exit in the forest unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "good player (bot_skill 1) wins",
+   "passed": true,
+   "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+  },
+  {
+   "check": "towers, waves, gold and lives unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "The current road inside the 12x8 build field (columns 0-11, rows 0-7) is 20 cells long with 4 corners: (3,4) (3,1) (8,1) (8,6). show_level reports road_length_in_field 100, which is 5 units per cell, and 76 buildable cells. The entry is on the left at row 4 and the exit is on the right at row 6. The new road is a serpentine of 34 cells (road_length_in_field about 170, +70%) with 8 corners. That leaves 96 - 34 = 62 buildable cells. The entry and exit points and the forest parts outside the field stay where they are. Towers, waves, gold, lives and code are not touched. A longer road only gives the player more time, so the bot (skill 1) should still win. This is a layout change, so the level_designer does it.",
+    "steps": [
+     "Run show_level to confirm the current layout: entry at row 4 on the left, exit at row 6 on the right, 20 road cells, 4 corners.",
+     "Replace the road waypoints / corner list with this serpentine. Coordinates are (column, row) in show_level's numbering. Corners in order: C1 (1,4), C2 (1,0), C3 (4,0), C4 (4,6), C5 (7,6), C6 (7,0), C7 (10,0), C8 (10,6). After C8 the road runs right along row 6 to the existing exit.",
+     "Legs: entry, then right along row 4 to (1,4); down column 1 to row 0; right along row 0 to column 4; up column 4 to row 6; right along row 6 to column 7; down column 7 to row 0; right along row 0 to column 10; up column 10 to row 6; right along row 6 to the exit. This fits the rules. The first corner is on the entry row (4) and the last on the exit row (6). Legs alternate horizontal and vertical and start and end horizontal. The vertical legs are at columns 1, 4, 7 and 10, so there are always 2 buildable columns between them. The two row-0 legs are separated by columns 5-6 and the two row-6 legs by columns 8-9. The entry leg (columns 0-1) never touches column 4.",
+     "Expected cell count: 2+4+3+6+3+6+3+6+1 = 34 road cells, 62 buildable cells. If the tool counts the field differently and buildable falls below 60, or the length falls below 150, adjust it. Shorten C2/C3 and C6/C7 to row 1 to gain buildable cells, or move C4/C5 to row 7 to add length. Keep at least 6 corners.",
+     "Repaint the terrain so the paint follows the new road: show_level must report terrain_paint_agrees_with_road = 1 with no '?' or '!' cells. The forest/entry/exit parts outside the field stay unchanged.",
+     "Run show_level again and check that the problems list is empty and the numbers match.",
+     "Do not change towers, TowerPlacer gold/costs, WaveSpawner waves/lives, prefabs or C# scripts.",
+     "Run compile_and_read_game_data and check that nothing compiles with errors and that tower, wave, gold and lives data are unchanged.",
+     "Run a playtest with bot=true, bot_skill 1. The result must be a victory with no runtime errors. Enemies must follow the new road and must not cut corners or get stuck. If the bot loses (unlikely), move only towards a layout that gives the bot more buildable cells next to the road, such as the row-1 variant. Never change balance data."
+    ],
+    "acceptance_checks": [
+     "show_level: road_length_in_field >= 150 (old value 100), i.e. at least 30 road cells in the field (planned: 34).",
+     "show_level: corners >= 6 (planned: 8) and the problems list is empty.",
+     "show_level: buildable_cells >= 60 (planned: 62).",
+     "show_level map: the entry '>' is still on the left at row 4 and the exit '>' is still on the right at row 6.",
+     "show_level: terrain_paint_agrees_with_road = 1.",
+     "compile_and_read_game_data: no compile errors. Tower stats/costs, starting gold, waves and lives are the same as before the change.",
+     "playtest with bot=true, bot_skill 1: outcome is victory, all waves are cleared and there are no exceptions or errors in the log.",
+     "git diff / show_changes: no changes to .cs files, tower/enemy prefabs or WaveSpawner/TowerPlacer data. Only the road/layout and terrain paint changed."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "level_designer"
+   },
+   "cost_usd": 0.114972,
+   "input_tokens": 5822,
+   "output_tokens": 3319,
+   "cache_read_tokens": 10160,
+   "turns": 4,
+   "seconds": 37.107,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "level_designer",
+   "ok": true,
+   "output": {
+    "summary": "I replaced the road through the build field with a longer winding one. A good player still wins: the playtest at bot_skill 1 ended in victory with all 20 lives left.\n\n**New corners (column, row):** (1,4) (1,0) (4,0) (4,6) (7,6) (7,0) (10,0) (10,6). The entry is still on the left at row 4 and the exit is still on the right at row 6. The forest parts outside the field are unchanged.\n\n**Numbers from show_level, before → after:**\n| | Before | After | Target |\n|---|---|---|---|\n| Road cells | 20 | 34 | |\n| Road length in the field | 100 | 170 | at least 150 (+50%) |\n| Turns | 4 | 8 | at least 6 |\n| Cells for towers | 76 | 62 | at least 60 |\n| Tower cells next to the road | 40 | 56 | |\n\nThe road is 70% longer than before. show_level reported no rule problems, and the terrain paint matches the new road.\n\n**Preview:** the orange walking line runs on the painted road and there's no decor on it. Each vertical stretch of road has two columns of tower cells beside it, so many towers can reach two stretches at once.\n\n**Playtests, bot_skill 1:**\n- **Before the change:** victory, 20 lives left, 0 enemies got through, the game took 236 s.\n- **After the change:** victory, 20 lives left, 0 enemies got through, 103 kills, no errors, the game took 254 s.\n\nThe game ran 18 s longer with the same waves, which suggests enemies now spend more time on the road.\n\nshow_changes lists only road changes in the scene file and the terrain paint file: the path points, the no-build zones (5 → 9), the paint and the decor. No towers, waves, gold, lives, prefabs or code were changed.",
+    "corners": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      7,
+      6
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      6
+     ]
+    ],
+    "numbers": "road_cells 34 (was 20), road_length_in_field 170 (was 100, +70%), corners 8 (was 4), buildable_cells 62 (was 76), cells_next_to_road 56 (was 40), problems [], terrain_paint_agrees_with_road 1",
+    "measurements": [
+     {
+      "bot_skill": 1,
+      "outcome": "victory",
+      "lives_left": 20
+     }
+    ]
+   },
+   "cost_usd": 0.14888300000000002,
+   "input_tokens": 12939,
+   "output_tokens": 1647,
+   "cache_read_tokens": 62475,
+   "turns": 9,
+   "seconds": 164.118,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "road_length_in_field >= 150",
+      "passed": true,
+      "evidence": "show_level: road_length_in_field 170 (was 100, +70%), road_cells 34"
+     },
+     {
+      "check": "corners >= 6, problems empty",
+      "passed": true,
+      "evidence": "corners 8, problems []"
+     },
+     {
+      "check": "buildable_cells >= 60",
+      "passed": true,
+      "evidence": "buildable_cells 62"
+     },
+     {
+      "check": "entry left row 4, exit right row 6",
+      "passed": true,
+      "evidence": "map: '>' at r4 on the left and '>' at r6 on the right. First path point (-62,2.5) and last point (62,12.5) are unchanged in show_changes."
+     },
+     {
+      "check": "terrain_paint_agrees_with_road = 1",
+      "passed": true,
+      "evidence": "terrain_paint_agrees_with_road 1. In level_preview the orange line runs down the middle of one clean cobbled serpentine road with no decor on it."
+     },
+     {
+      "check": "compiles, towers/gold/waves/lives unchanged",
+      "passed": true,
+      "evidence": "compile_errors []. Gold 300, lives 20, 8 waves. show_changes lists only level.path_points, level.paint_map and no_build_boxes."
+     },
+     {
+      "check": "playtest bot_skill 1 victory, no errors",
+      "passed": true,
+      "evidence": "victory, wave 8/8, lives 20, leaks 0, kills 103, errors []. The t90 screenshot shows the serpentine road and the towers in place."
+     },
+     {
+      "check": "no .cs/prefab/WaveSpawner/TowerPlacer changes",
+      "passed": true,
+      "evidence": "show_changes: only TowerPlacement.unity (level path/no-build data) and TowerPlacement_Terrain.asset (paint) changed."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2839402,
+   "input_tokens": 30358,
+   "output_tokens": 1200,
+   "cache_read_tokens": 85581,
+   "turns": 9,
+   "seconds": 86.004,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 66.2,
+ "question": null,
+ "route": null
+}

@@ -56,12 +56,24 @@ def export(run: Path) -> dict:
     return json.loads(res.read_text())["summary"] if res.exists() else {}
 
 
+RERUN_NOTE = (
+    "Two first-run failures were on our side and were fixed, then only those tasks were run again for every row "
+    "(scripts/merge_reruns.py; the report of each row lists both runs). `tower_upgrade`: the hidden test built tower options "
+    "without prefabs, and Sonnet, Opus and the router rightly skip such options, so the test failed correct code. "
+    "`crystal_tower` (Haiku): QA asked to switch child objects off and edit_game_data had no way to do it; the op "
+    "`active` was added. Haiku failed the re-run too, for a different reason (its planner asked for three materials "
+    "on a one-material model), so that failure stays. See docs/postmortems.md, items 6 and 7. "
+    "The earlier 8-task table: [model_comparison_8tasks.md](model_comparison_8tasks.md).\n\n")
+
+
 def comparison(summaries: list[dict]) -> str:
     rows = ["| model (all roles) | solved | first try | QA = grader | QA false accepts | total cost | per task "
             "| median time | total time | tokens in / out | report |",
             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in summaries:
         model = s["models"]["coder"].removeprefix("claude-").replace("-", " ").title().replace(" 5 5", " 5.5")
+        if s.get("router") or "route" in s["eval"]:
+            model = "Router (model per task and role)"
         rows.append(f"| {model} | {s['passed']}/{s['tasks']} | {s['first_try']}/{s['tasks']} "
                     f"| {s['qa_agreement']:.0%} | {s['qa_false_accepts']} | ${s['total_cost_usd']:.2f} "
                     f"| ${s['cost_per_task_usd']:.3f} | {s['median_minutes']} min | {s['total_minutes']} min "
@@ -78,9 +90,11 @@ def main(runs: list[str]):
         return
     table = comparison(summaries)
     (OUT / "model_comparison.md").write_text(
-        "# Model comparison on the 8-task eval\n\n"
-        "Same eval, same game baseline, one model for all three roles (planner, coder, QA). "
+        f"# Model comparison on the {summaries[0]['tasks']}-task eval\n\n"
+        "Same eval, same game baseline, one model for all roles (planner, artist, coder, balancer, level designer, QA); "
+        "the router row picks a model per task and role. "
         "Cost is what the Claude Agent SDK reports (API prices), time is wall clock including Unity.\n\n"
+        + RERUN_NOTE
         + table + "\n", encoding="utf-8")
     print(table)
 

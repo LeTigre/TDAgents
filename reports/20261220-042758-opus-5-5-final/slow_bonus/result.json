@@ -1,0 +1,140 @@
+{
+ "task": "slow_bonus",
+ "kind": "code",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.6799,
+ "seconds": 133.8,
+ "input_tokens": 241234,
+ "output_tokens": 5110,
+ "cache_read_tokens": 173341,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: slowed enemy takes +25%",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Slowed enemies take 25% more damage. Enemy.TakeDamage(float) in Assets/Scripts/Enemies/Enemy.cs is already the only place where Health goes down. Its only caller is Projectile.Hit, which handles both single-target and splash damage. Kill() skips damage on purpose and stays as is. \"Slowed\" means slowFactor < 1f and the slow hasn't run out (Time.time < slowUntil). I check the expiry directly so a slow that ended earlier in the same frame doesn't count, even if Update hasn't cleared it yet. Projectile applies the slow before the damage, so an Ice projectile's own hit also gets the +25%. I'm keeping that because the task says \"every source\". No art and no data changes are needed.",
+    "steps": [
+     "In Assets/Scripts/Enemies/Enemy.cs, next to the slow fields (around line 48), add a constant with a short comment: `public const float SlowedDamageMultiplier = 1.25f; // slowed enemies take +25% damage from every source`.",
+     "Add a public read-only property: `public bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;`.",
+     "Change TakeDamage to: `if (IsDead || Cheats.EnemiesImmortal) return; if (IsSlowed) amount *= SlowedDamageMultiplier; Health -= amount; if (Health <= 0f) Die();`. Leave Kill() as it is.",
+     "Don't change Projectile.cs. It already calls ApplySlow before TakeDamage and all damage goes through TakeDamage. Don't add another damage path that skips TakeDamage.",
+     "Optional: in TowerPlacer.cs line 505, add a hint to the Ice tower's 'Slows' info line, e.g. `by X% · Y s · +25% dmg taken`, built from Enemy.SlowedDamageMultiplier. Keep the existing format.",
+     "Compile with compile_and_read_game_data and confirm there are no errors and the tower and enemy stats haven't changed."
+    ],
+    "acceptance_checks": [
+     "The project compiles with no errors (compile_and_read_game_data).",
+     "Enemy.TakeDamage multiplies the damage by 1.25 when the enemy is slowed (slowFactor < 1 and Time.time < slowUntil) and leaves it unchanged otherwise. Check by reading the code.",
+     "Grep: the only place outside Enemy.cs that lowers Health is through TakeDamage (`Health -=` appears only in Enemy.TakeDamage), and Projectile.Hit still calls ApplySlow before TakeDamage.",
+     "Game data shows no changes to tower damage, enemy maxHealth, waves, gold or lives.",
+     "A playtest with the bot runs with no exceptions or errors in the log.",
+     "Kill() still kills instantly no matter whether the enemy is slowed, and the immortal cheat still blocks all damage."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.1034246,
+   "input_tokens": 7391,
+   "output_tokens": 1932,
+   "cache_read_tokens": 28443,
+   "turns": 7,
+   "seconds": 17.499,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Slowed enemies now take 25% more damage from every source. The project compiles with no errors, and tower stats, enemy health, waves, gold (300) and lives (20) are unchanged. I haven't run the bot playtest yet.\n\nChanges in `Assets/Scripts/Enemies/Enemy.cs`:\n- **New constant** `SlowedDamageMultiplier = 1.25f`.\n- **New check** `IsSlowed`: an enemy counts as slowed only while the slow is active and hasn't run out. A slow that ended earlier in the same frame no longer counts, even before the per-frame update clears it.\n- **`TakeDamage`** now multiplies the damage by 1.25 when the enemy is slowed. It is still the only place where health goes down.\n- **`Kill()`** still kills instantly whether the enemy is slowed or not, and the immortal cheat still blocks all damage.\n\nBecause the Ice projectile applies its slow before dealing damage, its own hit also gets the +25%. I kept that as the plan says, since the task says \"every source\". `Projectile.cs` is unchanged.\n\nOptional step from the plan, done in `Assets/Scripts/TowerPlacement/TowerPlacer.cs`: the Ice tower's \"Slows\" info line now ends with \"· +25% dmg taken\", calculated from the constant.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Scripts/TowerPlacement/TowerPlacer.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.2854406,
+   "input_tokens": 29386,
+   "output_tokens": 1945,
+   "cache_read_tokens": 57503,
+   "turns": 10,
+   "seconds": 25.444,
+   "tool_calls": 9,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Project compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "TakeDamage multiplies by 1.25 only while slowed",
+      "passed": true,
+      "evidence": "Enemy.cs: IsSlowed => slowFactor < 1f && Time.time < slowUntil; TakeDamage: if (IsSlowed) amount *= SlowedDamageMultiplier (1.25f), applied after the IsDead/immortal guard and before Health -= amount"
+     },
+     {
+      "check": "Health is lowered only in TakeDamage; Projectile calls ApplySlow before TakeDamage",
+      "passed": true,
+      "evidence": "Grep: the only `Health -=` is Enemy.cs:187. Projectile.cs:166 calls ApplySlow, then 167 calls TakeDamage. Projectile.cs is unchanged."
+     },
+     {
+      "check": "No game data changes",
+      "passed": true,
+      "evidence": "show_changes: GAME DATA CHANGES (none). Only Enemy.cs (+5) and TowerPlacer.cs (Ice info line text) changed. Gold 300, lives 20, tower damage, enemy maxHealth and waves are unchanged."
+     },
+     {
+      "check": "Bot playtest has no errors",
+      "passed": true,
+      "evidence": "victory, wave 8/8, 20 lives, 103 kills, 0 leaks, errors=[]. The bot built Ice towers (#4), so the slow path ran. Screenshot t90 shows a normal game with Ice towers placed."
+     },
+     {
+      "check": "Kill() and immortal cheat unaffected",
+      "passed": true,
+      "evidence": "Kill() still calls Die() directly whether or not the enemy is slowed. TakeDamage returns early on Cheats.EnemiesImmortal before the multiplier."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.29102700000000004,
+   "input_tokens": 31116,
+   "output_tokens": 1233,
+   "cache_read_tokens": 87395,
+   "turns": 8,
+   "seconds": 79.111,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 17.1,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,151 @@
+{
+ "task": "lives_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0183,
+ "seconds": 133.3,
+ "input_tokens": 242348,
+ "output_tokens": 6122,
+ "cache_read_tokens": 175115,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "without towers the player loses",
+   "passed": true,
+   "detail": "defeat"
+  },
+  {
+   "check": "lives reach 0",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: in WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs, line 132) the code is `lives = Mathf.Max(0, lives);`. It clamps lives at zero but never subtracts the damage. Enemy.DamageToBase (Enemy.cs:33, 1 for Private/Sergeant, 3 for Tank) is never used, so lives stay at 20 and the game can never be lost. Enemy.ReachedEnd fires correctly (Enemy.cs:146) and the game-over branch is already there. Fix: subtract the enemy's damageToBase on that one line. No game data or prefab changes are needed.",
+    "steps": [
+     "In Assets/Scripts/Enemies/WaveSpawner.cs, HandleReachedEnd: replace `lives = Mathf.Max(0, lives);` with `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Change nothing else: keep the early return, the OnLivesChanged call, and the game-over branch. Keep the existing code style.",
+     "Do not edit .unity/.prefab/.asset files as text. Do not touch Assets/AgentBridge or Assets/Tests. Do not change the damageToBase values or the lives default (20).",
+     "Run compile_and_read_game_data: confirm no compile errors, WaveSpawner lives is still 20, and each enemy prefab still reports its damageToBase (Private 1, Sergeant 1, Tank 3).",
+     "Playtest with bot=false and NO towers placed (let the waves run until the enemies reach the end). Confirm: lives drop by each enemy's damageToBase when it reaches the end (the Lives value goes 20 -> 19 -> ... ), the lives counter in the HUD updates, the run ends in defeat (OnGameOver, lives reach 0, IsVictory false), and there are no runtime exceptions in the log.",
+     "Check that the diff is the single line in WaveSpawner.cs (show_changes or git diff)."
+    ],
+    "acceptance_checks": [
+     "Compile succeeds with no errors after the change.",
+     "WaveSpawner.HandleReachedEnd contains `lives = Mathf.Max(0, lives - enemy.DamageToBase);` and no other logic changed.",
+     "Game data is unchanged: WaveSpawner lives = 20; Enemy_Private damageToBase 1, Enemy_Sergeant damageToBase 1, Enemy_Tank damageToBase 3.",
+     "Playtest with bot=false and no towers: lives decrease every time an enemy reaches the base, by that enemy's damageToBase amount.",
+     "Playtest with no towers ends in defeat: lives reach 0 and the game-over event fires (not victory).",
+     "Playtest log has no NullReferenceException or other runtime errors related to HandleReachedEnd or lives.",
+     "Only Assets/Scripts/Enemies/WaveSpawner.cs is changed."
+    ],
+    "art_brief": "",
+    "blocking_question": "",
+    "needs_playtest": true,
+    "worker": "coder"
+   },
+   "cost_usd": 0.00361269,
+   "input_tokens": 11614,
+   "output_tokens": 2103,
+   "cache_read_tokens": 23899,
+   "turns": 6,
+   "seconds": 10.011,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Fixed the lives bug in WaveSpawner.HandleReachedEnd: line 132 was `lives = Mathf.Max(0, lives);`, which never subtracted damage, so lives stayed at 20 and the game could never be lost. It now reads `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Compile succeeds with no errors. Game data is unchanged: WaveSpawner lives is 20, and damageToBase is 1 for Private, 1 for Sergeant, and 3 for Tank. show_changes confirms a single-line diff in WaveSpawner.cs. NOT DONE: the playtest with bot=false and no towers was not run, because no playtest tool was available in this session. Lives dropping per enemy, the HUD update, defeat at 0 lives, and the absence of runtime exceptions are therefore unverified and still need a playtest.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.007779209999999999,
+   "input_tokens": 28614,
+   "output_tokens": 1912,
+   "cache_read_tokens": 110201,
+   "turns": 8,
+   "seconds": 23.356,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile succeeds with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "HandleReachedEnd contains `lives = Mathf.Max(0, lives - enemy.DamageToBase);` and no other logic changed",
+      "passed": true,
+      "evidence": "show_changes diff: single line changed from `lives = Mathf.Max(0, lives);` to `lives = Mathf.Max(0, lives - enemy.DamageToBase);`; the surrounding logic (alive.Remove, finished/InfiniteLives guard, OnLivesChanged, lives==0 defeat branch) is untouched"
+     },
+     {
+      "check": "Game data unchanged: WaveSpawner lives 20; damageToBase Private 1, Sergeant 1, Tank 3",
+      "passed": true,
+      "evidence": "Game data: WaveSpawner.lives=20; Enemy_Private damageToBase=1; Enemy_Sergeant damageToBase=1; Enemy_Tank damageToBase=3. show_changes reports 'GAME DATA CHANGES: (none)'"
+     },
+     {
+      "check": "Playtest bot=false, no towers: lives drop by each enemy's damageToBase",
+      "passed": true,
+      "evidence": "towers_placed_by_bot=0, kills=0, leaks=20. Events: wave1 start lives 20 -> wave2 start lives 14 (6 Privates leaked, -6); wave2 start lives 4 (10 Privates, -10); wave3 start lives 4 -> defeat lives 0 (6 Privates + 3 Sergeants = -9, clamped at 0). Matches spawned counts (22 Privates, 3 Sergeants) at 1 dmg each. Tank (dmg 3) was not exercised in this run, so its per-enemy amount is only verified by the data, not by playtest."
+     },
+     {
+      "check": "Playtest with no towers ends in defeat (lives 0, game-over fires, not victory)",
+      "passed": true,
+      "evidence": "outcome=defeat, lives_left=0, wave_reached 3/8; event 't=225 defeat, lives 0'; final screenshot shows the 'Defeat' panel ('Bugs broke through on wave 3 of 8') and HUD hearts 0"
+     },
+     {
+      "check": "No NullReferenceException or runtime errors related to HandleReachedEnd or lives",
+      "passed": true,
+      "evidence": "playtest errors: [] (empty); no exceptions reported in state JSON"
+     },
+     {
+      "check": "Only Assets/Scripts/Enemies/WaveSpawner.cs changed",
+      "passed": true,
+      "evidence": "show_changes: 1 file changed, 1 insertion, 1 deletion, only Assets/Scripts/Enemies/WaveSpawner.cs; no game data changes"
+     }
+    ],
+    "problems": [
+     "Minor coverage gap: the no-tower playtest contained only Private and Sergeant leaks (damage 1 each), so the Tank's damageToBase=3 subtraction is confirmed by code and data but not exercised at runtime. Not a failure."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.00686405,
+   "input_tokens": 27005,
+   "output_tokens": 2107,
+   "cache_read_tokens": 41015,
+   "turns": 6,
+   "seconds": 85.989,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 70.6,
+ "question": null,
+ "route": null
+}

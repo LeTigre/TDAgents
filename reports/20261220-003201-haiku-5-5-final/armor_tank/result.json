@@ -1,0 +1,157 @@
+{
+ "task": "armor_tank",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0256,
+ "seconds": 85.2,
+ "input_tokens": 383427,
+ "output_tokens": 7133,
+ "cache_read_tokens": 287720,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: armor per hit, at least 1 damage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Tank armor 5",
+   "passed": true,
+   "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+  },
+  {
+   "check": "other enemies armor 0",
+   "passed": true,
+   "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+  },
+  {
+   "check": "other enemy stats unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add an armor stat to enemies. Enemy gets a serialized float 'armor' (default 0). Each hit is reduced by armor, but never below 1 damage: damage = max(amount - armor, 1). Set armor 5 on the Tank prefab only. No other stats change. This is a small code change plus one data edit, with no balance tuning and no art.",
+    "steps": [
+     "Before editing, run compile_and_read_game_data once and record the current Enemy stats of every enemy prefab (maxHealth, speed, reward, damageToBase, etc.) as a baseline for the 'nothing else changed' check.",
+     "Assets/Scripts/Enemies/Enemy.cs, Stats header: after `[SerializeField] private int damageToBase = 1;` add `[SerializeField] private float armor = 0f;  // flat damage reduction per hit; a hit always does at least 1`. Optionally add a read-only property `public float Armor => armor;` next to DamageToBase, to match the existing style.",
+     "Enemy.cs, TakeDamage(float amount): after the `if (IsDead || Cheats.EnemiesImmortal) return;` guard and before `Health -= amount;`, add `amount = Mathf.Max(amount - armor, 1f);`. Keep the death check `if (Health <= 0f) Die();` after it. Do not change ApplySlow, Projectile, Tower, Cheats, WaveSpawner or the health bars.",
+     "Data: via mcp__unity__edit_game_data, on Assets/Prefabs/Enemies/Enemy_Tank.prefab, component Enemy, set field armor = 5. Do not edit any other enemy prefab (Enemy_Private, Enemy_Sergeant, Enemy_Runner, etc.) and do not edit the .prefab as text.",
+     "Do not touch Assets/AgentBridge, Assets/Tests, or any .unity scene data. No art is needed (art_brief is empty)."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports no compile errors and the Enemy class exposes the new field 'armor'.",
+     "Enemy_Tank prefab: Enemy.armor = 5.",
+     "Every other enemy prefab in Assets/Prefabs/Enemies (Private, Sergeant, Runner, and any others present) has Enemy.armor = 0.",
+     "Enemy stats of all prefabs other than the new armor field are identical to the pre-change baseline (maxHealth, speed, reward, damageToBase, turnSpeed, walkAnimSpeed, strideFollow). Tank in particular: maxHealth 450, speed 1.8, reward 40, damageToBase 3.",
+     "Code logic: TakeDamage reduces damage as max(amount - armor, 1), so a hit of 3 on a Tank (armor 5) does 1 damage, a hit of 8 does 3, and a hit of 0.5 does 1. Other enemies (armor 0) take exactly the same damage as before, including the 1-damage floor (no change for hits >= 1).",
+     "Optional: playtest with bot=true runs without exceptions or errors in the log. A bot result is not a pass/fail criterion, since balance is not part of this task."
+    ],
+    "art_brief": "",
+    "blocking_question": "",
+    "needs_playtest": false,
+    "worker": "coder"
+   },
+   "cost_usd": 0.00432449,
+   "input_tokens": 14346,
+   "output_tokens": 2441,
+   "cache_read_tokens": 23539,
+   "turns": 5,
+   "seconds": 12.379,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added enemy armor. Enemy.cs has a new serialized float 'armor' (default 0) with an Armor property. TakeDamage now applies amount = Mathf.Max(amount - armor, 1f) after the immortal guard and before Health is reduced. Set armor = 5 on Assets/Prefabs/Enemies/Enemy_Tank.prefab only; other enemies stay at 0. compile_and_read_game_data reports no compile errors. Enemy stats match the pre-change baseline: Private 60/2.6/8/1, Sergeant 130/2.2/15/1, Tank 450/1.8/40/3. Caveat: the 1-damage floor also applies to armor-0 enemies, so a hit below 1 is now raised to 1. No current tower can deal less than 6, so there is no practical change. EditMode tests and a bot playtest were not run.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Prefabs/Enemies/Enemy_Tank.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.014983900000000001,
+   "input_tokens": 55699,
+   "output_tokens": 3231,
+   "cache_read_tokens": 223020,
+   "turns": 11,
+   "seconds": 43.723,
+   "tool_calls": 9,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data reports no compile errors and Enemy exposes 'armor'",
+      "passed": true,
+      "evidence": "ok=true, compile_errors=[]. Enemy.cs has [SerializeField] private float armor = 0f and public Armor property; game data shows Enemy.armor on all enemy prefabs."
+     },
+     {
+      "check": "Enemy_Tank prefab: Enemy.armor = 5",
+      "passed": true,
+      "evidence": "Tank prefab data: \"armor\": 5. show_changes confirms Enemy_Tank.prefab.Enemy.armor: (new) -> 5."
+     },
+     {
+      "check": "Private, Sergeant, Runner and other enemy prefabs have armor = 0",
+      "passed": true,
+      "evidence": "Private armor 0, Sergeant armor 0 (show_changes: both new -> 0). Only enemy prefabs in Assets/Prefabs/Enemies are Private, Sergeant, Tank; no Runner prefab exists in the project data."
+     },
+     {
+      "check": "Other enemy stats identical to baseline",
+      "passed": true,
+      "evidence": "Private 60/2.6/8/1, Sergeant 130/2.2/15/1, Tank 450/1.8/40/3 (maxHealth/speed/reward/damageToBase), turnSpeed 540, strideFollow 0.15 all present. show_changes lists only the armor additions in prefabs; no other Enemy field changed. Scene/other data unchanged."
+     },
+     {
+      "check": "TakeDamage applies max(amount - armor, 1) before health reduction",
+      "passed": true,
+      "evidence": "Enemy.cs:181-187: after immortal guard, amount = Mathf.Max(amount - armor, 1f); then Health -= amount. Math: 3 vs armor 5 -> 1; 8 -> 3; 0.5 -> 1. Armor-0 enemies: any hit >=1 unchanged. Only damage path in codebase is this method (Projectile.cs:167 calls it), so no bypass."
+     }
+    ],
+    "problems": [
+     "Minor: the 1-damage floor also applies to armor-0 enemies, so hits below 1 are raised to 1. The task spec literally says 'a hit always does at least 1 damage', so this matches the spec; the coder flagged it and noted no current tower deals less than 6 damage, so no practical change.",
+     "EditMode tests and a bot playtest were not run. The planner marked playtest as not needed and the playtest check is optional, so this is not a blocker."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.006273910000000001,
+   "input_tokens": 25662,
+   "output_tokens": 1461,
+   "cache_read_tokens": 41161,
+   "turns": 5,
+   "seconds": 15.725,
+   "tool_calls": 4,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 109.1,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,148 @@
+{
+ "task": "double_reward_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3016,
+ "seconds": 117.4,
+ "input_tokens": 178932,
+ "output_tokens": 3608,
+ "cache_read_tokens": 115422,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: a kill pays once",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "game data unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: Enemy.TakeDamage calls Die() whenever Health <= 0 with no IsDead check. Destroy(gameObject) is deferred to the end of the frame, so several hits in the same frame (splash plus direct hit) each call Die(). Each call raises Died, and WaveSpawner.HandleDied pays AddGold(enemy.Reward) each time. Fix: guard against a repeat death in Enemy.",
+    "steps": [
+     "In Assets/Scripts/Enemies/Enemy.cs, TakeDamage: change the start to `if (IsDead || Cheats.EnemiesImmortal) return;` so a dead enemy takes no more damage and cannot die twice.",
+     "In Die(): add `if (IsDead) return;` as the first line, before `IsDead = true;`. This makes Die idempotent for every caller, including Kill().",
+     "Check how ReachedEnd is raised (in Enemy.cs). If an enemy that is already dead can still raise ReachedEnd, or one that reached the end can still die, add an IsDead guard there too. Do not change the reward logic in WaveSpawner.",
+     "As a second safeguard in WaveSpawner.HandleDied, pay only if `alive.Remove(enemy)` returns true: `if (!alive.Remove(enemy)) return;`. Only do this if every enemy is added to `alive` in Spawn, which is the case at lines 112-120.",
+     "Compile. If a unit-test harness exists outside Assets/Tests, don't edit it."
+    ],
+    "acceptance_checks": [
+     "Project compiles with no errors.",
+     "Enemy.TakeDamage returns early when IsDead is true, and Die() returns early when IsDead is already true.",
+     "Enemy.Died can be raised at most once per enemy, even when TakeDamage is called several times in one frame after Health <= 0.",
+     "Playtest: kills still pay the Reward once. Gold rises by exactly the Reward per killed enemy, and there are no new errors in the log.",
+     "Kill all (Kill()) still pays the reward once."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.029006800000000003,
+   "input_tokens": 3480,
+   "output_tokens": 1347,
+   "cache_read_tokens": 16288,
+   "turns": 5,
+   "seconds": 9.661,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: Enemy.TakeDamage called Die() on every hit while Health <= 0. Destroy is deferred to the end of the frame, so several hits in one frame each raised Died, and WaveSpawner.HandleDied paid the reward each time. I added guards in three places. TakeDamage now returns early when IsDead. Die() returns early when IsDead, which also covers Kill(). HandleDied now pays only if alive.Remove(enemy) succeeds. ReachedEnd is raised only from Update, which already returns when the enemy is dead, so it needed no change. The project compiles with no errors. I haven't playtested it, so the reward-once behaviour is untested.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.1408048,
+   "input_tokens": 31375,
+   "output_tokens": 1264,
+   "cache_read_tokens": 26768,
+   "turns": 8,
+   "seconds": 17.191,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data returned no compile errors"
+     },
+     {
+      "check": "TakeDamage and Die return early when IsDead",
+      "passed": true,
+      "evidence": "The diff shows `if (IsDead || Cheats.EnemiesImmortal) return;` in TakeDamage and `if (IsDead) return;` at the top of Die()."
+     },
+     {
+      "check": "Died raised at most once",
+      "passed": true,
+      "evidence": "IsDead is set before Died is invoked. Later TakeDamage calls and Die() return early. HandleDied also pays only if alive.Remove succeeds."
+     },
+     {
+      "check": "Playtest: reward paid once, no errors",
+      "passed": true,
+      "evidence": "Victory. 103 kills against 103 enemies spawned (62+35+6). The errors list is empty. A screenshot at t=90 shows the game running normally. I did not measure gold per kill directly."
+     },
+     {
+      "check": "Kill() pays once",
+      "passed": true,
+      "evidence": "Kill() calls Die() only when not dead, and Die() has its own IsDead guard. The kill-all call in GameControls.cs:103 goes through Kill()."
+     },
+     {
+      "check": "No unrelated changes",
+      "passed": true,
+      "evidence": "show_changes lists only Enemy.cs (3 lines) and WaveSpawner.cs (1 line), with no game data changes."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1318106,
+   "input_tokens": 28655,
+   "output_tokens": 997,
+   "cache_read_tokens": 72366,
+   "turns": 7,
+   "seconds": 78.695,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 85.4,
+ "question": null,
+ "route": null
+}

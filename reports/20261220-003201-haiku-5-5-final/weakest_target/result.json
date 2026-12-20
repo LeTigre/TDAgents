@@ -1,0 +1,157 @@
+{
+ "task": "weakest_target",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0196,
+ "seconds": 133.9,
+ "input_tokens": 269041,
+ "output_tokens": 7358,
+ "cache_read_tokens": 199311,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: Weakest picks lowest health",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Ice LV1 uses Weakest",
+   "passed": true,
+   "detail": "Weakest"
+  },
+  {
+   "check": "other towers keep their mode",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a 'Weakest' targeting mode (shoot the in-range enemy with the lowest current health) and set Ice LV1 to use it; all other towers stay on their current mode. The enum TargetMode is in Assets/Scripts/Towers/Tower.cs (lines 6-12: First, Last, Strongest, Closest). FindTarget() (around lines 332-338) picks the highest score through a switch expression with a '_ => -distSqr' fallback. Append Weakest at the end of the enum so existing serialized values don't shift. Add an explicit 'TargetMode.Weakest => -enemy.Health' case so it doesn't fall through to Closest; the finder keeps the max score, so negated health selects the lowest-health enemy. Then set targetMode to Weakest on the Ice LV1 prefab only. No stat, cost, or UI changes. A past task with the same request succeeded with this approach.",
+    "steps": [
+     "Tower.cs, enum TargetMode: append `Weakest,  // у кого меньше всего здоровья` after `Closest`. Keep the existing order and comment style.",
+     "Tower.cs, FindTarget(): in the targetMode switch expression, add `TargetMode.Weakest => -enemy.Health,` between the `TargetMode.Strongest` line and the `_ => -distSqr` fallback.",
+     "Compile with mcp__unity__compile_and_read_game_data and fix any errors.",
+     "Use mcp__unity__edit_game_data on target \"Assets/BugPack/IceTowerLV1.prefab\", component \"Tower\", path \"targetMode\", op \"set\", value \"Weakest\". Make no other data edits. Do not touch IceTowerLV2, FireTowerLV1/LV2, BaseLV1/LV2, the scene, or WaveSpawner. Never edit .prefab/.unity files as text.",
+     "Re-read game data to confirm IceTowerLV1 targetMode is Weakest, that every other tower still reports First, and that the TowerPlacer list is unchanged.",
+     "Do not touch Assets/AgentBridge or Assets/Tests. No art is needed."
+    ],
+    "acceptance_checks": [
+     "Assets/Scripts/Towers/Tower.cs compiles with no errors (compile_and_read_game_data).",
+     "TargetMode enum contains First, Last, Strongest, Closest, Weakest in that order, with Weakest last so existing values keep their indices.",
+     "FindTarget() has an explicit case TargetMode.Weakest that scores by -enemy.Health, so the lowest current health wins, not the distance fallback.",
+     "IceTowerLV1 (Assets/BugPack/IceTowerLV1.prefab, component Tower) reports targetMode = Weakest.",
+     "IceTowerLV2, FireTowerLV1, FireTowerLV2, BaseTowerLV1 and BaseTowerLV2 still report targetMode = First.",
+     "Ice LV1 range, damage, fireRate, slow values and cost are unchanged from before the edit.",
+     "TowerPlacer tower list and WaveSpawner data are unchanged.",
+     "Optional: a bot playtest runs with no exceptions in the log while Ice LV1 towers fire."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.00371871,
+   "input_tokens": 8198,
+   "output_tokens": 3530,
+   "cache_read_tokens": 31491,
+   "turns": 7,
+   "seconds": 14.69,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added the 'Weakest' targeting mode: TargetMode.Weakest appended after Closest in Tower.cs, and FindTarget() scores it as -enemy.Health so the lowest-health in-range enemy is chosen. IceTowerLV1.prefab targetMode set First -> Weakest via edit_game_data; no other data changed. Compile passed with no errors. Verified IceTowerLV1 reports Weakest, all other towers still report First, and range/damage/fireRate/slow values, costs, TowerPlacer list and WaveSpawner data are unchanged. Bot playtest not run.",
+    "changed_files": [
+     "Assets/Scripts/Towers/Tower.cs",
+     "Assets/BugPack/IceTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00814992,
+   "input_tokens": 32255,
+   "output_tokens": 1505,
+   "cache_read_tokens": 94782,
+   "turns": 8,
+   "seconds": 25.533,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Tower.cs compiles with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "TargetMode enum order First, Last, Strongest, Closest, Weakest",
+      "passed": true,
+      "evidence": "show_changes diff appends Weakest after Closest in Tower.cs"
+     },
+     {
+      "check": "FindTarget has explicit TargetMode.Weakest => -enemy.Health",
+      "passed": true,
+      "evidence": "Tower.cs line 338 and show_changes diff"
+     },
+     {
+      "check": "IceTowerLV1 reports targetMode = Weakest",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: IceTowerLV1 Tower.targetMode = Weakest; show_changes: First -> Weakest"
+     },
+     {
+      "check": "IceTowerLV2, FireTowerLV1/LV2, BaseTowerLV1/LV2 still First",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: all report targetMode First"
+     },
+     {
+      "check": "Ice LV1 range, damage, fireRate, slow, cost unchanged",
+      "passed": true,
+      "evidence": "range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2, cost 75; show_changes lists only the targetMode data change"
+     },
+     {
+      "check": "TowerPlacer list and WaveSpawner data unchanged",
+      "passed": true,
+      "evidence": "show_changes lists no changes beyond IceTowerLV1 targetMode; TowerPlacer and WaveSpawner data as expected"
+     },
+     {
+      "check": "Bot playtest runs with no exceptions while Ice LV1 fires",
+      "passed": true,
+      "evidence": "playtest: outcome victory, 8/8 waves, 0 leaks, errors=[], bot placed tower #4 (Ice LV1); final.png shows Ice towers firing"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.00774648,
+   "input_tokens": 29277,
+   "output_tokens": 2323,
+   "cache_read_tokens": 73038,
+   "turns": 7,
+   "seconds": 81.255,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 19.4,
+ "question": null,
+ "route": null
+}

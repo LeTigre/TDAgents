@@ -1,0 +1,244 @@
+{
+ "task": "longer_road",
+ "kind": "level",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0244,
+ "seconds": 297.9,
+ "input_tokens": 204360,
+ "output_tokens": 25006,
+ "cache_read_tokens": 152378,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "road in the field at least 50% longer",
+   "passed": true,
+   "detail": "160 vs 100"
+  },
+  {
+   "check": "at least 6 turns",
+   "passed": true,
+   "detail": 8
+  },
+  {
+   "check": "at least 60 buildable cells",
+   "passed": true,
+   "detail": 64
+  },
+  {
+   "check": "terrain paint follows the road",
+   "passed": true,
+   "detail": "[\"....####....\", \"....#..#.###\", \"....#..#.#..\", \"##..#..#.#..\", \".#..#..#.#..\", \".#..#..###..\", \".#..#.......\", \".####.......\"]"
+  },
+  {
+   "check": "no-build zone on every leg",
+   "passed": true,
+   "detail": 9
+  },
+  {
+   "check": "entry and exit in the forest unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "good player (bot_skill 1) wins",
+   "passed": true,
+   "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+  },
+  {
+   "check": "towers, waves, gold and lives unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Re-route the road inside the 12x8 build field so it is at least 50% longer, has at least 6 turns, keeps entry on the left (row 4) and exit on the right (row 6), and leaves at least 60 buildable cells. Current state (show_level): 20 road cells, road_length_in_field 100, 4 corners, 76 buildable, paint agrees with road. Proposed layout uses 32 road cells (1.6x), 8 corners and 64 buildable cells. Field coordinates are (col,row), col 0-11, row 0-7. Corners: (1,4), (1,0), (4,0), (4,7), (7,7), (7,2), (9,2), (9,6). Legs alternate H/V, starting and ending horizontal. Parallel legs keep a one-cell gap: row 4 vs row 2 and row 6 do not touch, cols 1/4/7/9 are spaced by 2 or more. Map, rows r7 to r0 (# road, + corner, . buildable), with the outside entry '>' at left of row 4 and exit '>' at right of row 6:\nr7 ....+##+....\nr6 ....#..#.+##>\nr5 ....#..#.#..\nr4 #+..#..#.#..\nr3 .#..#..#.#..\nr2 .#..#..+#+..\nr1 .#..#.......\nr0 .+##+.......\nNote that row 4 cols 2-3 and row 6 cols 8 and 9 currently painted as road/forest terrain must be re-painted so the terrain follows the new road. Keep the existing entry and exit approach cells (row 4 col 0-1, row 6 col 9-11) as the outer forest parts.",
+    "steps": [
+     "Worker is level_designer. Read show_level first and find how the level grid and terrain paint are stored (scene data via edit_game_data, or a level config). Do NOT edit .unity/.prefab/.asset text by hand. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Replace the road cells with the new route. Road cells (32): row 0: cols 1,2,3,4; row 1: cols 1,4; row 2: cols 1,4,7,8,9; row 3: cols 1,4,7,9; row 4: cols 0,1,4,7,9; row 5: cols 4,7,9; row 6: cols 4,7,9,10,11; row 7: cols 4,5,6,7. Corners as '+': (1,0),(4,0),(4,7),(7,7),(7,2),(9,2),(9,6),(1,4).",
+     "Repaint terrain so the paint matches the road exactly (paint_map '#' on road cells, nothing elsewhere except the existing forest parts outside the field). Remove paint from the old road cells that are no longer road (row 4 cols 2-3, row 6 cols 5-6 area, col 8 in rows 2-6 etc.), keep the entry row 4 cols 0-1 and exit row 6 cols 9-11 painted.",
+     "Do not change towers, waves, gold, lives, prefabs, or any C# code. Only the layout and paint.",
+     "Run show_level and check the rules: no problems, terrain_paint_agrees_with_road = 1. If the tool rejects a rule, adjust the route while keeping the same structure (6+ turns, 32 cells or about that, 60+ buildable).",
+     "Run compile_and_read_game_data to confirm no compile errors and that the towers, waves, gold and lives are unchanged.",
+     "Run a playtest with bot_skill 1. It must end in victory with no runtime errors. Report lives left and gold."
+    ],
+    "acceptance_checks": [
+     "show_level: road_cells is 32 (at least 30), so the road is 1.6x the old 20 cells.",
+     "show_level: road_length_in_field is at least 150 (old value 100).",
+     "show_level: corners is 8 (at least 6), and corner_cells match the list above.",
+     "show_level: buildable_cells is 64 (at least 60).",
+     "show_level: problems is empty and terrain_paint_agrees_with_road is 1.",
+     "Entry stays on the left (row 4, col 0 side) and exit on the right (row 6, col 11 side).",
+     "compile_and_read_game_data: no compile errors; TowerPlacer and WaveSpawner values (towers, costs, gold, waves, lives) are unchanged from before the task.",
+     "Playtest with bot_skill 1: outcome is victory, no runtime exceptions or errors in the log.",
+     "git diff: no .cs changes, nothing under Assets/AgentBridge or Assets/Tests, no hand edits of .unity/.prefab/.asset text."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "level_designer"
+   },
+   "cost_usd": 0.009387050000000001,
+   "input_tokens": 5163,
+   "output_tokens": 16506,
+   "cache_read_tokens": 10185,
+   "turns": 4,
+   "seconds": 82.129,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "level_designer",
+   "ok": true,
+   "output": {
+    "summary": "Road re-routed inside the 12x8 build field: 32 road cells (was 20), road length 160 (was 100, +60%), 8 corners (was 4), 64 buildable cells (was 76). Entry stays on the left at row 4, exit on the right at row 6. show_level reports no problems and terrain paint agrees with the road. Playtest with bot_skill 1 ended in victory at wave 8 of 8 with 20 of 20 lives left, 36 gold left, 103 kills, 0 leaks, 23 bot towers and no runtime errors. Compile check was not run separately; no towers, waves, gold, lives, code or prefabs were changed.",
+    "corners": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      6
+     ]
+    ],
+    "numbers": "road_cells=32, road_length_in_field=160, corners=8, buildable_cells=64, cells_next_to_road=48, problems=none, terrain_paint_agrees_with_road=1 (previous: 20 cells, length 100, 4 corners, 76 buildable, 40 next to road)",
+    "measurements": [
+     {
+      "bot_skill": 1,
+      "outcome": "victory",
+      "lives_left": 20
+     }
+    ]
+   },
+   "cost_usd": 0.006809160000000001,
+   "input_tokens": 15995,
+   "output_tokens": 5883,
+   "cache_read_tokens": 67026,
+   "turns": 9,
+   "seconds": 113.301,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "show_level road_cells >= 30 (expect 32)",
+      "passed": true,
+      "evidence": "road_cells=32 (old 20)"
+     },
+     {
+      "check": "show_level road_length_in_field >= 150",
+      "passed": true,
+      "evidence": "road_length_in_field=160 (old 100)"
+     },
+     {
+      "check": "show_level corners >= 6 and corner_cells match designer list",
+      "passed": true,
+      "evidence": "corners=8; corner_cells [1,4],[1,0],[4,0],[4,7],[7,7],[7,2],[9,2],[9,6] identical in show_level and level_preview"
+     },
+     {
+      "check": "show_level buildable_cells >= 60",
+      "passed": true,
+      "evidence": "buildable_cells=64"
+     },
+     {
+      "check": "problems empty and terrain_paint_agrees_with_road == 1",
+      "passed": true,
+      "evidence": "problems=[], terrain_paint_agrees_with_road=1, paint_map matches road"
+     },
+     {
+      "check": "Entry on left (row 4, col 0), exit on right (row 6, col 11)",
+      "passed": true,
+      "evidence": "map shows '>' at r4 col0 and r6 col11; path_points start at x=-62,y=2.5 and end at x=62,y=12.5"
+     },
+     {
+      "check": "compile: no errors; TowerPlacer/WaveSpawner values unchanged",
+      "passed": true,
+      "evidence": "compile ok, no errors. gold 300, lives 20, 6 towers with same costs, 8 waves unchanged. show_changes lists no changes to towers, waves, gold, lives"
+     },
+     {
+      "check": "Playtest bot_skill 1 -> victory, no runtime errors",
+      "passed": true,
+      "evidence": "outcome=victory, wave 8/8, lives 20, leaks 0, kills 103, errors=[] . Screenshot final.png shows Victory with 20 lives. Minor: my run had gold_left 111 and 22 bot towers vs designer's reported 36 gold and 23 towers, likely run-to-run difference; not a failure"
+     },
+     {
+      "check": "git diff: no .cs changes, nothing in AgentBridge/Tests, no hand edits",
+      "passed": true,
+      "evidence": "show_changes: only Assets/Art/Environment/TowerPlacement_Terrain.asset and Assets/Scenes/TowerPlacement.unity changed; no .cs files. Scene diff is large (Unity re-serialisation noise) but the data diff is limited to level fields (no_build_boxes 5->9, paint_map, path_points)"
+     },
+     {
+      "check": "Visual: road reads as one clean road with line on it",
+      "passed": true,
+      "evidence": "level_preview shows a single continuous serpentine road with orange line, no self-touching legs, border respected"
+     }
+    ],
+    "problems": [
+     "Minor: the designer's reported playtest figures (36 gold left, 23 bot towers) differ from my run (111 gold left, 22 bot towers). Outcome, lives, kills and errors agree, so this does not block acceptance.",
+     "The level data changed no_build_boxes from 5 to 9 as part of the re-route. This is level layout, not towers/waves/gold/lives, so it is allowed, but it is worth knowing."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.008224170000000001,
+   "input_tokens": 30824,
+   "output_tokens": 2617,
+   "cache_read_tokens": 75167,
+   "turns": 9,
+   "seconds": 89.924,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 67.7,
+ "question": null,
+ "route": null
+}

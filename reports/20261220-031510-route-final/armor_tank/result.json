@@ -1,0 +1,184 @@
+{
+ "task": "armor_tank",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.247,
+ "seconds": 60.7,
+ "input_tokens": 139163,
+ "output_tokens": 2657,
+ "cache_read_tokens": 86275,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: armor per hit, at least 1 damage",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Tank armor 5",
+   "passed": true,
+   "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+  },
+  {
+   "check": "other enemies armor 0",
+   "passed": true,
+   "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+  },
+  {
+   "check": "other enemy stats unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "code",
+    "difficulty": "medium",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-haiku-5-5",
+     "coder": "claude-sonnet-5-5",
+     "balancer": "claude-haiku-5-5",
+     "level_designer": "claude-haiku-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "Adds new C# logic: a serialized 'armor' float on Enemy (default 0) subtracted from every hit with a minimum of 1 damage. It also needs one data change, setting armor to 5 on the Tank prefab, and leaving all other enemy stats untouched. This is one small code change plus a single value, so medium."
+   },
+   "cost_usd": 0.00030658,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a serialized 'armor' field to Enemy. TakeDamage subtracts it from each hit, with a minimum of 1 damage. Set armor to 5 on Enemy_Tank only.",
+    "steps": [
+     "In Assets/Scripts/Enemies/Enemy.cs add `[SerializeField] private float armor = 0f;` next to maxHealth, plus a public getter `public float Armor => armor;`.",
+     "In TakeDamage (line ~179), after the IsDead/immortal check, change the damage line to `Health -= Mathf.Max(1f, amount - armor);`. Do not touch any other code.",
+     "Run compile_and_read_game_data to check it compiles. Then use edit_game_data to set armor = 5 on Assets/Prefabs/Enemies/Enemy_Tank.prefab (Enemy component). Leave Enemy_Private and Enemy_Sergeant at the default 0. Do not change any other stats."
+    ],
+    "acceptance_checks": [
+     "The project compiles with no errors.",
+     "Game data shows Enemy_Tank armor = 5, and Enemy_Private and Enemy_Sergeant armor = 0.",
+     "All other enemy stats (health, speed, reward and so on) are unchanged from before.",
+     "Code check: TakeDamage applies max(1, amount - armor). A 3-damage hit on the Tank does 1 damage, and a 10-damage hit does 5. On a 0-armor enemy, damage is unchanged."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0244159,
+   "input_tokens": 3153,
+   "output_tokens": 1006,
+   "cache_read_tokens": 17559,
+   "turns": 5,
+   "seconds": 6.922,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added serialized `armor` (default 0) and a public `Armor` getter to Enemy. TakeDamage now does `Health -= Mathf.Max(1f, amount - armor)`. Set armor = 5 on Enemy_Tank. The compile check passed with no errors. Game data shows Tank armor 5 and Private and Sergeant armor 0. No other enemy stats changed. I didn't playtest. I checked the damage rule only by reading the code: a 3-damage hit on the Tank does 1, a 10-damage hit does 5.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Prefabs/Enemies/Enemy_Tank.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.1130621,
+   "input_tokens": 24945,
+   "output_tokens": 1045,
+   "cache_read_tokens": 28481,
+   "turns": 7,
+   "seconds": 25.805,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_and_read_game_data ok, compile_errors empty"
+     },
+     {
+      "check": "Armor values",
+      "passed": true,
+      "evidence": "Tank armor 5, Private 0, Sergeant 0"
+     },
+     {
+      "check": "Other stats unchanged",
+      "passed": true,
+      "evidence": "The only data changes are the three armor fields. Tank is still 450 hp, speed 1.8, reward 40, damageToBase 3."
+     },
+     {
+      "check": "TakeDamage formula",
+      "passed": true,
+      "evidence": "Health -= Mathf.Max(1f, amount - armor). A 3 hit on the Tank does 1 and a 10 hit does 5. With armor 0, damage is unchanged for any hit of 1 or more. Nothing else changes Health directly."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1092315,
+   "input_tokens": 24790,
+   "output_tokens": 606,
+   "cache_read_tokens": 40235,
+   "turns": 5,
+   "seconds": 13.278,
+   "tool_calls": 4,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 88.8,
+ "question": null,
+ "route": {
+  "kind": "code",
+  "difficulty": "medium",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-sonnet-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "Adds new C# logic: a serialized 'armor' float on Enemy (default 0) subtracted from every hit with a minimum of 1 damage. It also needs one data change, setting armor to 5 on the Tank prefab, and leaving all other enemy stats untouched. This is one small code change plus a single value, so medium."
+ }
+}

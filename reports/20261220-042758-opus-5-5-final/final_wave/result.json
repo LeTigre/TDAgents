@@ -1,0 +1,167 @@
+{
+ "task": "final_wave",
+ "kind": "data",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.8232,
+ "seconds": 148.9,
+ "input_tokens": 245304,
+ "output_tokens": 4338,
+ "cache_read_tokens": 157172,
+ "checks": [
+  {
+   "check": "9 waves",
+   "passed": true,
+   "detail": 9
+  },
+  {
+   "check": "first 8 waves unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sergeants 10 x 0.8, hp x1.5",
+   "passed": true,
+   "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+  },
+  {
+   "check": "tanks 3 x 2.5, delay 4, hp x1.5",
+   "passed": true,
+   "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "playtest sees 9 waves",
+   "passed": true,
+   "detail": 9
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a 9th and final wave to WaveSpawner in Assets/Scenes/TowerPlacement.unity. This only changes scene data; no C# changes. I checked the current data: there are 8 waves, and the last one (waves[7]) has 3 groups: Tank 3, Sergeant 10 and Private 12. Victory triggers once every wave has spawned and all enemies are dead, so appending a wave makes it the final one automatically. The prefabs exist: Enemy_Sergeant (130 HP) and Enemy_Tank (450 HP). A past run of the same task worked with resize + set, so this plan reuses that approach.",
+    "steps": [
+     "Make one mcp__unity__edit_game_data call with target \"scene\" and component \"WaveSpawner\". Edits run in order.",
+     "Edit 1: path \"waves\", op resize, value 9. The new element waves[8] is a copy of waves[7], which has 3 groups, so it must be trimmed.",
+     "Edit 2: path \"waves.Array.data[8].groups\", op resize, value 2.",
+     "Edit 3 (Sergeant group): set these paths under waves.Array.data[8].groups.Array.data[0]: prefab = \"Assets/Prefabs/Enemies/Enemy_Sergeant.prefab\", count = 10, interval = 0.8, delay = 0, healthMultiplier = 1.5.",
+     "Edit 4 (Tank group): set these paths under waves.Array.data[8].groups.Array.data[1]: prefab = \"Assets/Prefabs/Enemies/Enemy_Tank.prefab\", count = 3, interval = 2.5, delay = 4, healthMultiplier = 1.5. Set every field explicitly, because the copied values are wrong.",
+     "Do not change waves[0]..waves[7], firstWaveDelay (15), timeBetweenWaves (12), lives (20), TowerPlacer, prefabs, Assets/Tests or Assets/AgentBridge. Do not edit the .unity file as text.",
+     "Run mcp__unity__compile_and_read_game_data once to check the result. Then run playtest with bot=true and check for runtime errors and that wave 9 is reached. If the bot loses, that is a balance result: report it and do not change the numbers."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data returns ok with no compile errors.",
+     "WaveSpawner.waves has exactly 9 entries.",
+     "waves[8] has exactly 2 groups.",
+     "waves[8].groups[0] is prefab Assets/Prefabs/Enemies/Enemy_Sergeant.prefab, count 10, interval 0.8, delay 0, healthMultiplier 1.5.",
+     "waves[8].groups[1] is prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 3, interval 2.5, delay 4, healthMultiplier 1.5.",
+     "waves[0]..waves[7] are unchanged; for example, waves[7] still has 3 groups: Tank 3/4/0/1.3, Sergeant 10/0.9/2/1.3 and Private 12/0.6/8/1.3.",
+     "firstWaveDelay 15, timeBetweenWaves 12, lives 20, gold 300 and the tower list are unchanged.",
+     "The bot playtest runs without exceptions or errors in the log and reaches wave 9; the outcome (win or loss) is reported."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.2762326,
+   "input_tokens": 29790,
+   "output_tokens": 1675,
+   "cache_read_tokens": 22183,
+   "turns": 5,
+   "seconds": 21.923,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I added wave 9 as the new final wave, and the project compiles with no errors. I didn't check that the game actually plays through it: the bot playtest tool wasn't available to me, and the test run came back with 0 tests found, so nothing ran there either.\n\nThe change was made in the WaveSpawner on the main scene (Assets/Scenes/TowerPlacement.unity) through edit_game_data. No C# code changed. Reading the game data back confirms:\n- There are now 9 waves, and wave 9 has exactly 2 groups:\n  - 10 Sergeants (Enemy_Sergeant.prefab), 0.8 s apart, starting at once (delay 0), health ×1.5.\n  - 3 Tanks (Enemy_Tank.prefab), 2.5 s apart, starting 4 s into the wave, health ×1.5.\n- Waves 1–8 are unchanged. Wave 8 still has Tank 3/4/0/1.3, Sergeant 10/0.9/2/1.3 and Private 12/0.6/8/1.3.\n- The other settings are unchanged: first wave delay 15, time between waves 12, lives 20, gold 300, and the same six towers.\n\nThe game declares victory once every wave has spawned and all enemies are dead, so wave 9 should be the final wave without any code change. Still to do: a bot playtest to check that wave 9 runs without errors and to see whether the bot wins or loses it.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.287356,
+   "input_tokens": 30395,
+   "output_tokens": 1586,
+   "cache_read_tokens": 62540,
+   "turns": 5,
+   "seconds": 35.973,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles without errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "WaveSpawner.waves has exactly 9 entries",
+      "passed": true,
+      "evidence": "There are 9 wave entries in the data, and the playtest shows wave_count 9"
+     },
+     {
+      "check": "waves[8] has exactly 2 groups",
+      "passed": true,
+      "evidence": "waves[8].groups holds two entries"
+     },
+     {
+      "check": "waves[8].groups[0] is Sergeant 10/0.8/0/1.5",
+      "passed": true,
+      "evidence": "Enemy_Sergeant.prefab with count 10, interval 0.8, delay 0, healthMultiplier 1.5"
+     },
+     {
+      "check": "waves[8].groups[1] is Tank 3/2.5/4/1.5",
+      "passed": true,
+      "evidence": "Enemy_Tank.prefab with count 3, interval 2.5, delay 4, healthMultiplier 1.5"
+     },
+     {
+      "check": "waves[0]..[7] are unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only waves[8] fields as new. waves[7] is still Tank 3/4/0/1.3, Sergeant 10/0.9/2/1.3 and Private 12/0.6/8/1.3"
+     },
+     {
+      "check": "Global settings and tower list are unchanged",
+      "passed": true,
+      "evidence": "firstWaveDelay 15, timeBetweenWaves 12, lives 20, gold 300, and the same 6 towers. No other game-data changes appear in show_changes"
+     },
+     {
+      "check": "Bot playtest reaches wave 9 with no errors, and the outcome is reported",
+      "passed": true,
+      "evidence": "Outcome is victory at t=277 with 20 lives and 0 leaks. wave_reached is 9/9 and the errors list is empty. Sergeant spawns total 45 and Tank spawns total 9; both totals fit the 10 Sergeants and 3 Tanks added by wave 9. The final screenshot shows 'Victory! All 9 waves repelled.'"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2595738,
+   "input_tokens": 27947,
+   "output_tokens": 1077,
+   "cache_read_tokens": 72449,
+   "turns": 6,
+   "seconds": 80.249,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 70.3,
+ "question": null,
+ "route": null
+}

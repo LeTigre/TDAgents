@@ -68,3 +68,24 @@ playtests and must spend the last ones measuring every bot level on the final da
 
 The same check found a small probe bug: an empty screenshot list made the bot crash on start
 (`FormatException`). Empty items are skipped now.
+
+## 6. tower_upgrade: the hidden test failed correct code
+
+In the full 16-task eval Sonnet, Opus and the router failed `tower_upgrade`, and each time QA had accepted the work.
+That looked like three QA false accepts. The grader's detail said `UpgradeIndex` returned -1 where 3 was expected.
+All three solutions looked for the LV2 option with `towers[i].prefab != null && name == target`. The hidden test built
+its tower list with names and prices only, so no option had a prefab and the lookup found nothing. In the game every
+option has a prefab, and skipping one without it is the safer code. Haiku's solution had no such check and passed.
+QA was right and the test was wrong. Fix: the test gives each option a placeholder prefab. The task was re-run for
+every model: all four pass, and the test still fails on the untouched game.
+
+## 7. crystal_tower: QA asked for something the tools could not do
+
+Haiku's first run failed after three attempts. The model was generated and placed, the bot won with the new tower,
+but QA asked to switch the old creature objects off (`SetActive(false)`), while the coder had only hidden their
+renderers. The task asks only to hide the meshes, and the grader accepts hidden renderers, so QA was stricter than
+the task. The coder then tried every way to address a GameObject in edit_game_data and reported that it could not do it.
+Fix: edit_game_data has an `active` operation (target prefab, component = object name, value true/false), with a test.
+Haiku failed the re-run too, for another self-made requirement: its planner asked for separate stone, wood and crystal
+materials on a generated model that has one material, and the coder could not split the mesh. Sonnet, Opus and the
+router passed this task on the first try, so this failure stays in the table.

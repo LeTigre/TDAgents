@@ -1,0 +1,141 @@
+{
+ "task": "lives_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.5867,
+ "seconds": 139.6,
+ "input_tokens": 249289,
+ "output_tokens": 4058,
+ "cache_read_tokens": 190849,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "without towers the player loses",
+   "passed": true,
+   "detail": "defeat"
+  },
+  {
+   "check": "lives reach 0",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Cause: in WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs, line 132) the line reads `lives = Mathf.Max(0, lives);`. It never subtracts the enemy's damage, so lives stay the same and game over can never happen. Enemy.Update already fires ReachedEnd correctly, and Enemy.DamageToBase already exists (default 1). The fix is one line of code. No scene or prefab data changes and no art.",
+    "steps": [
+     "In Assets/Scripts/Enemies/WaveSpawner.cs, HandleReachedEnd: change `lives = Mathf.Max(0, lives);` to `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Leave the rest alone: the `finished || Cheats.InfiniteLives` guard, OnLivesChanged and the game-over block at lives == 0 stay as they are.",
+     "Do not touch Enemy.cs, the Cheats defaults, prefabs or the scene. Check with compile_and_read_game_data that every enemy prefab has damageToBase >= 1. If any prefab shows 0, report it rather than editing it as text.",
+     "Compile, then run a playtest with no towers built and InfiniteLives off (the default)."
+    ],
+    "acceptance_checks": [
+     "The project compiles with no errors (compile_and_read_game_data).",
+     "WaveSpawner.cs HandleReachedEnd subtracts enemy.DamageToBase from lives, clamped at 0.",
+     "Game data: every enemy prefab in Assets/Prefabs/Enemies has damageToBase >= 1. WaveSpawner lives is unchanged (20 unless the scene says otherwise).",
+     "Playtest without placing any towers: the outcome is a loss (game over). Lives fall from the starting value to 0 before the last wave ends, and the run does not end in victory.",
+     "The playtest shows no exceptions or errors in the log.",
+     "Existing unit tests in Assets/Tests still pass."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0771752,
+   "input_tokens": 5197,
+   "output_tokens": 1509,
+   "cache_read_tokens": 27256,
+   "turns": 6,
+   "seconds": 13.831,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I fixed the bug and the project compiles with no errors, but I couldn't do the playtest without towers. No playtest tool is available to me, so it still needs to be run.\n\n**Cause:** in `Assets/Scripts/Enemies/WaveSpawner.cs`, `HandleReachedEnd` set `lives = Mathf.Max(0, lives);`. It never subtracted the enemy's damage, so lives never went down and game over could never fire.\n\n**Fix:** that line is now `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Everything else in the method is unchanged: the `finished || Cheats.InfiniteLives` guard, the `OnLivesChanged` event and the game-over block at 0 lives. I didn't touch any other code, the scene or the prefabs.\n\n**Data check:** starting lives are still 20. Every enemy prefab costs at least 1 life: Enemy_Private 1, Enemy_Sergeant 1, Enemy_Tank 3. With no towers, the first two waves (16 Privates) take 16 lives and wave 3 brings it to 0 partway through, so the run should end in a loss.\n\n**Tests:** the test run returned ok=false with 0 tests, because there are no test files under `Assets/Tests`. Nothing could have passed or failed.\n\n**Still to check in the playtest:**\n- The run with no towers ends in game over, not victory.\n- The log has no errors.\n- Infinite lives is off. That cheat is loaded from saved settings (`Cheats.cs`), so if it was left on, lives will still not drop.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.25321760000000004,
+   "input_tokens": 25905,
+   "output_tokens": 1378,
+   "cache_read_tokens": 92328,
+   "turns": 8,
+   "seconds": 29.354,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Project compiles with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "HandleReachedEnd subtracts enemy.DamageToBase from lives, clamped at 0",
+      "passed": true,
+      "evidence": "WaveSpawner.cs:132 `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. The guard, OnLivesChanged and the game-over block are unchanged."
+     },
+     {
+      "check": "Every enemy has damageToBase >= 1 and lives is unchanged",
+      "passed": true,
+      "evidence": "Private 1, Sergeant 1, Tank 3. WaveSpawner.lives = 20. show_changes: no game-data changes; the only diff is one line in WaveSpawner.cs."
+     },
+     {
+      "check": "Playtest without towers ends in defeat with lives falling to 0",
+      "passed": true,
+      "evidence": "bot=false: outcome=defeat on wave 3 of 8, lives_left=0, leaks=20, kills=0. Lives went 20 → 14 (wave 2 start) → 4 (wave 3 start) → 0 (t=224). Final screenshot shows a 'Defeat' panel and the hearts counter at 0."
+     },
+     {
+      "check": "No runtime errors or exceptions",
+      "passed": true,
+      "evidence": "playtest errors=[]"
+     },
+     {
+      "check": "Existing unit tests still pass",
+      "passed": true,
+      "evidence": "Assets/Tests holds no .cs test files (Glob found none), so the runner reported 0 tests. There are no existing tests that could regress."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.256345,
+   "input_tokens": 27338,
+   "output_tokens": 1171,
+   "cache_read_tokens": 71265,
+   "turns": 9,
+   "seconds": 85.238,
+   "tool_calls": 8,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 61.4,
+ "question": null,
+ "route": null
+}

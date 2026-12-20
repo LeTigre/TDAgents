@@ -1,0 +1,166 @@
+{
+ "task": "double_reward_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0282,
+ "seconds": 155.0,
+ "input_tokens": 374103,
+ "output_tokens": 13149,
+ "cache_read_tokens": 279958,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: a kill pays once",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "game data unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: Enemy.Die() has no \"already dead\" guard, and Enemy.TakeDamage() has no IsDead check either. When several projectiles hit the same enemy in the same frame (Fire splash plus a direct hit, or two towers), the first lethal hit sets IsDead and fires Died. Destroy(gameObject) is deferred to the end of the frame, so the enemy is still alive as an object. Each further hit in that frame calls TakeDamage, Health is already <= 0, so Die() runs again and fires Died again. WaveSpawner.HandleDied then calls placer.AddGold(enemy.Reward) once per call, so the reward is paid 2-3 times. Kill() is the only path that checks !IsDead, so the bug is in the TakeDamage/Die path. Fix: make the kill idempotent in Enemy (ignore damage on a dead enemy, and make Die run once), and add a defence in WaveSpawner so a kill is paid only when the enemy is actually removed from the alive list. Code only, no game data or art changes.",
+    "steps": [
+     "File 1: Assets/Scripts/Enemies/Enemy.cs. In TakeDamage(float amount) (around line 179), change the guard to `if (Cheats.EnemiesImmortal || IsDead) return;` so a dead enemy takes no more damage and cannot die twice. Keep the rest: `Health -= amount; if (Health <= 0f) Die();`.",
+     "In Enemy.cs, Die() (around line 191): add `if (IsDead) return;` as the first line, before IsDead = true, so Died fires at most once per enemy. Kill() already checks !IsDead; leave it as is. Keep the existing GameAudio call and Destroy(gameObject).",
+     "File 2: Assets/Scripts/Enemies/WaveSpawner.cs, HandleDied (around line 117). Pay only when the enemy was really in the alive list: `if (!alive.Remove(enemy)) return;` then `if (placer != null) placer.AddGold(enemy.Reward);`. HandleReachedEnd keeps its current logic. Do not change its behaviour except that it stays consistent with the removal.",
+     "Optional, only if it is clearly cheap: in Projectile.Hit (Assets/Scripts/Towers/Projectile.cs around line 141), the hits loop already skips dead targets in the splash branch. Do not change ApplySlow order. Only add `if (enemy.IsDead) continue;` inside the damage loop if the coder agrees it does not change behaviour for slows. This is defence in depth, not required.",
+     "Do not touch .unity/.prefab/.asset files, TowerPlacer, game data, Assets/AgentBridge, or Assets/Tests. Keep Russian comments and the existing style. Add a short Russian comment at each guard explaining that it prevents a double reward.",
+     "Verify: run compile_and_read_game_data (no compile errors). Then run a playtest with towers (Fire LV1 has splash, so several shots land on one enemy) and check the gold delta per kill: it must equal the enemy reward exactly once (Private = 8 gold). Also check that no runtime errors appear in the log."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports no compile errors.",
+     "Enemy.TakeDamage returns early when IsDead is true (code check: guard `Cheats.EnemiesImmortal || IsDead`).",
+     "Enemy.Die returns early when IsDead is already true, so Died fires at most once per enemy (code check).",
+     "WaveSpawner.HandleDied awards gold only when alive.Remove(enemy) returned true (code check).",
+     "Game data is unchanged: Enemy_Private reward 8, tower costs unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150), sellRefund and lives unchanged.",
+     "Playtest with Fire towers (splash) against a group of enemies: the gold gained for each kill equals the enemy reward exactly once, with no extra payment when two or three shots land in the same frame.",
+     "No runtime errors or exceptions in the playtest log (no NullReference from the new guards).",
+     "show_changes shows changes only in Enemy.cs and WaveSpawner.cs (and optionally Projectile.cs). No .unity/.prefab changes."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.00450863,
+   "input_tokens": 14693,
+   "output_tokens": 2938,
+   "cache_read_tokens": 10143,
+   "turns": 5,
+   "seconds": 15.082,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added defensive guards so a kill cannot pay twice: Enemy.TakeDamage ignores damage when IsDead, Enemy.Die returns early when already dead, and WaveSpawner.HandleDied pays gold only if alive.Remove(enemy) succeeded. Root cause NOT confirmed: reading the code, Projectile.Hit already skips dead targets and Kill() checks IsDead, so I could not find a path where Died fires twice. The guards are defence only. Compile is clean. Playtest and unit tests not run; game data unchanged.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.01090546,
+   "input_tokens": 40173,
+   "output_tokens": 4175,
+   "cache_read_tokens": 78436,
+   "turns": 9,
+   "seconds": 28.715,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data reports no compile errors",
+      "passed": true,
+      "evidence": "ok=true, compile_errors=[] on a fresh compile."
+     },
+     {
+      "check": "Enemy.TakeDamage returns early when IsDead (Cheats.EnemiesImmortal || IsDead)",
+      "passed": true,
+      "evidence": "Enemy.cs:182 `if (Cheats.EnemiesImmortal || IsDead) return;`"
+     },
+     {
+      "check": "Enemy.Die returns early when already dead, so Died fires at most once",
+      "passed": true,
+      "evidence": "Enemy.cs:196 `if (IsDead) return;` before IsDead=true and Died?.Invoke. Kill() also guards with !IsDead."
+     },
+     {
+      "check": "WaveSpawner.HandleDied awards gold only if alive.Remove(enemy) returned true",
+      "passed": true,
+      "evidence": "WaveSpawner.cs:125 `if (!alive.Remove(enemy)) return;` then AddGold(enemy.Reward) on line 126."
+     },
+     {
+      "check": "Game data unchanged (Private reward 8, tower costs 50/100/75/150/75/150, sellRefund 0.5, lives 20)",
+      "passed": true,
+      "evidence": "compile_and_read_game_data shows Private reward 8, costs Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, sellRefund 0.5, lives 20. show_changes: GAME DATA CHANGES (none)."
+     },
+     {
+      "check": "Playtest with Fire splash: gold per kill equals reward exactly once",
+      "passed": true,
+      "evidence": "Playtest bot (skill 1): victory, 103 kills (62 Private, 35 Sergeant, 6 Tank). Expected reward sum = 62*8 + 35*15 + 6*40 = 1261. Placements from events: 8 Base LV1 (400), 8 Fire LV1 (600), 7 Ice LV1 (525) = 1525 spent. Gold 300 + 1261 - 1525 = 36, which matches gold_left=36 exactly, so no kill was paid more than once and none was missed. Note: the bot only places LV1 towers, so Fire LV2 (larger splash) was not exercised, and no same-frame multi-hit was isolated."
+     },
+     {
+      "check": "No runtime errors or exceptions in playtest log",
+      "passed": true,
+      "evidence": "errors: [] in the playtest result; no NullReference reported."
+     },
+     {
+      "check": "show_changes limited to Enemy.cs and WaveSpawner.cs, no .unity/.prefab changes",
+      "passed": true,
+      "evidence": "show_changes: 2 files changed (Enemy.cs, WaveSpawner.cs), 6 insertions, 2 deletions. No scene or prefab diffs."
+     }
+    ],
+    "problems": [
+     "Root cause is not confirmed by reproduction. The coder could not find a live path where Died fires twice, and I could not either: Projectile.Hit and Tower.FindTarget both skip dead enemies, and IsDead is set synchronously in Die. The structural cause is still clear from the code: Die() had no guard and HandleDied paid gold unconditionally, so any second TakeDamage/Die on an already-dead enemy (Health keeps dropping and Die() re-ran) re-fired Died and re-paid. The new guards close exactly that path, so the fix is correct as defence. However the report should say the trigger was inferred, not reproduced.",
+     "The playtest did not exercise Fire LV2 (larger splash) and did not deliberately produce same-frame multi-hits, so it shows the current build pays exactly once but does not prove the pre-fix build double-paid. That is acceptable for this task, but it is not a regression test.",
+     "Minor: the redundant `if (!IsDead) Die();` in Kill is fine, but the Died guard in Die plus the Kill guard means the Kill path is now double-guarded; harmless."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.012786190000000003,
+   "input_tokens": 39279,
+   "output_tokens": 6036,
+   "cache_read_tokens": 191379,
+   "turns": 12,
+   "seconds": 99.38,
+   "tool_calls": 11,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 83.6,
+ "question": null,
+ "route": null
+}

@@ -1,0 +1,130 @@
+{
+ "task": "lives_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1696,
+ "seconds": 107.3,
+ "input_tokens": 130008,
+ "output_tokens": 2875,
+ "cache_read_tokens": 97216,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "without towers the player loses",
+   "passed": true,
+   "detail": "defeat"
+  },
+  {
+   "check": "lives reach 0",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Cause: in WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs ~line 132) the line that subtracts lives is missing. The code only runs `lives = Mathf.Max(0, lives)`, so lives never change. Fix: subtract enemy.DamageToBase. Then verify with a playtest without towers.",
+    "steps": [
+     "In WaveSpawner.HandleReachedEnd replace `lives = Mathf.Max(0, lives);` with `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Keep the rest unchanged: the OnLivesChanged invoke and the game-over block when lives == 0.",
+     "Check that Enemy.cs (~line 146) invokes ReachedEnd once per enemy (no double call), and that damageToBase is >= 1 on all enemy prefabs.",
+     "Compile with compile_and_read_game_data and check that Cheats.InfiniteLives is off by default.",
+     "Run a playtest with no towers built: lives should drop as enemies reach the base and the game should end in defeat (GameOver) when lives hit 0."
+    ],
+    "acceptance_checks": [
+     "Compile has no errors.",
+     "Playtest without towers: the lives counter decreases as enemies reach the end, and by the end lives == 0.",
+     "Playtest without towers ends in defeat/GameOver, not victory.",
+     "Lives never go below 0, and each enemy's DamageToBase is subtracted (Tank-type enemies take more than 1 life)."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0306434,
+   "input_tokens": 4338,
+   "output_tokens": 1150,
+   "cache_read_tokens": 18034,
+   "turns": 5,
+   "seconds": 7.675,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Fixed WaveSpawner.HandleReachedEnd: `lives = Mathf.Max(0, lives)` is now `lives = Mathf.Max(0, lives - enemy.DamageToBase)`. The missing subtraction was the cause, so lives never dropped. Compile is clean. ReachedEnd fires once per enemy, because Enemy.cs invokes it and then destroys the enemy. DamageToBase is 1 for Private and Sergeant and 3 for Tank. Cheats.InfiniteLives is a plain static bool that resets to false in Cheats.cs. I did not run the playtest without towers, because I have no playtest tool.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.12342339999999999,
+   "input_tokens": 26085,
+   "output_tokens": 1227,
+   "cache_read_tokens": 68374,
+   "turns": 8,
+   "seconds": 18.805,
+   "tool_calls": 7,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile has no errors",
+      "passed": true,
+      "evidence": "The playtest built and ran with no errors."
+     },
+     {
+      "check": "Lives decrease and reach 0",
+      "passed": true,
+      "evidence": "Lives went 20, then 14 at wave 2, then 4 at wave 3, then 0."
+     },
+     {
+      "check": "Defeat, not victory",
+      "passed": true,
+      "evidence": "outcome=defeat at t=224, with wave 3 of 8 reached."
+     },
+     {
+      "check": "Lives clamped at 0 and DamageToBase subtracted",
+      "passed": true,
+      "evidence": "The code is Mathf.Max(0, lives - enemy.DamageToBase). Lives_left was 0. The 20 leaks cost 20 lives, so the 3 Sergeants probably cost 1 each, but I did not check this. I did not watch a Tank leak, because no Tank spawned before defeat."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.0155288,
+   "input_tokens": 2369,
+   "output_tokens": 498,
+   "cache_read_tokens": 10808,
+   "turns": 4,
+   "seconds": 67.161,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 63.4,
+ "question": null,
+ "route": null
+}

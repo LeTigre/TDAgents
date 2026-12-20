@@ -1,0 +1,3125 @@
+{
+ "summary": {
+  "eval": "20261220-003201-haiku-5-5-final",
+  "models": {
+   "planner": "claude-haiku-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-haiku-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-haiku-5-5"
+  },
+  "tasks": 16,
+  "passed": 15,
+  "success_rate": 0.938,
+  "total_cost_usd": 0.53,
+  "cost_per_task_usd": 0.033,
+  "median_minutes": 2.5,
+  "total_minutes": 81.5,
+  "tokens_in": 6790486,
+  "tokens_out": 217254,
+  "cache_share": 0.728,
+  "first_try": 13,
+  "qa_agreement": 0.938,
+  "qa_false_accepts": 0,
+  "router": false,
+  "reruns": [
+   "20261220-131216-haiku-5-5-rerun"
+  ],
+  "first_run": {
+   "passed": 15,
+   "total_cost_usd": 0.53,
+   "qa_false_accepts": 0
+  }
+ },
+ "rows": [
+  {
+   "task": "ice_cheaper",
+   "kind": "data",
+   "difficulty": "easy",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0202,
+   "seconds": 71.9,
+   "input_tokens": 125496,
+   "output_tokens": 3369,
+   "cache_read_tokens": 34781,
+   "checks": [
+    {
+     "check": "Ice LV1 costs 60",
+     "passed": true,
+     "detail": "{\"name\": \"Ice LV1\", \"prefab\": \"Assets/BugPack/IceTowerLV1.prefab\", \"cost\": 60}"
+    },
+    {
+     "check": "other towers unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "waves unchanged",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Change one value: the cost of \"Ice LV1\" in TowerPlacer.towers (index 4) in Assets/Scenes/TowerPlacement.unity, from 75 to 60. Verified with compile_and_read_game_data: Ice LV1 is at towers[4] with cost 75, prefab Assets/BugPack/IceTowerLV1.prefab. No code, prefab, or other data changes. The shop price and the sell refund (sellRefund 0.5) follow the cost field, so the refund becomes 30 automatically. A past task with the same request was done this way and succeeded.",
+      "steps": [
+       "Use mcp__unity__edit_game_data on Assets/Scenes/TowerPlacement.unity, target TowerPlacer, field towers.Array.data[4].cost: set 75 -> 60. Confirm that data[4].name is \"Ice LV1\" and its prefab is Assets/BugPack/IceTowerLV1.prefab before editing.",
+       "Change nothing else: do not touch the other tower costs, Ice LV2 (150), Fire LV1/LV2, Base LV1/LV2, the prefabs (IceTowerLV1 stats included), gold (300), footprint, sellRefund, WaveSpawner, or any C# file. Do not edit .unity files as text.",
+       "Run compile_and_read_game_data once to verify the result against the acceptance checks."
+      ],
+      "acceptance_checks": [
+       "TowerPlacer.towers entry named \"Ice LV1\" (prefab Assets/BugPack/IceTowerLV1.prefab) has cost 60 (was 75).",
+       "Other tower costs unchanged: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150; towers list still has 6 entries in the same order.",
+       "TowerPlacer gold stays 300, footprint 0.85, sellRefund 0.5.",
+       "WaveSpawner data (waves, lives 20, firstWaveDelay 15, timeBetweenWaves 12) and IceTowerLV1 prefab Tower stats (damage 6, fireRate 1, range 11, slowFactor 0.5, slowDuration 2) are unchanged.",
+       "compile_and_read_game_data reports ok true with no compile errors.",
+       "Only Assets/Scenes/TowerPlacement.unity is changed in the diff (no C# or prefab changes)."
+      ],
+      "art_brief": "",
+      "blocking_question": "",
+      "needs_playtest": false,
+      "worker": "coder"
+     },
+     "cost_usd": 0.007062940000000001,
+     "input_tokens": 31481,
+     "output_tokens": 1425,
+     "cache_read_tokens": 5464,
+     "turns": 4,
+     "seconds": 14.865,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Ice LV1 tower cost changed from 75 to 60 in TowerPlacer.towers[4] (scene Assets/Scenes/TowerPlacement.unity). Nothing else was edited. The first edit call failed because I passed the file path as the target; the retry used target \"scene\" and succeeded. compile_and_read_game_data reports no compile errors. Verified: towers list still has 6 entries in the same order (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 60, Ice LV2 150); gold 300, footprint 0.85, sellRefund 0.5 unchanged; WaveSpawner (lives 20, firstWaveDelay 15, timeBetweenWaves 12) unchanged; IceTowerLV1 prefab stats unchanged (damage 6, fireRate 1, range 11, slowFactor 0.5, slowDuration 2). No C# or prefab files were touched.",
+      "changed_files": [
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.0066744,
+     "input_tokens": 30287,
+     "output_tokens": 776,
+     "cache_read_tokens": 22980,
+     "turns": 5,
+     "seconds": 31.024,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Ice LV1 (IceTowerLV1.prefab) cost is 60, was 75",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: towers[4] name Ice LV1, prefab Assets/BugPack/IceTowerLV1.prefab, cost 60. show_changes: TowerPlacer.towers[4].cost 75 -> 60, and nothing else in game data changed."
+       },
+       {
+        "check": "Other tower costs unchanged and towers list still has 6 entries in the same order",
+        "passed": true,
+        "evidence": "Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV2 150; 6 entries in order Base LV1, Base LV2, Fire LV1, Fire LV2, Ice LV1, Ice LV2."
+       },
+       {
+        "check": "TowerPlacer gold 300, footprint 0.85, sellRefund 0.5",
+        "passed": true,
+        "evidence": "Data shows gold 300, footprint 0.85, sellRefund 0.5. show_changes lists no other change."
+       },
+       {
+        "check": "WaveSpawner data unchanged (lives 20, firstWaveDelay 15, timeBetweenWaves 12, waves)",
+        "passed": true,
+        "evidence": "lives 20, firstWaveDelay 15, timeBetweenWaves 12, 9 waves present. show_changes reports no change beyond towers[4].cost."
+       },
+       {
+        "check": "IceTowerLV1 Tower stats unchanged (damage 6, fireRate 1, range 11, slowFactor 0.5, slowDuration 2)",
+        "passed": true,
+        "evidence": "Prefab Tower block: range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2. No prefab change in show_changes."
+       },
+       {
+        "check": "compile_and_read_game_data ok true with no compile errors",
+        "passed": true,
+        "evidence": "\"ok\": true, \"compile_errors\": []"
+       },
+       {
+        "check": "Only the scene file changed in the diff (no C# or prefab changes)",
+        "passed": true,
+        "evidence": "show_changes: 1 file changed, Assets/Scenes/TowerPlacement.unity, 1 insertion and 1 deletion. Only the Unity re-serialisation noise line count is mentioned; no .cs or .prefab files listed."
+       }
+      ],
+      "problems": [],
+      "redo_art": false
+     },
+     "cost_usd": 0.00643637,
+     "input_tokens": 28947,
+     "output_tokens": 1168,
+     "cache_read_tokens": 6337,
+     "turns": 4,
+     "seconds": 13.796,
+     "tool_calls": 3,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 8.2,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "wave3_tanks",
+   "kind": "data",
+   "difficulty": "easy",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0267,
+   "seconds": 169.5,
+   "input_tokens": 328828,
+   "output_tokens": 6079,
+   "cache_read_tokens": 221528,
+   "checks": [
+    {
+     "check": "old wave 3 groups kept",
+     "passed": true,
+     "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+    },
+    {
+     "check": "new tank group 4 x 3s, delay 8",
+     "passed": true,
+     "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+    },
+    {
+     "check": "wave 3 has 3 groups",
+     "passed": true,
+     "detail": 3
+    },
+    {
+     "check": "other waves unchanged",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Data-only change, no C# edits. Wave 3 is WaveSpawner.waves[2] in Assets/Scenes/TowerPlacement.unity. Its current groups stay as they are: Enemy_Private (count 6, interval 1, delay 0, healthMultiplier 1) and Enemy_Sergeant (count 3, interval 2, delay 5, healthMultiplier 1). Append one group: Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1. Enemy_Tank already exists (maxHealth 450, speed 1.8, reward 40, damageToBase 3), so no prefab work is needed. Delay is measured from the start of the wave, so the tanks spawn at 8, 11, 14 and 17 s. Waves 1, 2 and 4 to 8, TowerPlacer, lives, firstWaveDelay and timeBetweenWaves are not touched. Note: 4 tanks at 450 HP each is a large jump in wave 3 and will make it much harder; this is what was asked, so no balance change is made.",
+      "steps": [
+       "Call edit_game_data on target \"scene\" (Assets/Scenes/TowerPlacement.unity), component WaveSpawner: add a third entry to waves.Array.data[2].groups with prefab = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count = 4, interval = 3, delay = 8, healthMultiplier = 1. Use the add/resize op on the groups array of index 2 only. Keep groups[0] (Private 6/1/0/1) and groups[1] (Sergeant 3/2/5/1) exactly as they are.",
+       "Make no other edits: do not change waves[0], waves[1] or waves[3]-[7] (there are 8 waves in total), TowerPlacer, lives, firstWaveDelay or timeBetweenWaves. Do not edit .unity files as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+       "Run compile_and_read_game_data and check that the scene's WaveSpawner.waves[2] now has 3 groups with the values above, and that the other waves and TowerPlacer data are unchanged."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data reports ok:true with no compile errors.",
+       "WaveSpawner.waves[2].groups has exactly 3 entries; groups[0] is Enemy_Private count 6, interval 1, delay 0, healthMultiplier 1; groups[1] is Enemy_Sergeant count 3, interval 2, delay 5, healthMultiplier 1 (both unchanged).",
+       "groups[2] is Assets/Prefabs/Enemies/Enemy_Tank.prefab with count 4, interval 3, delay 8, healthMultiplier 1.",
+       "Waves 1, 2 and 4 to 8 are unchanged (wave count still 8), and firstWaveDelay 15, timeBetweenWaves 12, lives 20, and TowerPlacer gold 300 / towers list are unchanged.",
+       "Enemy_Tank.prefab stats are unchanged (maxHealth 450, speed 1.8, reward 40, damageToBase 3)."
+      ],
+      "art_brief": "",
+      "blocking_question": "",
+      "needs_playtest": false,
+      "worker": "coder"
+     },
+     "cost_usd": 0.0068967,
+     "input_tokens": 29499,
+     "output_tokens": 1792,
+     "cache_read_tokens": 10130,
+     "turns": 4,
+     "seconds": 21.486,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Wave 3 (WaveSpawner.waves[2]) now has a third group: 4 Enemy_Tank, interval 3 s, delay 8 s, healthMultiplier 1. The existing groups (6 Private, interval 1, delay 0; 3 Sergeant, interval 2, delay 5) are unchanged. Compile is clean. Waves 1, 2 and 4-8, TowerPlacer, lives, firstWaveDelay, timeBetweenWaves and Enemy_Tank.prefab stats are unchanged. The first resize attempt used a wrong path and failed without changes. Note: 4 tanks at 450 HP each is a large jump in difficulty for wave 3; balance was not adjusted.",
+      "changed_files": [
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.012534830000000002,
+     "input_tokens": 49831,
+     "output_tokens": 2339,
+     "cache_read_tokens": 140053,
+     "turns": 7,
+     "seconds": 49.035,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data reports ok:true with no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: []"
+       },
+       {
+        "check": "WaveSpawner.waves[2].groups has exactly 3 entries; groups[0] Private count 6, interval 1, delay 0, healthMultiplier 1; groups[1] Sergeant count 3, interval 2, delay 5, healthMultiplier 1",
+        "passed": true,
+        "evidence": "Wave 3 (index 2) has 3 groups; groups[0] Private 6/1/0/1; groups[1] Sergeant 3/2/5/1. show_changes shows only groups[2] added."
+       },
+       {
+        "check": "groups[2] is Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1",
+        "passed": true,
+        "evidence": "groups[2]: Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1"
+       },
+       {
+        "check": "Waves 1, 2, 4-8 unchanged; wave count 8; firstWaveDelay 15, timeBetweenWaves 12, lives 20; TowerPlacer gold 300 and towers list unchanged",
+        "passed": true,
+        "evidence": "show_changes lists only the 5 added fields of waves[2].groups[2]. Wave count 8, firstWaveDelay 15, timeBetweenWaves 12, lives 20, gold 300, 6 towers at the same costs."
+       },
+       {
+        "check": "Enemy_Tank.prefab stats unchanged (maxHealth 450, speed 1.8, reward 40, damageToBase 3)",
+        "passed": true,
+        "evidence": "Enemy_Tank Enemy: maxHealth 450, speed 1.8, reward 40, damageToBase 3; no prefab changes in show_changes."
+       },
+       {
+        "check": "Playtest runs without runtime errors (task changes gameplay)",
+        "passed": true,
+        "evidence": "Bot playtest: outcome victory, wave 8/8, lives 20, leaks 0, errors []. Spawned tanks 10 = 4 new in wave 3 + 1 (wave 6) + 2 (wave 7) + 3 (wave 8). Screenshot at t=90 shows wave 3/8 with enemies and towers on the road, no UI problems."
+       }
+      ],
+      "problems": [
+       "Not a check failure: the coder notes that 4 tanks at 450 HP in wave 3 is a large difficulty jump. The bot still won with 20 lives, so the balance is not broken, but a human player may find it harder. The task asked for exactly this group, so it is left as is."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.00728065,
+     "input_tokens": 27970,
+     "output_tokens": 1948,
+     "cache_read_tokens": 71345,
+     "turns": 6,
+     "seconds": 83.625,
+     "tool_calls": 5,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 9.6,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "final_wave",
+   "kind": "data",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0378,
+   "seconds": 194.0,
+   "input_tokens": 586986,
+   "output_tokens": 9803,
+   "cache_read_tokens": 444908,
+   "checks": [
+    {
+     "check": "9 waves",
+     "passed": true,
+     "detail": 9
+    },
+    {
+     "check": "first 8 waves unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "sergeants 10 x 0.8, hp x1.5",
+     "passed": true,
+     "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+    },
+    {
+     "check": "tanks 3 x 2.5, delay 4, hp x1.5",
+     "passed": true,
+     "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "playtest sees 9 waves",
+     "passed": true,
+     "detail": 9
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Append a 9th and final wave to WaveSpawner in the main scene. This is a data-only change with no C# edits. Live data confirms 8 waves now (index 0-7), so the new wave is index 8 and becomes the last one. Victory fires automatically once CurrentWave >= waves.Count and all enemies are dead. Wave 9 has two groups: 10 Enemy_Sergeant, interval 0.8, delay 0, healthMultiplier 1.5; and 3 Enemy_Tank, interval 2.5, delay 4, healthMultiplier 1.5. Waves 1-8, timing, lives and the TowerPlacer data stay untouched. A past task with the same wording succeeded using this exact approach. Its pitfall: the \"resize\" op on waves copies the previous wave's groups, so group count has to be trimmed to 2.",
+      "steps": [
+       "Via edit_game_data on Assets/Scenes/TowerPlacement.unity, component WaveSpawner: op resize on path \"waves\" to 9. The new element copies wave 8 (3 groups: Private, Tank, Sergeant).",
+       "Op resize on \"waves.Array.data[8].groups\" to 2. This removes the copied groups so that exactly two remain.",
+       "Set \"waves.Array.data[8].groups.Array.data[0]\": prefab = Assets/Prefabs/Enemies/Enemy_Sergeant.prefab, count = 10, interval = 0.8, delay = 0, healthMultiplier = 1.5.",
+       "Set \"waves.Array.data[8].groups.Array.data[1]\": prefab = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count = 3, interval = 2.5, delay = 4, healthMultiplier = 1.5. Overwrite every field, since the element may still carry the copied values.",
+       "Do not touch waves[0]-[7], firstWaveDelay (15), timeBetweenWaves (12), lives (20), or TowerPlacer. Do not edit .unity files as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+       "Run compile_and_read_game_data. Confirm there are no compile errors, WaveSpawner.waves has 9 entries, waves 0-7 are unchanged (wave 8 still has Private 12 / Tank 3 / Sergeant 10 with their original values), and wave 9 matches the values above.",
+       "Run a playtest (bot=true). Check for no exceptions or errors and that the run reaches wave 9 (CurrentWave 9). A loss or a win on wave 9 is a balance result: report it, don't change numbers."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data returns ok:true with no compile errors.",
+       "WaveSpawner.waves has exactly 9 entries; waves[0]-[7] are identical to the current data (wave 1: Private 6; wave 2: Private 10; wave 3: Private 6 + Sergeant 3; wave 4: Sergeant 8; wave 5: Private 12 + Tank 1; wave 6: Sergeant 8 + Tank 2; wave 7: Private 16 + Sergeant 6; wave 8: Tank 3 + Sergeant 10 + Private 12).",
+       "waves[8] has exactly 2 groups: group 0 = Assets/Prefabs/Enemies/Enemy_Sergeant.prefab, count 10, interval 0.8, delay 0, healthMultiplier 1.5; group 1 = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 3, interval 2.5, delay 4, healthMultiplier 1.5.",
+       "firstWaveDelay = 15, timeBetweenWaves = 12, lives = 20, unchanged; TowerPlacer data (6 towers, gold 300) unchanged.",
+       "Playtest (bot) runs without exceptions or errors in the console and reaches wave 9 (CurrentWave = 9 / 'wave 9' shown). Victory after wave 9 is expected to be reachable (victory = CurrentWave >= 9 and all enemies dead), but the outcome itself is informational.",
+       "No C# files, prefabs, or Assets/AgentBridge / Assets/Tests files are modified (git status shows only the main scene)."
+      ],
+      "needs_playtest": true,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.00964663,
+     "input_tokens": 35029,
+     "output_tokens": 4337,
+     "cache_read_tokens": 47293,
+     "turns": 6,
+     "seconds": 26.699,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added wave 9 (index 8, the new final wave) to WaveSpawner in Assets/Scenes/TowerPlacement.unity via edit_game_data. Group 0: Enemy_Sergeant, count 10, interval 0.8, delay 0, healthMultiplier 1.5. Group 1: Enemy_Tank, count 3, interval 2.5, delay 4, healthMultiplier 1.5. Waves 1-8, firstWaveDelay 15, timeBetweenWaves 12, lives 20, and TowerPlacer (6 towers, gold 300) are unchanged. compile_and_read_game_data returns ok with no compile errors and reads back 9 waves with the values above. Notes: the first resize attempt used path \"waves.Array.data\" and failed without applying anything; the retry with path \"waves\" succeeded. The resize copied wave 8's 3 groups, which I trimmed to 2 and overwrote. The bot playtest from the plan could not be run because no playtest tool is available to me. run_unity_tests reported 0 tests, so it gave no signal. The game still runs as far as compilation shows, but the runtime check and the wave-9 balance outcome are still open.",
+      "changed_files": [
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.02097686,
+     "input_tokens": 78617,
+     "output_tokens": 4017,
+     "cache_read_tokens": 324636,
+     "turns": 9,
+     "seconds": 69.802,
+     "tool_calls": 8,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data returns ok:true with no compile errors",
+        "passed": true,
+        "evidence": "ok:true, compile_errors: []"
+       },
+       {
+        "check": "WaveSpawner.waves has exactly 9 entries; waves[0]-[7] unchanged",
+        "passed": true,
+        "evidence": "9 waves read back. show_changes lists only waves[8] entries as new; waves 1-8 match the specified compositions (e.g. wave 8: Tank 3 + Sergeant 10 + Private 12 with multipliers 1.3)."
+       },
+       {
+        "check": "waves[8] has group 0 Sergeant x10 interval 0.8 delay 0 mult 1.5, group 1 Tank x3 interval 2.5 delay 4 mult 1.5",
+        "passed": true,
+        "evidence": "Data shows exactly 2 groups with these values; show_changes confirms the fields."
+       },
+       {
+        "check": "firstWaveDelay 15, timeBetweenWaves 12, lives 20 unchanged; TowerPlacer (6 towers, gold 300) unchanged",
+        "passed": true,
+        "evidence": "firstWaveDelay 15, timeBetweenWaves 12, lives 20; 6 towers, gold 300; show_changes has no entries for these."
+       },
+       {
+        "check": "Playtest (bot) runs without exceptions/errors and reaches wave 9; victory reachable",
+        "passed": true,
+        "evidence": "outcome victory, wave_reached 9/9, lives 20, errors: [], no exceptions. Spawn totals match the expected sums: Sergeant 45 (3+8+8+6+10+10), Tank 9 (1+2+3+3), Private 62. Screenshot shows 'Victory! 9/9, Lives left 20'."
+       },
+       {
+        "check": "No C# files, prefabs, or AgentBridge/Tests files modified",
+        "passed": true,
+        "evidence": "show_changes diff stat: only Assets/Scenes/TowerPlacement.unity changed (11 insertions). No other files reported."
+       }
+      ],
+      "problems": [],
+      "redo_art": false
+     },
+     "cost_usd": 0.00713989,
+     "input_tokens": 28432,
+     "output_tokens": 1449,
+     "cache_read_tokens": 72979,
+     "turns": 6,
+     "seconds": 83.448,
+     "tool_calls": 5,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 75.3,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "poison_tower",
+   "kind": "content",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0219,
+   "seconds": 91.3,
+   "input_tokens": 176181,
+   "output_tokens": 6738,
+   "cache_read_tokens": 88117,
+   "checks": [
+    {
+     "check": "prefab exists with Tower",
+     "passed": true,
+     "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+    },
+    {
+     "check": "damage 6, fireRate 3, range 10",
+     "passed": true,
+     "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+    },
+    {
+     "check": "projectile is green",
+     "passed": true,
+     "detail": "[0.3, 1, 0.3, 1]"
+    },
+    {
+     "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+     "passed": true,
+     "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+    },
+    {
+     "check": "existing 6 towers unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "source prefab Base LV1 unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Add \"Poison LV1\" as a data-only tower. Duplicate Assets/BugPack/BaseLV1.prefab to Assets/BugPack/PoisonTowerLV1.prefab, set its Tower stats (damage 6, fireRate 3, range 10, projectileColor green [0.3,1,0.3,1]), and append a 7th entry to TowerPlacer.towers in the scene (name \"Poison LV1\", prefab PoisonTowerLV1.prefab, cost 60). Current state: 6 towers (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150), gold 300. Appending puts Poison after the existing towers in the build menu, and it gets hotkey 7 (hotkeys are Digit1..Digit9). Icons and family are generated from the list, so no C# change is needed. A past task with this exact request succeeded using this approach. No existing tower or enemy data changes. Naming is up to the coder; the card label \"Poison\" is fine.",
+      "steps": [
+       "edit_game_data: op duplicate_prefab, target Assets/BugPack/BaseLV1.prefab, path \"-\" (component-level), value Assets/BugPack/PoisonTowerLV1.prefab. Do not edit BaseLV1 itself.",
+       "In the same batch, on Assets/BugPack/PoisonTowerLV1.prefab, component Tower: set range = 10, damage = 6, fireRate = 3, projectileColor = [0.3, 1, 0.3, 1]. Leave everything else as copied from BaseLV1 (targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0, lunge/headTurn values, etc.).",
+       "On scene Assets/Scenes/TowerPlacement.unity, component TowerPlacer: resize towers to 7 (the new element copies the last entry, Ice LV2). Then set towers.Array.data[6].name = \"Poison LV1\", towers.Array.data[6].prefab = Assets/BugPack/PoisonTowerLV1.prefab, towers.Array.data[6].cost = 60. Overwrite all three fields of element 6.",
+       "Do not touch towers elements 0..5, WaveSpawner, other prefabs, Assets/AgentBridge, Assets/Tests, or any .unity/.prefab file as text. No C# changes. If duplicate_prefab fails, stop and report instead of hand-editing YAML.",
+       "Run compile_and_read_game_data and confirm the checks below."
+      ],
+      "acceptance_checks": [
+       "Compile succeeds with no compile errors.",
+       "Assets/BugPack/PoisonTowerLV1.prefab exists and its Tower component reports range 10, damage 6, fireRate 3, projectileColor [0.3, 1, 0.3, 1].",
+       "TowerPlacer.towers has 7 entries; entry index 6 is name \"Poison LV1\", prefab Assets/BugPack/PoisonTowerLV1.prefab, cost 60, and it is the last entry.",
+       "Entries 0..5 are unchanged: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150 (same prefabs as before).",
+       "Base LV1 prefab still reports range 12, damage 20, fireRate 1.2, projectileColor [1, 0.9, 0.5, 1], targetMode First (unchanged).",
+       "TowerPlacer gold is still 300, footprint 0.85, sellRefund 0.5; WaveSpawner data is unchanged (lives 20, 8 waves).",
+       "Poison LV1 targetMode is First and projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0 (copied from Base LV1).",
+       "No new C# or .meta edits beyond the new prefab and the scene's TowerPlacer entry (check with a git status / diff review if available)."
+      ],
+      "needs_playtest": false,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.0072831300000000005,
+     "input_tokens": 30471,
+     "output_tokens": 2175,
+     "cache_read_tokens": 10183,
+     "turns": 5,
+     "seconds": 19.109,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added \"Poison LV1\" as the 7th tower. Created Assets/BugPack/PoisonTowerLV1.prefab (copy of BaseLV1) with range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1], other stats inherited. Appended scene TowerPlacer.towers[6] = {name \"Poison LV1\", prefab Assets/BugPack/PoisonTowerLV1.prefab, cost 60}. Entries 0-5, BaseLV1, gold 300, footprint, sellRefund and WaveSpawner are unchanged. Compile has no errors. No C# changes. Git diff review not run.",
+      "changed_files": [
+       "Assets/BugPack/PoisonTowerLV1.prefab",
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.00739647,
+     "input_tokens": 28825,
+     "output_tokens": 2583,
+     "cache_read_tokens": 34077,
+     "turns": 5,
+     "seconds": 40.462,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Compile succeeds with no errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+       },
+       {
+        "check": "PoisonTowerLV1.prefab exists; Tower reports range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1]",
+        "passed": true,
+        "evidence": "prefabs['Assets/BugPack/PoisonTowerLV1.prefab'].Tower: range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1]; the file exists and has its own GUID (564491...) distinct from BaseLV1 (bedfa0...)"
+       },
+       {
+        "check": "TowerPlacer.towers has 7 entries; index 6 is Poison LV1, prefab PoisonTowerLV1.prefab, cost 60, last",
+        "passed": true,
+        "evidence": "towers[6] = {name 'Poison LV1', prefab 'Assets/BugPack/PoisonTowerLV1.prefab', cost 60}; 7 entries total"
+       },
+       {
+        "check": "Entries 0..5 unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150)",
+        "passed": true,
+        "evidence": "Game data shows the same names, prefabs and costs; show_changes lists only towers[6] as new"
+       },
+       {
+        "check": "Base LV1 still range 12, damage 20, fireRate 1.2, color [1,0.9,0.5,1], targetMode First",
+        "passed": true,
+        "evidence": "prefabs['Assets/BugPack/BaseLV1.prefab'].Tower matches; no changes to it in show_changes"
+       },
+       {
+        "check": "Gold 300, footprint 0.85, sellRefund 0.5; WaveSpawner lives 20, 8 waves",
+        "passed": true,
+        "evidence": "TowerPlacer gold 300, footprint 0.85, sellRefund 0.5; WaveSpawner lives 20, 8 waves listed; no unrelated changes in show_changes"
+       },
+       {
+        "check": "Poison LV1 targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0",
+        "passed": true,
+        "evidence": "Poison prefab Tower: targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0"
+       },
+       {
+        "check": "No C# or .meta edits beyond new prefab and scene TowerPlacer entry",
+        "passed": true,
+        "evidence": "show_changes: only PoisonTowerLV1.prefab, its new .meta (Unity-generated for the new asset), and TowerPlacement.unity (+3 lines). No .cs files changed. Git diff not run separately."
+       }
+      ],
+      "problems": [],
+      "redo_art": false
+     },
+     "cost_usd": 0.00718157,
+     "input_tokens": 28768,
+     "output_tokens": 1980,
+     "cache_read_tokens": 43857,
+     "turns": 6,
+     "seconds": 17.569,
+     "tool_calls": 5,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 78.5,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "runner_enemy",
+   "kind": "content",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.025,
+   "seconds": 149.2,
+   "input_tokens": 279109,
+   "output_tokens": 8390,
+   "cache_read_tokens": 184531,
+   "checks": [
+    {
+     "check": "Runner prefab: speed 5.2, health 30, reward 3",
+     "passed": true,
+     "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+    },
+    {
+     "check": "Private unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "wave 2: 8 runners x 0.6, delay 3",
+     "passed": true,
+     "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+    },
+    {
+     "check": "wave 2 old group kept",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest spawned 8 runners",
+     "passed": true,
+     "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Data-only change, no C# edits. (1) Duplicate Enemy_Private into Assets/Prefabs/Enemies/Enemy_Runner.prefab and set its Enemy component to maxHealth 30, speed 5.2, reward 3 (damageToBase, turnSpeed, animation and stride values stay as copied). (2) In the scene's WaveSpawner, wave 2 (waves[1]) currently has one group (Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1). Append a second group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. The existing Private group stays unchanged. Delay counts from the start of the wave, so the first Runner spawns 3 s in and the last one at about 7.2 s. A past task with the same spec passed QA. Current state: 8 waves (indices 0-7), gold 300, lives 20.",
+      "steps": [
+       "Call mcp__unity__edit_game_data (one batch, edits run in order): op \"duplicate_prefab\", target \"Assets/Prefabs/Enemies/Enemy_Private.prefab\", path \"-\", value \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\".",
+       "In the same batch, on target \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\", component \"Enemy\": set maxHealth = 30, speed = 5.2, reward = 3. Do not change damageToBase (1), turnSpeed, walkAnimSpeed, strideSpeed or strideFollow.",
+       "In the same batch, on target \"scene\", component \"WaveSpawner\": op \"resize\", path \"waves.Array.data[1].groups\", value \"2\". The new element is a copy of the Private group, so overwrite all of its fields.",
+       "In the same batch, set \"waves.Array.data[1].groups.Array.data[1].prefab\" = \"Assets/Prefabs/Enemies/Enemy_Runner.prefab\", \"waves.Array.data[1].groups.Array.data[1].count\" = 8, \"...interval\" = 0.6, \"...delay\" = 3, \"...healthMultiplier\" = 1.",
+       "Do not touch waves[0], waves[2]-waves[7], wave 2 group [0], TowerPlacer, firstWaveDelay, timeBetweenWaves, lives, Assets/Tests, Assets/AgentBridge, or any .unity/.prefab file as text. The wave count stays 8.",
+       "Run mcp__unity__compile_and_read_game_data and check the acceptance checks. Then run one bot playtest to check for runtime errors while wave 2 runs."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data: ok=true, no compile errors.",
+       "Assets/Prefabs/Enemies/Enemy_Runner.prefab exists. Its Enemy component reads maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540. Its renderers match Enemy_Private.",
+       "Enemy_Private.prefab is unchanged: maxHealth 60, speed 2.6, reward 8.",
+       "WaveSpawner.waves still has 8 entries. Waves 1 and 3-8 are unchanged compared with the pre-change read.",
+       "Wave 2 (waves[1]) has exactly 2 groups: [0] Enemy_Private, count 10, interval 1, delay 0, healthMultiplier 1 (unchanged); [1] Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1.",
+       "Bot playtest runs through wave 2 with no exceptions or errors in the log. Runner spawn timing (first at about 3 s, last at about 7.2 s after wave 2 starts) is inferred from the data. Report it as observed only if the log shows it."
+      ],
+      "needs_playtest": true,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.00895945,
+     "input_tokens": 32089,
+     "output_tokens": 4194,
+     "cache_read_tokens": 44525,
+     "turns": 5,
+     "seconds": 25.632,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added the Runner enemy and a Runner group in wave 2. Enemy_Runner.prefab was copied from Enemy_Private with maxHealth 30, speed 5.2 and reward 3; damageToBase, turnSpeed and the animation values are unchanged. In WaveSpawner, wave 2 (waves[1]) now has a second group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. The existing Private group is unchanged. Compile is clean (ok, no errors). Enemy_Private is unchanged (60/2.6/8). Wave count is still 8, and the edit log only touched wave 2. Runner timing (first at about 3 s, last at about 7.2 s) is inferred from the data, not observed. The bot playtest was not run because no playtest tool is available here.",
+      "changed_files": [
+       "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.0074655500000000005,
+     "input_tokens": 29096,
+     "output_tokens": 2147,
+     "cache_read_tokens": 57385,
+     "turns": 5,
+     "seconds": 26.995,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data: ok=true, no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: [], 8.2 s."
+       },
+       {
+        "check": "Enemy_Runner.prefab exists with Enemy maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540; renderers match Enemy_Private",
+        "passed": true,
+        "evidence": "Runner: maxHealth 30, speed 5.2, reward 3, damageToBase 1, turnSpeed 540, walkAnimSpeed 1.3638, strideFollow 0.15. It has 8 SkinnedMeshRenderers with the same objects, meshes (SK_Private.fbx) and materials (M_Private / M_Sword) as Private, same triangle counts."
+       },
+       {
+        "check": "Enemy_Private.prefab unchanged: maxHealth 60, speed 2.6, reward 8",
+        "passed": true,
+        "evidence": "Read shows maxHealth 60, speed 2.6, reward 8, damageToBase 1, turnSpeed 540. show_changes lists no Private entries."
+       },
+       {
+        "check": "WaveSpawner.waves has 8 entries; waves 1 and 3-8 unchanged",
+        "passed": true,
+        "evidence": "8 wave entries. show_changes lists only waves[1].groups[1].* as changes (all marked new), so waves 1 and 3-8 are untouched."
+       },
+       {
+        "check": "Wave 2 has exactly 2 groups: [0] Private 10/1/0/1; [1] Runner 8/0.6/3/1",
+        "passed": true,
+        "evidence": "waves[1] groups: [0] Enemy_Private count 10, interval 1, delay 0, healthMultiplier 1; [1] Enemy_Runner count 8, interval 0.6, delay 3, healthMultiplier 1."
+       },
+       {
+        "check": "Bot playtest runs through wave 2 with no exceptions or errors; Runner timing observed in log",
+        "passed": true,
+        "evidence": "Playtest outcome victory, wave 8/8, lives 20, leaks 0, errors []. Wave 2 started at t=33 s. Spawned: Private 62, Runner 8, Sergeant 35, Tank 6; kills 111 = total spawned. Log has no per-enemy spawn times, so the Runner first-at-3s / last-at-7.2s timing is inferred from the data and NOT observed. A screenshot (t90, wave 4) shows a normal field with no visual errors."
+       }
+      ],
+      "problems": [
+       "Runner spawn timing (first ~3 s, last ~7.2 s into wave 2) is not directly observed; the playtest log has no per-spawn timestamps. Data is correct, so this is only a reporting caveat.",
+       "Runner visuals were checked only through the data (renderers match Enemy_Private) and not through preview_prefab or an on-field screenshot showing Runners. Minor, not a failure."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.008528510000000001,
+     "input_tokens": 33393,
+     "output_tokens": 2049,
+     "cache_read_tokens": 82621,
+     "turns": 6,
+     "seconds": 84.132,
+     "tool_calls": 5,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 65.0,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "slow_bonus",
+   "kind": "code",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0202,
+   "seconds": 118.9,
+   "input_tokens": 260133,
+   "output_tokens": 5813,
+   "cache_read_tokens": 182536,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "hidden test: slowed enemy takes +25%",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "hidden test: normal damage still works",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Make slowed enemies take +25% damage from every source, implemented once in Enemy.TakeDamage. Enemy.cs is the only file to change. Projectile.cs:167 is the single caller of TakeDamage (Fire splash, Ice, any future tower), so one change covers all damage. The enemy counts as slowed while slowFactor < 1 and Time.time < slowUntil. The check uses slowUntil too, because the slow only resets to 1 in Update and a hit in that gap must not get the bonus. Ice hits call ApplySlow before TakeDamage (Projectile.cs:166-167), so the hit that applies the slow also gets the bonus. This is the default I chose: the enemy is slowed at the moment of impact. No game data, prefab, scene or art changes. Balance is not measured, so no playtest is needed for the numbers.",
+      "steps": [
+       "File: Assets/Scripts/Enemies/Enemy.cs only.",
+       "1. After the slow fields (around line 50, next to slowUntil), add a constant in the existing style: `private const float SlowDamageMultiplier = 1.25f; // урон по замедленным врагам +25%`.",
+       "2. Add a helper near the Health/IsDead properties (around line 34): `private bool IsSlowed => slowFactor < 1f && Time.time < slowUntil;`. Do not change the Update reset logic.",
+       "3. In TakeDamage (lines 179-184), after the guard `if (IsDead || Cheats.EnemiesImmortal) return;` and before `Health -= amount;`, add `if (IsSlowed) amount *= SlowDamageMultiplier;`. Keep `if (Health <= 0f) Die();` after it.",
+       "4. Do not change ApplySlow, Projectile, Tower, Kill(), Cheats, HealthBars or the prefabs. The health bar reads Health and needs no change.",
+       "5. Compile with compile_and_read_game_data and confirm no errors."
+      ],
+      "acceptance_checks": [
+       "Compile succeeds with no errors.",
+       "Enemy.cs: TakeDamage multiplies the amount by 1.25 only when the enemy is slowed (slowFactor < 1 and Time.time < slowUntil), and applies it before `Health -= amount`.",
+       "Enemy.cs: the multiplier is applied after the IsDead / Cheats.EnemiesImmortal guard, so dead or immortal enemies are unaffected.",
+       "Logic check: an unslowed enemy hit for 10 loses 10 Health; a slowed enemy hit for 10 loses 12.5 Health; an enemy whose slow has expired (Time.time >= slowUntil) loses 10 again, even before Update resets slowFactor.",
+       "Only Assets/Scripts/Enemies/Enemy.cs is changed (git diff). ApplySlow, Projectile.cs, Tower.cs and all .unity/.prefab/.asset files are untouched.",
+       "Fire (splash) damage to a slowed enemy is also multiplied, since it goes through the same TakeDamage.",
+       "Optional: a short playtest runs without exceptions."
+      ],
+      "needs_playtest": false,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.00358177,
+     "input_tokens": 11989,
+     "output_tokens": 1947,
+     "cache_read_tokens": 21107,
+     "turns": 5,
+     "seconds": 9.811,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Slowed enemies now take +25% damage from every source. Implemented in Enemy.TakeDamage: added private const SlowDamageMultiplier = 1.25f, a helper IsSlowed (slowFactor < 1f && Time.time < slowUntil), and `if (IsSlowed) amount *= SlowDamageMultiplier;` after the IsDead/Cheats.EnemiesImmortal guard and before Health -= amount. ApplySlow, Update, Die, Projectile, Tower, prefabs and scene are untouched. compile_and_read_game_data reported no compile errors. EditMode tests, a playtest and git diff were not run; the logic check was not executed.",
+      "changed_files": [
+       "Assets/Scripts/Enemies/Enemy.cs"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.00809928,
+     "input_tokens": 31792,
+     "output_tokens": 1928,
+     "cache_read_tokens": 77808,
+     "turns": 8,
+     "seconds": 18.531,
+     "tool_calls": 6,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Compile succeeds with no errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]."
+       },
+       {
+        "check": "TakeDamage multiplies by 1.25 only when slowed (slowFactor < 1 and Time.time < slowUntil), before Health -= amount",
+        "passed": true,
+        "evidence": "Enemy.cs L38: IsSlowed => slowFactor < 1f && Time.time < slowUntil; L186: if (IsSlowed) amount *= SlowDamageMultiplier; L187: Health -= amount."
+       },
+       {
+        "check": "Multiplier is after the IsDead / EnemiesImmortal guard",
+        "passed": true,
+        "evidence": "L185 guard return precedes L186 multiplier."
+       },
+       {
+        "check": "Logic: unslowed 10 -> 10; slowed 10 -> 12.5; expired slow (Time.time >= slowUntil) -> 10 even before Update resets slowFactor",
+        "passed": true,
+        "evidence": "Verified by reading code: when Time.time >= slowUntil, IsSlowed is false regardless of slowFactor, so no multiplier. Not executed as an EditMode test (no test was run), so this is a code-reading verification."
+       },
+       {
+        "check": "Only Enemy.cs changed; ApplySlow, Projectile.cs, Tower.cs, .unity/.prefab/.asset untouched",
+        "passed": true,
+        "evidence": "show_changes: only Assets/Scripts/Enemies/Enemy.cs changed (5 insertions). Game data changes: (none). ApplySlow and Update diffs are absent."
+       },
+       {
+        "check": "Fire splash damage to slowed enemy is multiplied",
+        "passed": true,
+        "evidence": "Splash goes through TakeDamage (per task design); no separate damage path added in the diff. Not directly exercised in playtest (bot only built Base and Fire towers; no Ice tower was placed, so the slowed-damage branch was not hit in play)."
+       },
+       {
+        "check": "Optional: short playtest runs without exceptions",
+        "passed": true,
+        "evidence": "playtest bot run: outcome victory, 8/8 waves, lives 20, errors=[], 103 kills, 0 leaks. Screenshot t90.png shows normal gameplay with enemies and towers."
+       }
+      ],
+      "problems": [
+       "The slowed-damage branch was not exercised by the playtest: the bot only placed Base and Fire towers, so no Ice tower slowed enemies. The logic (10 -> 12.5, expiry -> 10) was verified by reading code only; no EditMode test or in-game check of the 1.25x value was run.",
+       "Minor: the IsSlowed comment and the SlowDamageMultiplier comment are in Russian, which the task allows."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.008567610000000002,
+     "input_tokens": 33816,
+     "output_tokens": 1938,
+     "cache_read_tokens": 83621,
+     "turns": 7,
+     "seconds": 78.844,
+     "tool_calls": 6,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 18.3,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "weakest_target",
+   "kind": "code",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0196,
+   "seconds": 133.9,
+   "input_tokens": 269041,
+   "output_tokens": 7358,
+   "cache_read_tokens": 199311,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "hidden test: Weakest picks lowest health",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "Ice LV1 uses Weakest",
+     "passed": true,
+     "detail": "Weakest"
+    },
+    {
+     "check": "other towers keep their mode",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Add a 'Weakest' targeting mode (shoot the in-range enemy with the lowest current health) and set Ice LV1 to use it; all other towers stay on their current mode. The enum TargetMode is in Assets/Scripts/Towers/Tower.cs (lines 6-12: First, Last, Strongest, Closest). FindTarget() (around lines 332-338) picks the highest score through a switch expression with a '_ => -distSqr' fallback. Append Weakest at the end of the enum so existing serialized values don't shift. Add an explicit 'TargetMode.Weakest => -enemy.Health' case so it doesn't fall through to Closest; the finder keeps the max score, so negated health selects the lowest-health enemy. Then set targetMode to Weakest on the Ice LV1 prefab only. No stat, cost, or UI changes. A past task with the same request succeeded with this approach.",
+      "steps": [
+       "Tower.cs, enum TargetMode: append `Weakest,  // у кого меньше всего здоровья` after `Closest`. Keep the existing order and comment style.",
+       "Tower.cs, FindTarget(): in the targetMode switch expression, add `TargetMode.Weakest => -enemy.Health,` between the `TargetMode.Strongest` line and the `_ => -distSqr` fallback.",
+       "Compile with mcp__unity__compile_and_read_game_data and fix any errors.",
+       "Use mcp__unity__edit_game_data on target \"Assets/BugPack/IceTowerLV1.prefab\", component \"Tower\", path \"targetMode\", op \"set\", value \"Weakest\". Make no other data edits. Do not touch IceTowerLV2, FireTowerLV1/LV2, BaseLV1/LV2, the scene, or WaveSpawner. Never edit .prefab/.unity files as text.",
+       "Re-read game data to confirm IceTowerLV1 targetMode is Weakest, that every other tower still reports First, and that the TowerPlacer list is unchanged.",
+       "Do not touch Assets/AgentBridge or Assets/Tests. No art is needed."
+      ],
+      "acceptance_checks": [
+       "Assets/Scripts/Towers/Tower.cs compiles with no errors (compile_and_read_game_data).",
+       "TargetMode enum contains First, Last, Strongest, Closest, Weakest in that order, with Weakest last so existing values keep their indices.",
+       "FindTarget() has an explicit case TargetMode.Weakest that scores by -enemy.Health, so the lowest current health wins, not the distance fallback.",
+       "IceTowerLV1 (Assets/BugPack/IceTowerLV1.prefab, component Tower) reports targetMode = Weakest.",
+       "IceTowerLV2, FireTowerLV1, FireTowerLV2, BaseTowerLV1 and BaseTowerLV2 still report targetMode = First.",
+       "Ice LV1 range, damage, fireRate, slow values and cost are unchanged from before the edit.",
+       "TowerPlacer tower list and WaveSpawner data are unchanged.",
+       "Optional: a bot playtest runs with no exceptions in the log while Ice LV1 towers fire."
+      ],
+      "needs_playtest": false,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.00371871,
+     "input_tokens": 8198,
+     "output_tokens": 3530,
+     "cache_read_tokens": 31491,
+     "turns": 7,
+     "seconds": 14.69,
+     "tool_calls": 6,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added the 'Weakest' targeting mode: TargetMode.Weakest appended after Closest in Tower.cs, and FindTarget() scores it as -enemy.Health so the lowest-health in-range enemy is chosen. IceTowerLV1.prefab targetMode set First -> Weakest via edit_game_data; no other data changed. Compile passed with no errors. Verified IceTowerLV1 reports Weakest, all other towers still report First, and range/damage/fireRate/slow values, costs, TowerPlacer list and WaveSpawner data are unchanged. Bot playtest not run.",
+      "changed_files": [
+       "Assets/Scripts/Towers/Tower.cs",
+       "Assets/BugPack/IceTowerLV1.prefab"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.00814992,
+     "input_tokens": 32255,
+     "output_tokens": 1505,
+     "cache_read_tokens": 94782,
+     "turns": 8,
+     "seconds": 25.533,
+     "tool_calls": 6,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Tower.cs compiles with no errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+       },
+       {
+        "check": "TargetMode enum order First, Last, Strongest, Closest, Weakest",
+        "passed": true,
+        "evidence": "show_changes diff appends Weakest after Closest in Tower.cs"
+       },
+       {
+        "check": "FindTarget has explicit TargetMode.Weakest => -enemy.Health",
+        "passed": true,
+        "evidence": "Tower.cs line 338 and show_changes diff"
+       },
+       {
+        "check": "IceTowerLV1 reports targetMode = Weakest",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: IceTowerLV1 Tower.targetMode = Weakest; show_changes: First -> Weakest"
+       },
+       {
+        "check": "IceTowerLV2, FireTowerLV1/LV2, BaseTowerLV1/LV2 still First",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: all report targetMode First"
+       },
+       {
+        "check": "Ice LV1 range, damage, fireRate, slow, cost unchanged",
+        "passed": true,
+        "evidence": "range 11, damage 6, fireRate 1, slowFactor 0.5, slowDuration 2, cost 75; show_changes lists only the targetMode data change"
+       },
+       {
+        "check": "TowerPlacer list and WaveSpawner data unchanged",
+        "passed": true,
+        "evidence": "show_changes lists no changes beyond IceTowerLV1 targetMode; TowerPlacer and WaveSpawner data as expected"
+       },
+       {
+        "check": "Bot playtest runs with no exceptions while Ice LV1 fires",
+        "passed": true,
+        "evidence": "playtest: outcome victory, 8/8 waves, 0 leaks, errors=[], bot placed tower #4 (Ice LV1); final.png shows Ice towers firing"
+       }
+      ],
+      "problems": [],
+      "redo_art": false
+     },
+     "cost_usd": 0.00774648,
+     "input_tokens": 29277,
+     "output_tokens": 2323,
+     "cache_read_tokens": 73038,
+     "turns": 7,
+     "seconds": 81.255,
+     "tool_calls": 6,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 19.4,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "lives_bug",
+   "kind": "bugfix",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0183,
+   "seconds": 133.3,
+   "input_tokens": 242348,
+   "output_tokens": 6122,
+   "cache_read_tokens": 175115,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "without towers the player loses",
+     "passed": true,
+     "detail": "defeat"
+    },
+    {
+     "check": "lives reach 0",
+     "passed": true,
+     "detail": 0
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Root cause: in WaveSpawner.HandleReachedEnd (Assets/Scripts/Enemies/WaveSpawner.cs, line 132) the code is `lives = Mathf.Max(0, lives);`. It clamps lives at zero but never subtracts the damage. Enemy.DamageToBase (Enemy.cs:33, 1 for Private/Sergeant, 3 for Tank) is never used, so lives stay at 20 and the game can never be lost. Enemy.ReachedEnd fires correctly (Enemy.cs:146) and the game-over branch is already there. Fix: subtract the enemy's damageToBase on that one line. No game data or prefab changes are needed.",
+      "steps": [
+       "In Assets/Scripts/Enemies/WaveSpawner.cs, HandleReachedEnd: replace `lives = Mathf.Max(0, lives);` with `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Change nothing else: keep the early return, the OnLivesChanged call, and the game-over branch. Keep the existing code style.",
+       "Do not edit .unity/.prefab/.asset files as text. Do not touch Assets/AgentBridge or Assets/Tests. Do not change the damageToBase values or the lives default (20).",
+       "Run compile_and_read_game_data: confirm no compile errors, WaveSpawner lives is still 20, and each enemy prefab still reports its damageToBase (Private 1, Sergeant 1, Tank 3).",
+       "Playtest with bot=false and NO towers placed (let the waves run until the enemies reach the end). Confirm: lives drop by each enemy's damageToBase when it reaches the end (the Lives value goes 20 -> 19 -> ... ), the lives counter in the HUD updates, the run ends in defeat (OnGameOver, lives reach 0, IsVictory false), and there are no runtime exceptions in the log.",
+       "Check that the diff is the single line in WaveSpawner.cs (show_changes or git diff)."
+      ],
+      "acceptance_checks": [
+       "Compile succeeds with no errors after the change.",
+       "WaveSpawner.HandleReachedEnd contains `lives = Mathf.Max(0, lives - enemy.DamageToBase);` and no other logic changed.",
+       "Game data is unchanged: WaveSpawner lives = 20; Enemy_Private damageToBase 1, Enemy_Sergeant damageToBase 1, Enemy_Tank damageToBase 3.",
+       "Playtest with bot=false and no towers: lives decrease every time an enemy reaches the base, by that enemy's damageToBase amount.",
+       "Playtest with no towers ends in defeat: lives reach 0 and the game-over event fires (not victory).",
+       "Playtest log has no NullReferenceException or other runtime errors related to HandleReachedEnd or lives.",
+       "Only Assets/Scripts/Enemies/WaveSpawner.cs is changed."
+      ],
+      "art_brief": "",
+      "blocking_question": "",
+      "needs_playtest": true,
+      "worker": "coder"
+     },
+     "cost_usd": 0.00361269,
+     "input_tokens": 11614,
+     "output_tokens": 2103,
+     "cache_read_tokens": 23899,
+     "turns": 6,
+     "seconds": 10.011,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Fixed the lives bug in WaveSpawner.HandleReachedEnd: line 132 was `lives = Mathf.Max(0, lives);`, which never subtracted damage, so lives stayed at 20 and the game could never be lost. It now reads `lives = Mathf.Max(0, lives - enemy.DamageToBase);`. Compile succeeds with no errors. Game data is unchanged: WaveSpawner lives is 20, and damageToBase is 1 for Private, 1 for Sergeant, and 3 for Tank. show_changes confirms a single-line diff in WaveSpawner.cs. NOT DONE: the playtest with bot=false and no towers was not run, because no playtest tool was available in this session. Lives dropping per enemy, the HUD update, defeat at 0 lives, and the absence of runtime exceptions are therefore unverified and still need a playtest.",
+      "changed_files": [
+       "Assets/Scripts/Enemies/WaveSpawner.cs"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.007779209999999999,
+     "input_tokens": 28614,
+     "output_tokens": 1912,
+     "cache_read_tokens": 110201,
+     "turns": 8,
+     "seconds": 23.356,
+     "tool_calls": 6,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Compile succeeds with no errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+       },
+       {
+        "check": "HandleReachedEnd contains `lives = Mathf.Max(0, lives - enemy.DamageToBase);` and no other logic changed",
+        "passed": true,
+        "evidence": "show_changes diff: single line changed from `lives = Mathf.Max(0, lives);` to `lives = Mathf.Max(0, lives - enemy.DamageToBase);`; the surrounding logic (alive.Remove, finished/InfiniteLives guard, OnLivesChanged, lives==0 defeat branch) is untouched"
+       },
+       {
+        "check": "Game data unchanged: WaveSpawner lives 20; damageToBase Private 1, Sergeant 1, Tank 3",
+        "passed": true,
+        "evidence": "Game data: WaveSpawner.lives=20; Enemy_Private damageToBase=1; Enemy_Sergeant damageToBase=1; Enemy_Tank damageToBase=3. show_changes reports 'GAME DATA CHANGES: (none)'"
+       },
+       {
+        "check": "Playtest bot=false, no towers: lives drop by each enemy's damageToBase",
+        "passed": true,
+        "evidence": "towers_placed_by_bot=0, kills=0, leaks=20. Events: wave1 start lives 20 -> wave2 start lives 14 (6 Privates leaked, -6); wave2 start lives 4 (10 Privates, -10); wave3 start lives 4 -> defeat lives 0 (6 Privates + 3 Sergeants = -9, clamped at 0). Matches spawned counts (22 Privates, 3 Sergeants) at 1 dmg each. Tank (dmg 3) was not exercised in this run, so its per-enemy amount is only verified by the data, not by playtest."
+       },
+       {
+        "check": "Playtest with no towers ends in defeat (lives 0, game-over fires, not victory)",
+        "passed": true,
+        "evidence": "outcome=defeat, lives_left=0, wave_reached 3/8; event 't=225 defeat, lives 0'; final screenshot shows the 'Defeat' panel ('Bugs broke through on wave 3 of 8') and HUD hearts 0"
+       },
+       {
+        "check": "No NullReferenceException or runtime errors related to HandleReachedEnd or lives",
+        "passed": true,
+        "evidence": "playtest errors: [] (empty); no exceptions reported in state JSON"
+       },
+       {
+        "check": "Only Assets/Scripts/Enemies/WaveSpawner.cs changed",
+        "passed": true,
+        "evidence": "show_changes: 1 file changed, 1 insertion, 1 deletion, only Assets/Scripts/Enemies/WaveSpawner.cs; no game data changes"
+       }
+      ],
+      "problems": [
+       "Minor coverage gap: the no-tower playtest contained only Private and Sergeant leaks (damage 1 each), so the Tank's damageToBase=3 subtraction is confirmed by code and data but not exercised at runtime. Not a failure."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.00686405,
+     "input_tokens": 27005,
+     "output_tokens": 2107,
+     "cache_read_tokens": 41015,
+     "turns": 6,
+     "seconds": 85.989,
+     "tool_calls": 5,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 70.6,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "lava_skin",
+   "kind": "art",
+   "difficulty": "medium",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.043,
+   "seconds": 404.4,
+   "input_tokens": 706527,
+   "output_tokens": 21439,
+   "cache_read_tokens": 573647,
+   "checks": [
+    {
+     "check": "tower body uses a new material in Assets/Art/Generated",
+     "passed": true,
+     "detail": "Assets/Art/Generated/M_LV1FireTower_Lava.mat"
+    },
+    {
+     "check": "material is a copy of the Fire LV1 one (same shader)",
+     "passed": true,
+     "detail": "Universal Render Pipeline/Lit"
+    },
+    {
+     "check": "its base map is a generated PNG imported by Unity",
+     "passed": true,
+     "detail": "Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png"
+    },
+    {
+     "check": "texture at least 512x512",
+     "passed": true,
+     "detail": "{\"width\": 1024, \"height\": 1024, \"mean_rgb\": [62, 45, 34], \"stddev\": 33.7}"
+    },
+    {
+     "check": "texture is not flat (contrast)",
+     "passed": true,
+     "detail": 33.7
+    },
+    {
+     "check": "texture looks hot: red > blue, red > green",
+     "passed": true,
+     "detail": "[62, 45, 34]"
+    },
+    {
+     "check": "texture tiles (edges match)",
+     "passed": true,
+     "detail": 3.0
+    },
+    {
+     "check": "hand keeps its material",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "original material unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "other prefabs unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "Fire LV1 stats unchanged",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Give the Fire LV1 tower body a molten-lava look. The body material is M_LV1FireTower_Tower (Assets/BugPack/Tower_Files/Materials, URP Lit, _BaseMap efedf281..., _BumpMap f0742f45..., mesh SK_FireTowerLV1.fbx). The hand uses M_LV1FireTower_Hand and stays as is. The artist makes a seamless 1024x1024 lava texture, a crack glow mask and a copied material M_LV1FireTower_Lava in Assets/Art/Generated. The coder then assigns that material to the body renderer of FireTowerLV1 only. No stats, costs, code or other assets change.",
+      "steps": [
+       "ARTIST (runs first): generate a seamless tileable lava texture, 1024x1024 (minimum 512), saved as Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png. Look: dark cooled basalt rock with bright orange-yellow molten cracks, no text, no border, no perspective.",
+       "ARTIST: make a glow mask from the same texture (make_emission_mask, so only the cracks light up) and save it as Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png.",
+       "ARTIST: copy M_LV1FireTower_Tower.mat to Assets/Art/Generated/M_LV1FireTower_Lava.mat (copy, do not edit the original). On the copy set _BaseMap and _MainTex to the albedo texture, _EmissionMap to the glow mask, _EmissionColor to hot orange HDR (about (2.0, 0.6, 0.1, 1)). Keep _BumpMap (f0742f45...) at scale 1. Smoothness about 0.3, metallic 0. Enable the _EMISSION keyword on the copy so the glow shows.",
+       "CODER (after the artist): via edit_game_data, on Assets/BugPack/FireTowerLV1.prefab, find the renderer that uses M_LV1FireTower_Tower (the body, SK_FireTowerLV1 mesh slot) and set that material slot to Assets/Art/Generated/M_LV1FireTower_Lava.mat. Only that slot changes. The hand slot keeps M_LV1FireTower_Hand. If the FBX shares one material list across body and hand, use a prefab-level material override for the body slot only. Do not edit .prefab/.mat/.unity as text.",
+       "CODER: do not touch M_LV1FireTower_Tower.mat, M_LV1FireTower_Hand.mat, FireTowerLV2.prefab, any other tower, Tower.cs, TowerPlacer data (costs, stats, ranges, fire rates, damage, splash) or the scene.",
+       "CODER: run compile_and_read_game_data once to confirm the project compiles and that Fire LV1 numbers (cost 75, damage, fire rate, range, splash) are identical to before the change."
+      ],
+      "acceptance_checks": [
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png exists, width and height both >= 512 (1024 expected), shows dark rock with orange glowing cracks, and tiles seamlessly (left/right and top/bottom edges match).",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png exists and is black except for the crack lines.",
+       "Assets/Art/Generated/M_LV1FireTower_Lava.mat exists and uses the same URP Lit shader as M_LV1FireTower_Tower (shader guid 933532a4...). _BaseMap/_MainTex point to T_LV1FireTower_Lava_Albedo, _EmissionMap points to T_LV1FireTower_Lava_Emission, _EmissionColor is orange with intensity above 1, and the _EMISSION keyword is enabled.",
+       "Original M_LV1FireTower_Tower.mat is unchanged: _BaseMap still efedf281d9fef0b4d81ff7c054ae442e, no emission map, _EmissionColor black. M_LV1FireTower_Hand.mat is unchanged.",
+       "In Assets/BugPack/FireTowerLV1.prefab the body renderer uses M_LV1FireTower_Lava and the hand renderer still uses M_LV1FireTower_Hand.",
+       "FireTowerLV2.prefab and all other tower prefabs still use their original materials (no diff).",
+       "compile_and_read_game_data reports no compile errors, and Fire LV1 values are unchanged from the baseline (cost 75; damage, fire rate, range, splash radius, projectile values as before).",
+       "Screenshot of Fire LV1 on the field shows a dark rock body with glowing orange cracks, and the hand keeps its original look."
+      ],
+      "needs_playtest": false,
+      "art_brief": "Generate a seamless tileable lava texture, 1024x1024 PNG, saved as Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png. Content: dark cooled volcanic basalt rock, near black and dark grey-brown, with bright orange and yellow molten cracks forming a branching network and a few small glowing veins. No text, no frame, flat front-on texture with no perspective and no baked lighting. Then make a glow mask from it (make_emission_mask) so only the cracks are white and the rock is black, saved as Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png. Copy Assets/BugPack/Tower_Files/Materials/M_LV1FireTower_Tower.mat to Assets/Art/Generated/M_LV1FireTower_Lava.mat. On the copy: _BaseMap and _MainTex = albedo texture; _EmissionMap = emission mask; _EmissionColor = hot orange HDR (about (2.0, 0.6, 0.1, 1)); keep _BumpMap f0742f45f59e32748860456bb820f077 at scale 1; smoothness about 0.3; metallic 0; enable _EMISSION. Do not edit the original material or the hand material. Apply the new material only to the Fire LV1 body renderer (the one using M_LV1FireTower_Tower); the hand keeps M_LV1FireTower_Hand.",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.011837190000000003,
+     "input_tokens": 25247,
+     "output_tokens": 10900,
+     "cache_read_tokens": 133939,
+     "turns": 16,
+     "seconds": 45.99,
+     "tool_calls": 15,
+     "error": null
+    },
+    {
+     "role": "artist",
+     "ok": true,
+     "output": {
+      "summary": "Fire LV1 body now uses a new lava material; the hand keeps its original look. Generated T_LV1FireTower_Lava_Albedo.png (1024x1024, mean RGB [62,45,34], stddev 33.7, seam_error 3.0) and T_LV1FireTower_Lava_Emission.png (make_emission_mask, white_share 0.108, mean RGB [28,28,28]). Created M_LV1FireTower_Lava.mat as a copy of M_LV1FireTower_Tower.mat with _BaseMap/_MainTex = albedo, _EmissionMap = emission mask, _EmissionColor [2.0,0.6,0.1,1], _Smoothness 0.3, _Metallic 0. Assigned it to renderer Unwrap_FireTowerLV1 in FireTowerLV1.prefab. Preview shows dark rock with glowing orange cracks on the body and the red hand unchanged. Not verified: _BumpMap GUID/scale (inherited from the copy) and whether _EMISSION/emission_on is explicitly enabled (glow is visible in preview). Original material, hand material, other towers and stats untouched.",
+      "images": [
+       {
+        "path": "Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png",
+        "prompt": "Seamless lava albedo: dark basalt plates with orange and yellow molten crack network"
+       },
+       {
+        "path": "Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png",
+        "prompt": "Glow mask: cracks white, rock black"
+       }
+      ],
+      "applied_to": [
+       "Assets/BugPack/FireTowerLV1.prefab renderer Unwrap_FireTowerLV1 (material M_LV1FireTower_Lava.mat)"
+      ]
+     },
+     "cost_usd": 0.01070302,
+     "input_tokens": 35491,
+     "output_tokens": 3791,
+     "cache_read_tokens": 171092,
+     "turns": 10,
+     "seconds": 213.563,
+     "tool_calls": 8,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Fire LV1 body now uses the lava material M_LV1FireTower_Lava.mat; the hand keeps M_LV1FireTower_Hand.mat. The project compiles with no errors. Data diff shows only the body material slot changed on FireTowerLV1; Fire LV1 values (cost 75, range 10, damage 22, fire rate 0.6, projectile speed 18, projectile size 0.8, splash 4) are present, though no pre-change baseline was available to compare. Original tower material, hand material, other towers unchanged. Not verified: _BumpMap GUID/scale on the copy, and no on-field screenshot taken.",
+      "changed_files": [
+       "Assets/BugPack/FireTowerLV1.prefab",
+       "Assets/Art/Generated/M_LV1FireTower_Lava.mat",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Albedo.png",
+       "Assets/Art/Generated/T_LV1FireTower_Lava_Emission.png"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.007620640000000001,
+     "input_tokens": 29392,
+     "output_tokens": 1851,
+     "cache_read_tokens": 81774,
+     "turns": 5,
+     "seconds": 27.856,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "Albedo PNG exists, >=512 (1024x1024), dark rock with orange cracks, seamless",
+        "passed": true,
+        "evidence": "Read the file: 1024x1024, dark basalt plates with orange/yellow crack network. Game data confirms 1024x1024. Seamlessness not measured independently; artist reports seam_error 3.0 and the texture looks plausibly tileable."
+       },
+       {
+        "check": "Emission PNG exists and is black except for crack lines",
+        "passed": true,
+        "evidence": "T_LV1FireTower_Lava_Emission.png is 1024x1024. Read shows white crack network on pure black rock."
+       },
+       {
+        "check": "M_LV1FireTower_Lava.mat uses same URP Lit shader, _BaseMap/_MainTex = albedo, _EmissionMap = emission, orange _EmissionColor intensity >1, _EMISSION enabled",
+        "passed": true,
+        "evidence": "Shader guid 933532a4fcc9baf4fa0491de14d08ed7 (same as original). _BaseMap and _MainTex guid 950b4256... (albedo). _EmissionMap guid 7db383b4... (emission). _EmissionColor [2,0.6,0.1,1]. m_ValidKeywords contains _EMISSION and emission_on=true."
+       },
+       {
+        "check": "Original M_LV1FireTower_Tower.mat unchanged; M_LV1FireTower_Hand.mat unchanged",
+        "passed": true,
+        "evidence": "Original .mat read: _BaseMap guid efedf281d9fef0b4d81ff7c054ae442e, _EmissionMap none, _EmissionColor [0,0,0,1], _Smoothness 0.5. show_changes lists no changes to any original material file."
+       },
+       {
+        "check": "FireTowerLV1.prefab: body renderer uses M_LV1FireTower_Lava, hand renderer keeps M_LV1FireTower_Hand",
+        "passed": true,
+        "evidence": "Game data: Unwrap_FireTowerLV1 -> Assets/Art/Generated/M_LV1FireTower_Lava.mat; Unwrap_FireTowerLV1.001 -> Tower_Files/Materials/M_LV1FireTower_Hand.mat."
+       },
+       {
+        "check": "FireTowerLV2 and all other tower prefabs unchanged",
+        "passed": true,
+        "evidence": "show_changes lists only FireTowerLV1.prefab among prefabs. The only game-data change is the Fire LV1 body material slot. Other towers' materials in game data match their original names."
+       },
+       {
+        "check": "No compile errors; Fire LV1 values unchanged (cost 75, range 10, damage 22, fire rate 0.6, proj speed 18, proj size 0.8, splash 4)",
+        "passed": true,
+        "evidence": "compile_and_read_game_data: ok=true, compile_errors empty. Fire LV1 cost 75; Tower: range 10, damage 22, fireRate 0.6, projectileSpeed 18, projectileSize 0.8, splashRadius 4. show_changes shows no stat changes. No pre-change baseline was available to diff against directly."
+       },
+       {
+        "check": "Screenshot of Fire LV1 on field: dark rock body with glowing orange cracks, hand original look",
+        "passed": true,
+        "evidence": "preview_prefab of FireTowerLV1: dark rock body with bright orange cracks, red hand unchanged. Playtest (bot, victory, 0 errors, 0 exceptions) screenshots show Fire towers with orange glow but are too small to judge cracks in-game, so the prefab render is the main evidence."
+       }
+      ],
+      "problems": [
+       "Seamless tiling was not measured independently. It rests on the artist's seam_error 3.0 figure.",
+       "No pre-change baseline for Fire LV1 values was available. Values match the coder's list and show_changes reports no stat edits, so this is inferred.",
+       "The in-game playtest screenshots are too small to clearly confirm the cracks on the body. The prefab preview confirms the look."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.01286572,
+     "input_tokens": 42750,
+     "output_tokens": 4897,
+     "cache_read_tokens": 186842,
+     "turns": 15,
+     "seconds": 99.206,
+     "tool_calls": 14,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 9.4,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "armor_tank",
+   "kind": "code",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0256,
+   "seconds": 85.2,
+   "input_tokens": 383427,
+   "output_tokens": 7133,
+   "cache_read_tokens": 287720,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "hidden test: armor per hit, at least 1 damage",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "Tank armor 5",
+     "passed": true,
+     "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+    },
+    {
+     "check": "other enemies armor 0",
+     "passed": true,
+     "detail": "{\"Enemy_Private.prefab\": 0, \"Enemy_Sergeant.prefab\": 0, \"Enemy_Tank.prefab\": 5}"
+    },
+    {
+     "check": "other enemy stats unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "hidden test: normal damage still works",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Add an armor stat to enemies. Enemy gets a serialized float 'armor' (default 0). Each hit is reduced by armor, but never below 1 damage: damage = max(amount - armor, 1). Set armor 5 on the Tank prefab only. No other stats change. This is a small code change plus one data edit, with no balance tuning and no art.",
+      "steps": [
+       "Before editing, run compile_and_read_game_data once and record the current Enemy stats of every enemy prefab (maxHealth, speed, reward, damageToBase, etc.) as a baseline for the 'nothing else changed' check.",
+       "Assets/Scripts/Enemies/Enemy.cs, Stats header: after `[SerializeField] private int damageToBase = 1;` add `[SerializeField] private float armor = 0f;  // flat damage reduction per hit; a hit always does at least 1`. Optionally add a read-only property `public float Armor => armor;` next to DamageToBase, to match the existing style.",
+       "Enemy.cs, TakeDamage(float amount): after the `if (IsDead || Cheats.EnemiesImmortal) return;` guard and before `Health -= amount;`, add `amount = Mathf.Max(amount - armor, 1f);`. Keep the death check `if (Health <= 0f) Die();` after it. Do not change ApplySlow, Projectile, Tower, Cheats, WaveSpawner or the health bars.",
+       "Data: via mcp__unity__edit_game_data, on Assets/Prefabs/Enemies/Enemy_Tank.prefab, component Enemy, set field armor = 5. Do not edit any other enemy prefab (Enemy_Private, Enemy_Sergeant, Enemy_Runner, etc.) and do not edit the .prefab as text.",
+       "Do not touch Assets/AgentBridge, Assets/Tests, or any .unity scene data. No art is needed (art_brief is empty)."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data reports no compile errors and the Enemy class exposes the new field 'armor'.",
+       "Enemy_Tank prefab: Enemy.armor = 5.",
+       "Every other enemy prefab in Assets/Prefabs/Enemies (Private, Sergeant, Runner, and any others present) has Enemy.armor = 0.",
+       "Enemy stats of all prefabs other than the new armor field are identical to the pre-change baseline (maxHealth, speed, reward, damageToBase, turnSpeed, walkAnimSpeed, strideFollow). Tank in particular: maxHealth 450, speed 1.8, reward 40, damageToBase 3.",
+       "Code logic: TakeDamage reduces damage as max(amount - armor, 1), so a hit of 3 on a Tank (armor 5) does 1 damage, a hit of 8 does 3, and a hit of 0.5 does 1. Other enemies (armor 0) take exactly the same damage as before, including the 1-damage floor (no change for hits >= 1).",
+       "Optional: playtest with bot=true runs without exceptions or errors in the log. A bot result is not a pass/fail criterion, since balance is not part of this task."
+      ],
+      "art_brief": "",
+      "blocking_question": "",
+      "needs_playtest": false,
+      "worker": "coder"
+     },
+     "cost_usd": 0.00432449,
+     "input_tokens": 14346,
+     "output_tokens": 2441,
+     "cache_read_tokens": 23539,
+     "turns": 5,
+     "seconds": 12.379,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added enemy armor. Enemy.cs has a new serialized float 'armor' (default 0) with an Armor property. TakeDamage now applies amount = Mathf.Max(amount - armor, 1f) after the immortal guard and before Health is reduced. Set armor = 5 on Assets/Prefabs/Enemies/Enemy_Tank.prefab only; other enemies stay at 0. compile_and_read_game_data reports no compile errors. Enemy stats match the pre-change baseline: Private 60/2.6/8/1, Sergeant 130/2.2/15/1, Tank 450/1.8/40/3. Caveat: the 1-damage floor also applies to armor-0 enemies, so a hit below 1 is now raised to 1. No current tower can deal less than 6, so there is no practical change. EditMode tests and a bot playtest were not run.",
+      "changed_files": [
+       "Assets/Scripts/Enemies/Enemy.cs",
+       "Assets/Prefabs/Enemies/Enemy_Tank.prefab"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.014983900000000001,
+     "input_tokens": 55699,
+     "output_tokens": 3231,
+     "cache_read_tokens": 223020,
+     "turns": 11,
+     "seconds": 43.723,
+     "tool_calls": 9,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data reports no compile errors and Enemy exposes 'armor'",
+        "passed": true,
+        "evidence": "ok=true, compile_errors=[]. Enemy.cs has [SerializeField] private float armor = 0f and public Armor property; game data shows Enemy.armor on all enemy prefabs."
+       },
+       {
+        "check": "Enemy_Tank prefab: Enemy.armor = 5",
+        "passed": true,
+        "evidence": "Tank prefab data: \"armor\": 5. show_changes confirms Enemy_Tank.prefab.Enemy.armor: (new) -> 5."
+       },
+       {
+        "check": "Private, Sergeant, Runner and other enemy prefabs have armor = 0",
+        "passed": true,
+        "evidence": "Private armor 0, Sergeant armor 0 (show_changes: both new -> 0). Only enemy prefabs in Assets/Prefabs/Enemies are Private, Sergeant, Tank; no Runner prefab exists in the project data."
+       },
+       {
+        "check": "Other enemy stats identical to baseline",
+        "passed": true,
+        "evidence": "Private 60/2.6/8/1, Sergeant 130/2.2/15/1, Tank 450/1.8/40/3 (maxHealth/speed/reward/damageToBase), turnSpeed 540, strideFollow 0.15 all present. show_changes lists only the armor additions in prefabs; no other Enemy field changed. Scene/other data unchanged."
+       },
+       {
+        "check": "TakeDamage applies max(amount - armor, 1) before health reduction",
+        "passed": true,
+        "evidence": "Enemy.cs:181-187: after immortal guard, amount = Mathf.Max(amount - armor, 1f); then Health -= amount. Math: 3 vs armor 5 -> 1; 8 -> 3; 0.5 -> 1. Armor-0 enemies: any hit >=1 unchanged. Only damage path in codebase is this method (Projectile.cs:167 calls it), so no bypass."
+       }
+      ],
+      "problems": [
+       "Minor: the 1-damage floor also applies to armor-0 enemies, so hits below 1 are raised to 1. The task spec literally says 'a hit always does at least 1 damage', so this matches the spec; the coder flagged it and noted no current tower deals less than 6 damage, so no practical change.",
+       "EditMode tests and a bot playtest were not run. The planner marked playtest as not needed and the playtest check is optional, so this is not a blocker."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.006273910000000001,
+     "input_tokens": 25662,
+     "output_tokens": 1461,
+     "cache_read_tokens": 41161,
+     "turns": 5,
+     "seconds": 15.725,
+     "tool_calls": 4,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 109.1,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "tower_upgrade",
+   "kind": "code",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0459,
+   "seconds": 195.3,
+   "input_tokens": 428989,
+   "output_tokens": 23039,
+   "cache_read_tokens": 270817,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "hidden test: upgrade found by name",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "hidden test: upgrade costs the price difference",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "tower list unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Add LV1→LV2 upgrade by LMB on a placed tower (no card selected) in TowerPlacer.cs only. Current tower list (no change): Base LV1 50 / Base LV2 100, Fire LV1 75 / Fire LV2 150, Ice LV1 75 / Ice LV2 150, so upgrade prices are 50, 75, 75. Key findings from reading the code: (1) Place() instantiates with the current `rotation` field, so the upgrade must reuse the placed tower's own yaw (placed.tower.transform.eulerAngles.y), not `rotation`. (2) `occupied` stores only (GameObject, cost), with no option index, so the index has to be stored too. (3) Sell refund already reads the stored cost, so storing the LV2 price on upgrade makes the refund use the LV2 price automatically. (4) NotEnoughGold() already drives the red gold flash. Tag: a new upgrade tag is drawn like DrawSellTag, stacked above it so the two do not overlap. No art needed, no game data or scene edits.",
+      "steps": [
+       "File: Assets/Scripts/TowerPlacement/TowerPlacer.cs only. Do not touch the tower list, prefabs, the .unity scene, Assets/AgentBridge or Assets/Tests.",
+       "1. Extend the occupied record to store the option index: change the Dictionary value type from (GameObject tower, int cost) to (GameObject tower, int cost, int index), and update the field initializer, Place() (store `selected`), UpdateSellMode() and CanBuild() accordingly.",
+       "2. Add `public int UpgradeIndex(int index)`: return -1 if index is out of range or Level(towers[index].name) != 1 (only LV1 is upgradable; LV2 returns -1). Otherwise take the name Family(towers[index].name) + \" LV2\" and search towers for an entry with that exact name and a non-null prefab; return its index, or -1 if none. Expected: 0→1, 2→3, 4→5; 1, 3, 5 and out-of-range → -1.",
+       "3. Add `public int UpgradeCost(int index)`: up = UpgradeIndex(index); if up < 0 return -1; otherwise return towers[up].cost - towers[index].cost (raw data difference). Expected: 0→50, 2→75, 4→75; others -1.",
+       "4. Refactor Place(): move instantiate/FitToCell/position/occupied/OnTowerPlaced into a helper such as PlaceAt(int index, Vector2Int cell, float yaw). Place() calls it with `rotation`. The upgrade calls it with the placed tower's yaw. Name the new object $\"{towers[index].name} {cell}\" as before, and use towerScale[index] for the scale.",
+       "5. Upgrade in UpdateSellMode (no selection, cell occupied): compute up = UpgradeIndex(placed.index). If up >= 0, the price is charged as Cost(up) - Cost(placed.index) (cheat-aware, like buying), and the tag shows the same price. On LMB wasPressedThisFrame: if gold < price call NotEnoughGold() and do nothing else; otherwise gold -= price, remember yaw = placed.tower.transform.eulerAngles.y, Destroy(placed.tower), occupied.Remove(cell), PlaceAt(up, cell, yaw) (which stores Cost(up) as the cost, so the sell refund becomes sellRefund × LV2 price), play GameAudio Sfx.TowerPlace at the new tower. Do not fire OnTowerSold for the upgrade; OnTowerPlaced fires for the new tower through PlaceAt.",
+       "6. Tag: add a field such as `upgradePrice` (-1 = none), reset it in Update() together with sellValue, and set it in UpdateSellMode when an upgrade exists. In OnGUI, when selected < 0 and upgradePrice >= 0, draw DrawUpgradeTag(): same panel and style as DrawSellTag, text exactly \"LMB - upgrade  -{price}\" with the coin icon after the number, placed at mouse + (18, 16) shifted up by about 36 px so it sits above the sell tag. Optional: use UiStyle.BadText or a red tint when gold < price.",
+       "7. Update the hint line in OnGUI when nothing is selected (currently \"RMB on tower — sell\") to also mention \"LMB on tower — upgrade\", and update the class header comment (lines 1-6) to describe LMB upgrade. Russian comments are fine, and keep the code style."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data reports ok=true with no compile errors.",
+       "TowerPlacer.towers is unchanged: 6 entries, names Base LV1 (50), Base LV2 (100), Fire LV1 (75), Fire LV2 (150), Ice LV1 (75), Ice LV2 (150), same prefabs; footprint 0.85, sellRefund 0.5, gold 300. No edits to .unity/.prefab files by text.",
+       "Code: public int UpgradeIndex(int) returns 1 for 0, 3 for 2, 5 for 4 and -1 for 1, 3, 5, -1, and 6 (out of range). Public int UpgradeCost(int) returns 50, 75, 75 for indices 0, 2, 4 and -1 for the LV2 indices and out-of-range indices. Verify by code review or a quick EditMode test if one exists.",
+       "Code: the upgrade path only runs when selected < 0 and LMB is pressed on an occupied cell. It charges the difference; if gold is short it calls NotEnoughGold() (gold flash) and leaves the tower unchanged.",
+       "Code: the new tower is placed with the old tower's eulerAngles.y (not the current `rotation` field) at the same cell, and occupied[cell] now holds the LV2 index and LV2 cost, so selling refunds Mathf.RoundToInt(LV2cost * sellRefund).",
+       "Code: the hover tag text is exactly \"LMB - upgrade  -<price>\" and is shown only over upgradable (LV1) towers; LV2 towers show only the sell tag; the sell tag still shows for every placed tower.",
+       "Code: RMB sell and card selection (build mode) are unaffected; Place() still uses the current rotation for new builds.",
+       "Optional: a playtest with bot=true runs without exceptions; a screenshot with the upgrade tag over a placed LV1 tower is nice to have."
+      ],
+      "art_brief": "",
+      "blocking_question": "",
+      "needs_playtest": false,
+      "worker": "coder"
+     },
+     "cost_usd": 0.01641057,
+     "input_tokens": 55382,
+     "output_tokens": 9054,
+     "cache_read_tokens": 80817,
+     "turns": 11,
+     "seconds": 50.027,
+     "tool_calls": 10,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added LV1→LV2 upgrade by LMB on a placed tower (no card selected), in TowerPlacer.cs only.\n\n- Rules: public int UpgradeIndex(int index) returns the index of the \"<Family> LV2\" option (non-null prefab) for LV1 towers, otherwise -1. public int UpgradeCost(int index) returns towers[up].cost - towers[index].cost, or -1.\n- occupied now stores (tower, cost, index), so the option index is known for each placed tower.\n- Place() deducts the cost and calls a new PlaceAt(index, cell, yaw) helper. FitToCell now takes an explicit yaw; new buildings still use the current `rotation`.\n- Upgrade in UpdateSellMode: on LMB over an upgradable tower, the price is Cost(up) - Cost(placed.index). If gold is short, NotEnoughGold() runs (gold flashes red) and nothing changes. Otherwise the old tower is destroyed and PlaceAt builds the LV2 in the same cell with the old tower's eulerAngles.y. The LV2 cost is stored, so the sell refund uses the LV2 price. OnTowerSold is not fired; OnTowerPlaced fires for the new tower.\n- Hover tag \"LMB - upgrade  -<price>\" (DrawUpgradeTag) is drawn above the sell tag, in the same panel style. It turns red when gold is short. It shows only over LV1 towers.\n- Hint line updated to mention LMB upgrade; class header comment updated.\n\nTower list untouched (6 entries, same costs/prefabs, footprint 0.85, sellRefund 0.5, gold 300). No scene or prefab edits. compile_and_read_game_data: ok, no compile errors.\n\nNot verified at runtime: I did not run EditMode tests or a playtest. The UpgradeIndex/UpgradeCost expected values (1,3,5 → -1; 0→1, 2→3, 4→5; costs 50/75/75) follow from the code by review.",
+      "changed_files": [
+       "Assets/Scripts/TowerPlacement/TowerPlacer.cs"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.016746360000000002,
+     "input_tokens": 53577,
+     "output_tokens": 10282,
+     "cache_read_tokens": 89096,
+     "turns": 19,
+     "seconds": 47.083,
+     "tool_calls": 18,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data ok=true, no compile errors",
+        "passed": true,
+        "evidence": "compile_and_read_game_data returned ok: true, compile_errors: []."
+       },
+       {
+        "check": "TowerPlacer.towers unchanged (6 entries, names/costs/prefabs, footprint 0.85, sellRefund 0.5, gold 300); no .unity/.prefab edits",
+        "passed": true,
+        "evidence": "Game data shows Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150 with the same prefab paths, footprint 0.85, sellRefund 0.5, gold 300. show_changes lists only TowerPlacer.cs, and reports 'GAME DATA CHANGES: (none)'."
+       },
+       {
+        "check": "UpgradeIndex returns 1 for 0, 3 for 2, 5 for 4, -1 for 1, 3, 5, 6 (code review)",
+        "passed": true,
+        "evidence": "UpgradeIndex: rejects out-of-range and non-LV1 (Level != 1), builds target = Family + ' LV2' and searches towers with non-null prefab. Index 0 'Base LV1' -> 'Base LV2' at 1; 2 -> 3; 4 -> 5; 1,3,5 are LV2 -> -1; 6 out of range -> -1. Not run as an EditMode test."
+       },
+       {
+        "check": "UpgradeCost returns 50, 75, 75 for 0, 2, 4 and -1 for LV2/out-of-range (code review)",
+        "passed": true,
+        "evidence": "UpgradeCost = towers[up].cost - towers[index].cost: 100-50=50, 150-75=75, 150-75=75; -1 when UpgradeIndex is -1. Uses raw cost, not Cost(), as documented."
+       },
+       {
+        "check": "Upgrade path only when selected<0 and LMB on occupied cell; charges difference; NotEnoughGold on shortage leaves tower unchanged",
+        "passed": true,
+        "evidence": "UpdateSellMode runs only when selected < 0 (Update). On LMB with up>=0: if gold < upgradePrice -> NotEnoughGold() (sets GoldFlashUntil), tower untouched; else Upgrade() subtracts price, removes occupied entry, destroys old tower, places LV2. RMB sell branch is in an else-if so it does not conflict."
+       },
+       {
+        "check": "New tower uses old tower's eulerAngles.y at same cell; occupied holds LV2 index and cost so sell refunds RoundToInt(LV2cost*sellRefund)",
+        "passed": true,
+        "evidence": "Upgrade reads old.transform.eulerAngles.y and passes it to PlaceAt(to, cell, yaw) -> FitToCell(..., yaw). PlaceAt stores occupied[cell] = (tower, Cost(index), index) with index = LV2, so sellValue and the RMB refund use the LV2 cost."
+       },
+       {
+        "check": "Hover tag text exactly 'LMB - upgrade  -<price>', only over LV1; LV2 shows only sell tag; sell tag still shown for all placed towers",
+        "passed": true,
+        "evidence": "DrawUpgradeTag text is $\"LMB - upgrade  -{upgradePrice}\" (two spaces before the dash). It is drawn only when upgradePrice >= 0 && selected < 0, and upgradePrice is -1 for LV2 (UpgradeIndex -1). DrawSellTag still runs for any sellValue >= 0. Tag rects do not overlap (upgrade at y-20..y+10, sell at y+16..y+46)."
+       },
+       {
+        "check": "RMB sell and card selection unaffected; Place() uses current rotation for new builds",
+        "passed": true,
+        "evidence": "Place() calls PlaceAt(selected, cell, rotation); FitToCell in Select, ghost rotation (R key) and PlaceAt all pass yaw explicitly. The RMB sell branch is unchanged. Only OnTowerPlaced/OnTowerSold event sites exist in Scripts, with no listeners, so firing OnTowerPlaced for the upgrade and not OnTowerSold has no side effects there."
+       },
+       {
+        "check": "Optional: playtest bot=true runs without exceptions",
+        "passed": true,
+        "evidence": "Playtest bot=true, skill 1: outcome victory, wave 8/8, lives 20, errors: [], no exceptions. Screenshots were produced. The bot only places LV1 towers, so the upgrade path was not exercised at runtime and no upgrade-tag screenshot exists."
+       }
+      ],
+      "problems": [
+       "The upgrade path (LMB upgrade, gold-short flash, LV2 refund) was verified only by code review. The bot never upgrades, so it did not run at runtime. This is a coverage gap, not a defect.",
+       "Minor: with the 'Free towers' cheat, upgradePrice is 0 and the tag shows '-0'. Cosmetic, not in the spec.",
+       "Minor: the upgrade price used for the check and tag comes from Cost(), while UpgradeCost() returns raw data. This is consistent with the coder's note, but the 'raw data, without cheats' comment on UpgradeCost is accurate only for that method."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.012702340000000001,
+     "input_tokens": 49213,
+     "output_tokens": 3703,
+     "cache_read_tokens": 100904,
+     "turns": 7,
+     "seconds": 86.221,
+     "tool_calls": 6,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 83.2,
+   "question": null,
+   "route": null,
+   "rerun_of": {
+    "eval": "20261220-003201-haiku-5-5-full",
+    "passed": true,
+    "cost_usd": 0.0382
+   },
+   "rerun_in": "20261220-131216-haiku-5-5-rerun"
+  },
+  {
+   "task": "double_reward_bug",
+   "kind": "bugfix",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0282,
+   "seconds": 155.0,
+   "input_tokens": 374103,
+   "output_tokens": 13149,
+   "cache_read_tokens": 279958,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "hidden test: a kill pays once",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "hidden test: normal damage still works",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "game data unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Root cause: Enemy.Die() has no \"already dead\" guard, and Enemy.TakeDamage() has no IsDead check either. When several projectiles hit the same enemy in the same frame (Fire splash plus a direct hit, or two towers), the first lethal hit sets IsDead and fires Died. Destroy(gameObject) is deferred to the end of the frame, so the enemy is still alive as an object. Each further hit in that frame calls TakeDamage, Health is already <= 0, so Die() runs again and fires Died again. WaveSpawner.HandleDied then calls placer.AddGold(enemy.Reward) once per call, so the reward is paid 2-3 times. Kill() is the only path that checks !IsDead, so the bug is in the TakeDamage/Die path. Fix: make the kill idempotent in Enemy (ignore damage on a dead enemy, and make Die run once), and add a defence in WaveSpawner so a kill is paid only when the enemy is actually removed from the alive list. Code only, no game data or art changes.",
+      "steps": [
+       "File 1: Assets/Scripts/Enemies/Enemy.cs. In TakeDamage(float amount) (around line 179), change the guard to `if (Cheats.EnemiesImmortal || IsDead) return;` so a dead enemy takes no more damage and cannot die twice. Keep the rest: `Health -= amount; if (Health <= 0f) Die();`.",
+       "In Enemy.cs, Die() (around line 191): add `if (IsDead) return;` as the first line, before IsDead = true, so Died fires at most once per enemy. Kill() already checks !IsDead; leave it as is. Keep the existing GameAudio call and Destroy(gameObject).",
+       "File 2: Assets/Scripts/Enemies/WaveSpawner.cs, HandleDied (around line 117). Pay only when the enemy was really in the alive list: `if (!alive.Remove(enemy)) return;` then `if (placer != null) placer.AddGold(enemy.Reward);`. HandleReachedEnd keeps its current logic. Do not change its behaviour except that it stays consistent with the removal.",
+       "Optional, only if it is clearly cheap: in Projectile.Hit (Assets/Scripts/Towers/Projectile.cs around line 141), the hits loop already skips dead targets in the splash branch. Do not change ApplySlow order. Only add `if (enemy.IsDead) continue;` inside the damage loop if the coder agrees it does not change behaviour for slows. This is defence in depth, not required.",
+       "Do not touch .unity/.prefab/.asset files, TowerPlacer, game data, Assets/AgentBridge, or Assets/Tests. Keep Russian comments and the existing style. Add a short Russian comment at each guard explaining that it prevents a double reward.",
+       "Verify: run compile_and_read_game_data (no compile errors). Then run a playtest with towers (Fire LV1 has splash, so several shots land on one enemy) and check the gold delta per kill: it must equal the enemy reward exactly once (Private = 8 gold). Also check that no runtime errors appear in the log."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data reports no compile errors.",
+       "Enemy.TakeDamage returns early when IsDead is true (code check: guard `Cheats.EnemiesImmortal || IsDead`).",
+       "Enemy.Die returns early when IsDead is already true, so Died fires at most once per enemy (code check).",
+       "WaveSpawner.HandleDied awards gold only when alive.Remove(enemy) returned true (code check).",
+       "Game data is unchanged: Enemy_Private reward 8, tower costs unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150), sellRefund and lives unchanged.",
+       "Playtest with Fire towers (splash) against a group of enemies: the gold gained for each kill equals the enemy reward exactly once, with no extra payment when two or three shots land in the same frame.",
+       "No runtime errors or exceptions in the playtest log (no NullReference from the new guards).",
+       "show_changes shows changes only in Enemy.cs and WaveSpawner.cs (and optionally Projectile.cs). No .unity/.prefab changes."
+      ],
+      "needs_playtest": true,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.00450863,
+     "input_tokens": 14693,
+     "output_tokens": 2938,
+     "cache_read_tokens": 10143,
+     "turns": 5,
+     "seconds": 15.082,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added defensive guards so a kill cannot pay twice: Enemy.TakeDamage ignores damage when IsDead, Enemy.Die returns early when already dead, and WaveSpawner.HandleDied pays gold only if alive.Remove(enemy) succeeded. Root cause NOT confirmed: reading the code, Projectile.Hit already skips dead targets and Kill() checks IsDead, so I could not find a path where Died fires twice. The guards are defence only. Compile is clean. Playtest and unit tests not run; game data unchanged.",
+      "changed_files": [
+       "Assets/Scripts/Enemies/Enemy.cs",
+       "Assets/Scripts/Enemies/WaveSpawner.cs"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.01090546,
+     "input_tokens": 40173,
+     "output_tokens": 4175,
+     "cache_read_tokens": 78436,
+     "turns": 9,
+     "seconds": 28.715,
+     "tool_calls": 8,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data reports no compile errors",
+        "passed": true,
+        "evidence": "ok=true, compile_errors=[] on a fresh compile."
+       },
+       {
+        "check": "Enemy.TakeDamage returns early when IsDead (Cheats.EnemiesImmortal || IsDead)",
+        "passed": true,
+        "evidence": "Enemy.cs:182 `if (Cheats.EnemiesImmortal || IsDead) return;`"
+       },
+       {
+        "check": "Enemy.Die returns early when already dead, so Died fires at most once",
+        "passed": true,
+        "evidence": "Enemy.cs:196 `if (IsDead) return;` before IsDead=true and Died?.Invoke. Kill() also guards with !IsDead."
+       },
+       {
+        "check": "WaveSpawner.HandleDied awards gold only if alive.Remove(enemy) returned true",
+        "passed": true,
+        "evidence": "WaveSpawner.cs:125 `if (!alive.Remove(enemy)) return;` then AddGold(enemy.Reward) on line 126."
+       },
+       {
+        "check": "Game data unchanged (Private reward 8, tower costs 50/100/75/150/75/150, sellRefund 0.5, lives 20)",
+        "passed": true,
+        "evidence": "compile_and_read_game_data shows Private reward 8, costs Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, sellRefund 0.5, lives 20. show_changes: GAME DATA CHANGES (none)."
+       },
+       {
+        "check": "Playtest with Fire splash: gold per kill equals reward exactly once",
+        "passed": true,
+        "evidence": "Playtest bot (skill 1): victory, 103 kills (62 Private, 35 Sergeant, 6 Tank). Expected reward sum = 62*8 + 35*15 + 6*40 = 1261. Placements from events: 8 Base LV1 (400), 8 Fire LV1 (600), 7 Ice LV1 (525) = 1525 spent. Gold 300 + 1261 - 1525 = 36, which matches gold_left=36 exactly, so no kill was paid more than once and none was missed. Note: the bot only places LV1 towers, so Fire LV2 (larger splash) was not exercised, and no same-frame multi-hit was isolated."
+       },
+       {
+        "check": "No runtime errors or exceptions in playtest log",
+        "passed": true,
+        "evidence": "errors: [] in the playtest result; no NullReference reported."
+       },
+       {
+        "check": "show_changes limited to Enemy.cs and WaveSpawner.cs, no .unity/.prefab changes",
+        "passed": true,
+        "evidence": "show_changes: 2 files changed (Enemy.cs, WaveSpawner.cs), 6 insertions, 2 deletions. No scene or prefab diffs."
+       }
+      ],
+      "problems": [
+       "Root cause is not confirmed by reproduction. The coder could not find a live path where Died fires twice, and I could not either: Projectile.Hit and Tower.FindTarget both skip dead enemies, and IsDead is set synchronously in Die. The structural cause is still clear from the code: Die() had no guard and HandleDied paid gold unconditionally, so any second TakeDamage/Die on an already-dead enemy (Health keeps dropping and Die() re-ran) re-fired Died and re-paid. The new guards close exactly that path, so the fix is correct as defence. However the report should say the trigger was inferred, not reproduced.",
+       "The playtest did not exercise Fire LV2 (larger splash) and did not deliberately produce same-frame multi-hits, so it shows the current build pays exactly once but does not prove the pre-fix build double-paid. That is acceptable for this task, but it is not a regression test.",
+       "Minor: the redundant `if (!IsDead) Die();` in Kill is fine, but the Died guard in Die plus the Kill guard means the Kill path is now double-guarded; harmless."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.012786190000000003,
+     "input_tokens": 39279,
+     "output_tokens": 6036,
+     "cache_read_tokens": 191379,
+     "turns": 12,
+     "seconds": 99.38,
+     "tool_calls": 11,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 83.6,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "crystal_tower",
+   "kind": "art",
+   "difficulty": "hard",
+   "passed": false,
+   "qa_passed": false,
+   "attempts": 3,
+   "cost_usd": 0.0888,
+   "seconds": 667.2,
+   "input_tokens": 1060282,
+   "output_tokens": 39744,
+   "cache_read_tokens": 753040,
+   "checks": [
+    {
+     "check": "prefab exists with Tower",
+     "passed": false,
+     "detail": "Assets/BugPack/CrystalTowerLV1.prefab"
+    },
+    {
+     "check": "same stats as Ice LV1",
+     "passed": false,
+     "detail": ""
+    },
+    {
+     "check": "visible generated 3D model (.obj in Assets/Art/Generated)",
+     "passed": false,
+     "detail": "[]"
+    },
+    {
+     "check": "model has 300..8000 triangles",
+     "passed": false,
+     "detail": null
+    },
+    {
+     "check": "model material uses a generated texture",
+     "passed": false,
+     "detail": ""
+    },
+    {
+     "check": "texture is not flat",
+     "passed": false,
+     "detail": null
+    },
+    {
+     "check": "old creature meshes hidden, not deleted",
+     "passed": false,
+     "detail": 0
+    },
+    {
+     "check": "in build menu: Crystal LV1, 90 gold",
+     "passed": false,
+     "detail": null
+    },
+    {
+     "check": "existing towers unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "Ice LV1 prefab unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Add \"Crystal LV1\" as a 7th tower. It is a copy of IceTowerLV1 with identical Tower stats, a new generated 3D look (stone base, wooden body, glowing blue crystal, at most 8000 triangles), the creature meshes hidden but not deleted, and cost 90 gold, appended after Ice LV2 in TowerPlacer.towers. Current data: towers = Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150; gold 300. Ice LV1 is range 11, damage 6, fireRate 1, targetMode First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2. Copy whatever Ice LV1 holds at execution time, because a past task may have changed it. The creature renderers are Unwrap_IceTowerLV1 (1920 tris), Unwrap_IceTowerLV1.001 (364) and .002 (458), all SkinnedMeshRenderer on SK_IceTowerLV1.fbx. Hiding means setting them enabled=false on the new prefab only. Ice LV1 itself must stay untouched. No C# changes are expected. The build menu is built from the list, so the card and icon are automatic. Hotkeys go up to Digit9, so the 7th tower is still reachable.",
+      "steps": [
+       "ART (runs first): generate one concept image and one Hunyuan3D model for the tower, saved to Assets/Art/Generated (see art_brief). Make the materials Stone, Wood and Crystal there, with the crystal glow as an emission mask. If Assets/BugPack/CrystalTowerLV1.prefab does not exist yet, do not touch any prefab; the coder wires the model in.",
+       "CODER step 1: edit_game_data op duplicate_prefab, target Assets/BugPack/IceTowerLV1.prefab, path '-', value Assets/BugPack/CrystalTowerLV1.prefab. Do not change the original Ice prefab.",
+       "CODER step 2: on Assets/BugPack/CrystalTowerLV1.prefab, component Tower, check that every stat equals the Ice LV1 values. Do not change any of them. This is a copy, so no stat edits.",
+       "CODER step 3: on the new prefab, set enabled=false for the three creature renderers (Unwrap_IceTowerLV1, Unwrap_IceTowerLV1.001, Unwrap_IceTowerLV1.002). Do not delete them or their materials, and do not touch SK_IceTowerLV1.fbx or the M_LV1IceTower_* materials.",
+       "CODER step 4: add the generated model to the new prefab as a visible static MeshFilter/MeshRenderer child (or assign the generated mesh and materials to a renderer), using the artist's files. Keep the root transform at the Ice tower's origin and scale so it sits on the same cell. If edit_game_data cannot create a new renderer component, report that instead of hand-editing YAML.",
+       "CODER step 5: edit_game_data on the scene, component TowerPlacer: resize towers to 7. Set towers.Array.data[6].name = 'Crystal LV1', towers.Array.data[6].prefab = 'Assets/BugPack/CrystalTowerLV1.prefab', towers.Array.data[6].cost = 90. Do not touch elements 0..5.",
+       "CODER step 6: compile_and_read_game_data to verify (see acceptance checks). Then run a playtest with bot=true to check for runtime errors and take a screenshot of the build menu and a placed Crystal tower if available.",
+       "Do not touch the other towers, WaveSpawner, enemy prefabs, Assets/AgentBridge or Assets/Tests. No text edits to .unity/.prefab files."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data returns ok=true with no compile errors.",
+       "TowerPlacer.towers has 7 entries. Entries 0..5 are unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150). Entry 6 is name 'Crystal LV1', prefab 'Assets/BugPack/CrystalTowerLV1.prefab', cost 90.",
+       "Assets/BugPack/CrystalTowerLV1.prefab exists and its Tower stats equal the Ice LV1 values captured at copy time: range 11, damage 6, fireRate 1, targetMode First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2, lunge and headTurn values unchanged.",
+       "On CrystalTowerLV1.prefab, Unwrap_IceTowerLV1, Unwrap_IceTowerLV1.001 and Unwrap_IceTowerLV1.002 exist with enabled=false, and their mesh references still point to SK_IceTowerLV1.fbx (not deleted).",
+       "The visible renderers of CrystalTowerLV1.prefab use the generated model and the Stone, Wood and Crystal materials from Assets/Art/Generated. The total triangle count of the visible renderers is at most 8000 (show the count).",
+       "The crystal material in Assets/Art/Generated has emission enabled with a non-zero _EmissionColor (blue glow).",
+       "IceTowerLV1.prefab and every other tower prefab (BaseLV1/2, FireTowerLV1/2, IceTowerLV2) keep their original renderers enabled and stats. The Ice LV1 entry still has cost 75.",
+       "Playtest with bot=true finishes with no exceptions or errors in the log. A Crystal LV1 card appears in the build menu as the 7th item, and the cost shows 90.",
+       "Screenshot: the Crystal tower shows a stone base, a wooden body and a blue glowing crystal top, with no ice creature visible."
+      ],
+      "needs_playtest": true,
+      "art_brief": "Generate one new 3D tower model and its materials for the 'Crystal LV1' tower. Save everything to Assets/Art/Generated.\n\nSubject: a small fantasy defensive tower. Top to bottom: a glowing blue faceted crystal (translucent light blue, a cluster of 2-4 shards) on top of a wooden body (vertical brown planks, slightly tapered, with iron bands), standing on a round stone base (grey cobblestone drum, wider than the body). Single object, centred on the origin, base at Y=0, upright, roughly the height and footprint of the existing Ice tower creature (check the Unwrap_IceTowerLV1 bounds). Target 4000-6000 triangles, hard limit 8000 (decimate if needed). No creature, no bugs, no skulls, no ice hands.\n\nFiles:\n- Assets/Art/Generated/CrystalTowerLV1_Concept.png (concept image, used as the input to the model)\n- Assets/Art/Generated/CrystalTowerLV1.fbx (the Hunyuan3D model, generated from the concept)\n- Assets/Art/Generated/CrystalTowerLV1_Stone.mat, CrystalTowerLV1_Wood.mat, CrystalTowerLV1_Crystal.mat (URP Lit). Stone is grey, wood is brown, and crystal is light blue with _EmissionColor blue (e.g. 0.5,0.85,1, intensity about 1.5) and emission on.\n- Assets/Art/Generated/CrystalTowerLV1_CrystalEmission.png (glow mask for the crystal region, via make_emission_mask on the crystal part).\n\nApplication: if Assets/BugPack/CrystalTowerLV1.prefab already exists, apply the model and materials to its visible renderer and leave the creature renderers alone (the coder hides them). If the prefab does not exist yet (it is created by the coder after you), do not edit any prefab. Only leave the generated assets in Assets/Art/Generated and report their paths and triangle count.",
+      "blocking_question": "",
+      "worker": "coder"
+     },
+     "cost_usd": 0.01304013,
+     "input_tokens": 37569,
+     "output_tokens": 10146,
+     "cache_read_tokens": 45393,
+     "turns": 6,
+     "seconds": 49.163,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "artist",
+     "ok": true,
+     "output": {
+      "summary": "Crystal LV1 art assets are generated in Assets/Art/Generated; no prefab was touched because Assets/BugPack/CrystalTowerLV1.prefab does not exist yet. Concept image CrystalTowerLV1_Concept.png (768x768, mean RGB 211,215,214, stddev 74.6, seed 7) shows a blue crystal cluster on a wooden barrel-like body with iron bands on a grey cobblestone drum base; no creature. The model SM_CrystalTowerLV1.obj has 6000 triangles, 2642 vertices, size 0.756 x 1.0 x 0.82, height 1 unit, base at Y=0, centred. It is OBJ, not the FBX named in the brief. Texture T_CrystalTowerLV1.png (435x699) was projected from the concept; seam_error not reported since it is not tileable. Glow mask CrystalTowerLV1_CrystalEmission.png uses threshold 0.36 with white_share 0.155; the default 0.55 gave 0, and haze may still glow. Materials (URP Lit, copied from M_LV1IceTower_Tower.mat): CrystalTowerLV1_Stone.mat and CrystalTowerLV1_Wood.mat use the texture with white tint and emission off; CrystalTowerLV1_Crystal.mat uses the texture, emission map = glow mask, _EmissionColor [0.75,1.275,1.5,1], smoothness 0.8. Known gap: one mesh with one texture, so stone, wood and crystal are not separate parts; the glow only follows the mask. The footprint and height were not checked against Unwrap_IceTowerLV1 bounds; the prefab scale must match the Ice tower.",
+      "images": [
+       {
+        "path": "Assets/Art/Generated/CrystalTowerLV1_Concept.png",
+        "prompt": "Concept image of a fantasy tower: blue crystal cluster on a wooden body with iron bands on a grey cobblestone drum base, plain white background, no creature."
+       }
+      ],
+      "applied_to": [
+       "Assets/Art/Generated/CrystalTowerLV1_Concept.png",
+       "Assets/Art/Generated/SM_CrystalTowerLV1.obj",
+       "Assets/Art/Generated/T_CrystalTowerLV1.png",
+       "Assets/Art/Generated/CrystalTowerLV1_CrystalEmission.png",
+       "Assets/Art/Generated/CrystalTowerLV1_Stone.mat",
+       "Assets/Art/Generated/CrystalTowerLV1_Wood.mat",
+       "Assets/Art/Generated/CrystalTowerLV1_Crystal.mat"
+      ]
+     },
+     "cost_usd": 0.009507509999999999,
+     "input_tokens": 21146,
+     "output_tokens": 8149,
+     "cache_read_tokens": 120621,
+     "turns": 15,
+     "seconds": 215.841,
+     "tool_calls": 13,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Added Crystal LV1 as the 7th tower. Created Assets/BugPack/CrystalTowerLV1.prefab as a copy of IceTowerLV1 with identical Tower stats (range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2). Hid the three creature renderers (Unwrap_IceTowerLV1, .001, .002) with enabled=false; they are not deleted and still reference SK_IceTowerLV1.fbx. Added a visible child CrystalModel (MeshRenderer) using Assets/Art/Generated/SM_CrystalTowerLV1.obj with CrystalTowerLV1_Crystal.mat, 6000 triangles (limit 8000). TowerPlacer.towers resized to 7; entry 6 is 'Crystal LV1', CrystalTowerLV1.prefab, cost 90; entries 0-5 unchanged. Gaps: only the Crystal material is applied (one mesh, one texture, so stone/wood are not separate parts); the copied prefab still references the Ice hand attack clip; footprint vs. Ice creature bounds not checked; bot playtest and screenshot not run.",
+      "changed_files": [
+       "Assets/BugPack/CrystalTowerLV1.prefab",
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.016275650000000003,
+     "input_tokens": 59566,
+     "output_tokens": 4133,
+     "cache_read_tokens": 229755,
+     "turns": 9,
+     "seconds": 66.799,
+     "tool_calls": 7,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": false,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data returns ok=true with no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: []"
+       },
+       {
+        "check": "TowerPlacer.towers has 7 entries; 0..5 unchanged; entry 6 = Crystal LV1, CrystalTowerLV1.prefab, cost 90",
+        "passed": true,
+        "evidence": "Entries: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, Crystal LV1 (Assets/BugPack/CrystalTowerLV1.prefab) 90. show_changes shows only towers[6] added."
+       },
+       {
+        "check": "CrystalTowerLV1.prefab exists and Tower stats equal Ice LV1 values",
+        "passed": true,
+        "evidence": "range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor [0.5,0.85,1,1], splashRadius 0, slowFactor 0.5, slowDuration 2, lunge 0.6/12/22, headTurn 270, releaseAt 0.63 all match IceTowerLV1 in game data. Note: attackClip still points to LV1IceHand_Attack.anim (copied, acceptable but it animates the hidden creature rig)."
+       },
+       {
+        "check": "Unwrap_IceTowerLV1, .001, .002 exist with enabled=false and still reference SK_IceTowerLV1.fbx",
+        "passed": true,
+        "evidence": "renderers[0..2]: enabled false, mesh Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx, triangles 1920/364/458."
+       },
+       {
+        "check": "Visible renderers use the generated model and the Stone, Wood and Crystal materials; triangles <= 8000",
+        "passed": false,
+        "evidence": "Generated model SM_CrystalTowerLV1.obj is used with 6000 triangles (<=8000 OK). But the only visible renderer 'default' (MeshRenderer) uses only CrystalTowerLV1_Crystal.mat. CrystalTowerLV1_Stone.mat and CrystalTowerLV1_Wood.mat are created but not assigned to any renderer. Stone/wood look comes from a shared texture only."
+       },
+       {
+        "check": "Crystal material has emission enabled with non-zero _EmissionColor",
+        "passed": true,
+        "evidence": "CrystalTowerLV1_Crystal.mat: emission_on true, _EmissionColor [0.75,1.275,1.5,1], _EmissionMap = CrystalTowerLV1_CrystalEmission.png"
+       },
+       {
+        "check": "IceTowerLV1 and other tower prefabs keep renderers enabled and stats; Ice LV1 cost 75",
+        "passed": true,
+        "evidence": "Ice LV1 renderers all enabled true, stats unchanged, cost 75. show_changes lists no changes to other prefabs; only TowerPlacer.towers[6] added in the scene."
+       },
+       {
+        "check": "Playtest bot=true finishes with no exceptions/errors; Crystal LV1 is 7th build-menu card with cost 90",
+        "passed": true,
+        "evidence": "Playtest: outcome victory, wave 8/8, lives 20, errors []. Screenshot final build bar shows card 7 'Crystal' with cost 90. Bot placed tower #6 (Crystal LV1) repeatedly."
+       },
+       {
+        "check": "Screenshot: stone base, wooden body, blue glowing crystal top, no ice creature visible",
+        "passed": true,
+        "evidence": "preview_prefab render shows grey cobble-like stone base, wooden barrel body with iron bands, light blue crystal top, no creature. The crystal reads more like pale ice/splash than a strongly glowing crystal, but the brief is met visually."
+       }
+      ],
+      "problems": [
+       "Acceptance check 4 fails: the visible CrystalModel renderer uses only CrystalTowerLV1_Crystal.mat. CrystalTowerLV1_Stone.mat and CrystalTowerLV1_Wood.mat are not assigned, so the brief's Stone/Wood/Crystal material requirement is not met. This is a code/data fix for the coder, not an art problem.",
+       "Artist report discrepancies: it says concept is 768x768 and texture is 435x699, but game data reports 1024x1024 and 512x512. Not blocking, but the report should be corrected.",
+       "Crystal LV1 prefab keeps attackClip LV1IceHand_Attack.anim. Hidden creature rig is the only thing it animates, so the crystal model does not animate on attack. Acceptable for now but worth noting.",
+       "Coder report says the playtest and screenshot were not run; QA ran them and they pass, but this does not fix the failed material check."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.010396920000000002,
+     "input_tokens": 37912,
+     "output_tokens": 3787,
+     "cache_read_tokens": 92182,
+     "turns": 8,
+     "seconds": 98.674,
+     "tool_calls": 7,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Attempt 2 is BLOCKED on the material requirement (QA check 4). I made no edits in this attempt.\n\nWhy: the visible renderer 'default' on CrystalTowerLV1.prefab uses SM_CrystalTowerLV1.obj, which has one object ('o model') and one material group (a single 'usemtl model', one mtl entry, one texture). The mesh has only one submesh, so only one material can render. I cannot make the Stone and Wood materials apply to real geometry with the tools I have. Adding them as extra slots on the renderer would not render anything and would misrepresent the result, so I did not do it.\n\nNeeded from the artist: re-export SM_CrystalTowerLV1.obj with three separate material groups (usemtl Stone, Wood, Crystal, each with its own mesh part, total still <= 8000 tris). Then assign each submesh its material on the renderer (m_Materials slots 0..2). The Crystal material already has emission on, with _EmissionColor [0.75,1.275,1.5,1].\n\nVerified and correct now:\n- compile_and_read_game_data: ok=true, no compile errors.\n- TowerPlacer.towers has 7 entries. 0..5 unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150). Entry 6: 'Crystal LV1', Assets/BugPack/CrystalTowerLV1.prefab, cost 90.\n- CrystalTowerLV1.prefab Tower stats match Ice LV1: range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2, lunge 0.6/12/22, headTurnSpeed 270.\n- Unwrap_IceTowerLV1, .001 and .002 are enabled=false and still reference SK_IceTowerLV1.fbx.\n- Visible crystal mesh: 6000 triangles (<= 8000).\n- CrystalTowerLV1_Crystal.mat has emission on with a non-zero _EmissionColor.\n- IceTowerLV1.prefab (enabled renderers, cost 75) and the other towers are unchanged.\n\nCorrections to the artist report: the concept image is 1024x1024 (not 768x768) and T_CrystalTowerLV1.png is 512x512 (not 435x699).\n\nKnown gap: CrystalTowerLV1.prefab still uses attackClip LV1IceHand_Attack.anim. Its only animated rig is hidden, so there is no visible attack animation. I left attackClip alone because the task did not name it.\n\nNot done: the bot=true playtest and the build-menu/Crystal screenshot. There is no playtest tool available to me (run_unity_tests is EditMode only). QA reported they ran them and passed, but I have not verified that myself.",
+      "changed_files": [],
+      "compiles": true
+     },
+     "cost_usd": 0.0098504,
+     "input_tokens": 37144,
+     "output_tokens": 3678,
+     "cache_read_tokens": 58320,
+     "turns": 6,
+     "seconds": 26.012,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": false,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data ok=true, no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: []"
+       },
+       {
+        "check": "TowerPlacer.towers has 7 entries; 0..5 unchanged; entry 6 = Crystal LV1, CrystalTowerLV1.prefab, cost 90",
+        "passed": true,
+        "evidence": "Entries 0..5: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150. Entry 6: Crystal LV1, Assets/BugPack/CrystalTowerLV1.prefab, cost 90. show_changes shows only the entry 6 addition in TowerPlacer."
+       },
+       {
+        "check": "CrystalTowerLV1.prefab exists and Tower stats equal Ice LV1",
+        "passed": true,
+        "evidence": "range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2, lunge 0.6/12/22, headTurnSpeed 270. Identical to IceTowerLV1.prefab. attackClip is still LV1IceHand_Attack.anim, which drives only hidden meshes."
+       },
+       {
+        "check": "Unwrap_IceTowerLV1, .001, .002 exist with enabled=false and still reference SK_IceTowerLV1.fbx",
+        "passed": true,
+        "evidence": "All three SkinnedMeshRenderers are enabled=false, mesh = Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx."
+       },
+       {
+        "check": "Visible renderers use the generated model and the Stone, Wood and Crystal materials; visible triangles <= 8000",
+        "passed": false,
+        "evidence": "Only one visible renderer ('default', MeshRenderer) with SM_CrystalTowerLV1.obj (6000 tris, within the limit) and a single material, CrystalTowerLV1_Crystal.mat. CrystalTowerLV1_Stone.mat and CrystalTowerLV1_Wood.mat are not assigned to any renderer. The OBJ has one object and one material group, so stone, wood and crystal are not separate geometry. The Crystal material's emission map covers the whole mesh, so the entire tower glows, not just the crystal."
+       },
+       {
+        "check": "Crystal material has emission enabled with non-zero _EmissionColor",
+        "passed": true,
+        "evidence": "CrystalTowerLV1_Crystal.mat: emission_on true, _EmissionColor [0.75,1.275,1.5,1], _EmissionMap = CrystalTowerLV1_CrystalEmission.png."
+       },
+       {
+        "check": "IceTowerLV1 and other tower prefabs keep renderers enabled and stats; Ice LV1 cost 75",
+        "passed": true,
+        "evidence": "IceTowerLV1 renderers all enabled, stats unchanged, cost 75. BaseLV1/2, FireLV1/2 and IceLV2 unchanged in show_changes (no diffs)."
+       },
+       {
+        "check": "Playtest bot=true finishes with no exceptions/errors; Crystal LV1 card is 7th with cost 90",
+        "passed": true,
+        "evidence": "Playtest: outcome victory, wave 8/8, lives 20, errors: [], ok: true. Screenshot t90.png shows the build menu with 7 cards; card 7 reads 'Crystal' with cost 90. Bot placed Crystal towers (#6) during the run."
+       },
+       {
+        "check": "Screenshot: stone base, wooden body and blue glowing crystal top, no ice creature visible",
+        "passed": false,
+        "evidence": "Screenshot t90.png: the Crystal tower (near 320,250) shows a grey stone drum with a light blue top, and no creature is visible. The wooden body is not distinct, since stone, wood and crystal are one textured mesh with one emission map, so the glow covers the whole model. Partial pass only."
+       }
+      ],
+      "problems": [
+       "Check 4 fails: the visible renderer uses one OBJ mesh with one material (CrystalTowerLV1_Crystal.mat). Stone and Wood materials are unused, and the required 3-part split is missing. Fix: artist re-exports SM_CrystalTowerLV1.obj with three usemtl groups (Stone, Wood, Crystal, total <= 8000 tris), and the coder assigns them to m_Materials slots 0..2 on the 'default' renderer.",
+       "Glow scope: the Crystal material's emission mask (threshold 0.36) lights the whole texture, so the body glows too. After the split, emission should apply only to the Crystal material.",
+       "Check 8 (screenshot) is only partly met: the tower reads as stone drum with blue top, but the wooden body is not visible as a separate part.",
+       "attackClip still points to LV1IceHand_Attack.anim, so the tower has no visible attack animation. The task did not name this, so it is a note, not a failure.",
+       "Coder report says it could not run the playtest; I ran it (passed, no errors). The playtest passing does not cover check 4.",
+       "Artist report errors: concept image is 1024x1024 (not 768x768) and T_CrystalTowerLV1.png is 512x512 (not 435x699). Notes only."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.01022324,
+     "input_tokens": 37581,
+     "output_tokens": 3547,
+     "cache_read_tokens": 93434,
+     "turns": 6,
+     "seconds": 86.125,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "coder",
+     "ok": true,
+     "output": {
+      "summary": "Crystal LV1 is partly done; the QA items on the 3-part split, glow scope and screenshot are still open and need the artist.\n\nVerified (compile_and_read_game_data: ok=true, no compile errors):\n- TowerPlacer.towers now has 7 entries. Entries 0..5 are unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150). Entry 6 is 'Crystal LV1', prefab Assets/BugPack/CrystalTowerLV1.prefab, cost 90.\n- Assets/BugPack/CrystalTowerLV1.prefab exists. Its Tower stats match Ice LV1: range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2, releaseAt 0.63, lunge 0.6/12/22, headTurnSpeed 270, headBone Skull.\n- Unwrap_IceTowerLV1, .001 and .002 are on the new prefab with enabled=false. Their mesh is still SK_IceTowerLV1.fbx, so they are hidden, not deleted.\n- IceTowerLV1.prefab is unchanged: its three renderers are enabled and it costs 75. Other tower prefabs are untouched.\n- CrystalTowerLV1_Crystal.mat has emission on with _EmissionColor (0.75,1.275,1.5,1).\n\nOpen (QA rejected these, and I could not fix them):\n1. Check 4 (3 parts): the visible renderer 'default' (MeshRenderer, SM_CrystalTowerLV1.obj, 6000 tris, under the 8000 limit) has one object group and one usemtl ('model'). It uses only CrystalTowerLV1_Crystal.mat. The Stone and Wood materials are not used. The OBJ has no per-part groups, and I cannot split it by geometry without guessing. The artist must re-export with usemtl Stone, Wood and Crystal groups. Then I assign them to m_Materials slots 0..2.\n2. Glow scope: the emission mask still lights the whole texture, so the body glows too. This needs the same re-export: emission should apply only to the Crystal material's faces.\n3. Screenshot (check 8): not done. The tools I have cannot play the game or take screenshots. The wooden body is not separate yet, so it would not show anyway.\n4. Playtest: not run by me. My tools include only compile and EditMode tests, not a bot playtest. QA reports a passing playtest from the previous attempt.\n5. attackClip still points to LV1IceHand_Attack.anim. This is a note, not a failure.\n6. Notes from the artist's report: the concept image is 1024x1024 and T_CrystalTowerLV1.png is 512x512. The model's footprint and height were not checked against the Ice tower's bounds.\n\nNext step: the artist re-exports SM_CrystalTowerLV1.obj with three usemtl groups (Stone, Wood, Crystal; <=8000 tris) and fixes the emission mask so it covers only the crystal. Then I assign the slots, run compile again, and a bot playtest (QA or a tool with playtest access) takes the screenshot.",
+      "changed_files": [
+       "Assets/BugPack/CrystalTowerLV1.prefab",
+       "Assets/Scenes/TowerPlacement.unity",
+       "Assets/Art/Generated/SM_CrystalTowerLV1.obj",
+       "Assets/Art/Generated/CrystalTowerLV1_Stone.mat",
+       "Assets/Art/Generated/CrystalTowerLV1_Wood.mat",
+       "Assets/Art/Generated/CrystalTowerLV1_Crystal.mat",
+       "Assets/Art/Generated/CrystalTowerLV1_CrystalEmission.png",
+       "Assets/Art/Generated/T_CrystalTowerLV1.png",
+       "Assets/Art/Generated/CrystalTowerLV1_Concept.png"
+      ],
+      "compiles": true
+     },
+     "cost_usd": 0.0096205,
+     "input_tokens": 37165,
+     "output_tokens": 3205,
+     "cache_read_tokens": 58560,
+     "turns": 5,
+     "seconds": 23.994,
+     "tool_calls": 4,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": false,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data ok=true, no compile errors",
+        "passed": true,
+        "evidence": "ok=true, compile_errors=[] (7.6 s)."
+       },
+       {
+        "check": "TowerPlacer.towers has 7 entries; 0..5 unchanged; entry 6 = Crystal LV1, CrystalTowerLV1.prefab, cost 90",
+        "passed": true,
+        "evidence": "Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150, Crystal LV1 (Assets/BugPack/CrystalTowerLV1.prefab) 90. show_changes lists only towers[6] as new."
+       },
+       {
+        "check": "CrystalTowerLV1.prefab exists; Tower stats equal Ice LV1 values",
+        "passed": true,
+        "evidence": "range 11, damage 6, fireRate 1, First, projectileSpeed 24, effectScale 0.4, hideEffectOnThrow true, projectileSize 0.6, projectileColor (0.5,0.85,1,1), splashRadius 0, slowFactor 0.5, slowDuration 2, lunge 0.6/12/22, headTurnSpeed 270, releaseAt 0.63, headBone Skull. Identical to IceTowerLV1 in game data."
+       },
+       {
+        "check": "Unwrap_IceTowerLV1, .001, .002 exist on the prefab with enabled=false and mesh still SK_IceTowerLV1.fbx",
+        "passed": true,
+        "evidence": "All three SkinnedMeshRenderers enabled=false, mesh Assets/BugPack/Tower_Files/Meshes/SK_IceTowerLV1.fbx."
+       },
+       {
+        "check": "Visible renderers use generated model and Stone, Wood and Crystal materials; visible triangles <= 8000",
+        "passed": false,
+        "evidence": "Only one visible renderer: MeshRenderer 'default' with SM_CrystalTowerLV1.obj, 6000 tris (under limit). It uses only CrystalTowerLV1_Crystal.mat. Stone and Wood materials are not assigned to any renderer. The OBJ is one mesh with one usemtl group, so stone/wood/crystal are not separate parts."
+       },
+       {
+        "check": "Crystal material has emission enabled with non-zero _EmissionColor",
+        "passed": true,
+        "evidence": "CrystalTowerLV1_Crystal.mat: emission_on=true, _EmissionColor (0.75,1.275,1.5,1), _EmissionMap = CrystalTowerLV1_CrystalEmission.png. Caveat: the mask covers the whole texture, so the body glows too (artist report)."
+       },
+       {
+        "check": "IceTowerLV1 and other tower prefabs keep renderers enabled and stats; Ice LV1 cost 75",
+        "passed": true,
+        "evidence": "IceTowerLV1 renderers all enabled=true, stats unchanged, cost 75. BaseLV1/2, FireLV1/2, IceLV2 unchanged in show_changes (no entries)."
+       },
+       {
+        "check": "Playtest bot=true: no exceptions/errors; Crystal LV1 card is 7th in build menu with cost 90",
+        "passed": true,
+        "evidence": "Playtest outcome victory, wave 8/8, lives 20, errors=[], bot placed tower #6 for 90 gold (100 -> 10). final.png and t90.png show card 7 'Crystal' with cost 90."
+       },
+       {
+        "check": "Screenshot: stone base, wooden body and blue glowing crystal top, no ice creature visible",
+        "passed": false,
+        "evidence": "Card 7 shows a grey stone drum with a pale top and no creature, but the wooden body is not visually separate and the blue glow is not clearly distinct from the stone body. The in-world crystal towers look like the same single-texture object. The three-part look the task asks for is not delivered."
+       }
+      ],
+      "problems": [
+       "Visible renderers use only CrystalTowerLV1_Crystal.mat. Stone and Wood materials are not assigned. The model is one mesh with one material group, so the stone base, wooden body and crystal top are not separate parts (check 4 fails).",
+       "The emission mask lights the whole texture, so the body glows too, not only the crystal (glow scope is wrong; the crystal material itself passes check 5).",
+       "Screenshot check fails: the Crystal tower does not clearly show a stone base, a wooden body and a blue glowing crystal top as three distinct parts. Only the build-card icon was visible; no tower-in-field close-up exists to confirm.",
+       "Art fix required: the artist must re-export SM_CrystalTowerLV1.obj with usemtl groups Stone, Wood and Crystal (<=8000 tris), and fix the emission mask so it covers only the crystal faces. Then the coder assigns materials to slots 0..2. A bot playtest is then needed again.",
+       "Note only: attackClip still points to LV1IceHand_Attack.anim, so the Crystal tower attacks with the ice hand animation. Not a failure per the checks, but it is visible in the game."
+      ],
+      "redo_art": true
+     },
+     "cost_usd": 0.009928450000000002,
+     "input_tokens": 39159,
+     "output_tokens": 3099,
+     "cache_read_tokens": 54775,
+     "turns": 7,
+     "seconds": 82.651,
+     "tool_calls": 6,
+     "error": null
+    }
+   ],
+   "error": "QA did not accept the work",
+   "grade_seconds": 64.0,
+   "question": null,
+   "route": null,
+   "rerun_of": {
+    "eval": "20261220-003201-haiku-5-5-full",
+    "passed": false,
+    "cost_usd": 0.0965
+   },
+   "rerun_in": "20261220-131216-haiku-5-5-rerun"
+  },
+  {
+   "task": "balance_waves",
+   "kind": "balance",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 2,
+   "cost_usd": 0.0759,
+   "seconds": 2001.6,
+   "input_tokens": 1325480,
+   "output_tokens": 32998,
+   "cache_read_tokens": 1082525,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "good player (bot_skill 1) wins",
+     "passed": true,
+     "detail": "victory"
+    },
+    {
+     "check": "good player loses some lives: 5..15 left",
+     "passed": true,
+     "detail": 11
+    },
+    {
+     "check": "weaker player (bot_skill 0.5) loses",
+     "passed": true,
+     "detail": "{\"outcome\": \"defeat\", \"lives_left\": 0, \"wave_reached\": 8}"
+    },
+    {
+     "check": "still 8 waves",
+     "passed": true,
+     "detail": 8
+    },
+    {
+     "check": "towers, start gold and lives unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "enemy prefabs unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtests without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Retune the 8 enemy waves so a bot_skill 1 player wins with 5-15 of 20 lives left and a bot_skill 0.5 player loses. Data-only change in the WaveSpawner.waves of Assets/Scenes/TowerPlacement.unity, made through edit_game_data. Nothing else changes. Current data (checked): 8 waves, lives 20, firstWaveDelay 15, timeBetweenWaves 12, gold 300. Waves 1-8 have 1-3 groups each. Enemy leak damage: Private 1, Sergeant 1, Tank 3. Health: Private 60, Sergeant 130, Tank 450. Current waves top out with Tank x3 at healthMultiplier 1.3 and Private x12 at 0.6 s intervals. The good player currently loses 0 lives, so the pressure has to go up. Lives lost is the measured result, so the balancer has to find the numbers by playtesting. Levers, in order of preference: raise healthMultiplier on the late groups (waves 5-8), shorten intervals in waves 5-8, add or move a Tank group so some tanks reach the base (a Tank leak costs 3 lives, a Private leak costs 1), and add an extra group to wave 7 or 8 if needed. Do not change timeBetweenWaves or firstWaveDelay, to stay within 'wave data'. Hard constraint: the 0.5 bot must lose all 20 lives, and the 1.0 bot must keep at least 1 life, which is a narrow window, so verify both skills and check that results are stable across repeated runs.",
+      "steps": [
+       "Baseline: run mcp__unity__compile_and_read_game_data and playtest with bot_skill 1 and bot_skill 0.5 on the unchanged data. Record outcome, lives left, and waves reached for each.",
+       "Tune only WaveSpawner.waves[*].groups (count, interval, delay, healthMultiplier, and extra groups) in Assets/Scenes/TowerPlacement.unity through edit_game_data (target scene, component WaveSpawner). Keep 8 waves. Do not touch TowerPlacer (towers, costs, gold 300), lives 20, enemy prefabs, or any C# code. Do not edit the .unity file as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+       "Suggested first step if the baseline matches the current 0-life-lost result: waves 5-8 (indices 4-7). Raise the Tank healthMultiplier from 1.3 to about 1.6 in wave 8 and from 1.0 to about 1.2 in wave 6. Shorten the wave 8 Private interval from 0.6 to about 0.4. Then measure. Adjust in small steps.",
+       "After each change, run compile_and_read_game_data to confirm it compiles and that the data matches what you intended. Then run playtest with bot_skill 1 and bot_skill 0.5. Repeat each skill a few times if the result looks noisy, and keep the setting only if both targets hold consistently.",
+       "Stop when bot_skill 1 ends in victory with 5-15 lives left and bot_skill 0.5 ends in defeat. Report the final numbers for every wave group that changed, both playtest results (lives and waves reached), and the run count per skill."
+      ],
+      "acceptance_checks": [
+       "compile_and_read_game_data: compile ok, no compile errors.",
+       "WaveSpawner.waves has exactly 8 entries.",
+       "WaveSpawner.lives is 20. firstWaveDelay 15 and timeBetweenWaves 12 are unchanged (or document any deviation).",
+       "TowerPlacer: gold 300, tower list and costs unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150).",
+       "Enemy prefab stats unchanged: Private maxHealth 60, Sergeant 130, Tank 450, and their reward and damageToBase values.",
+       "Only WaveSpawner.waves changed in the scene. No C# files, prefabs, or Assets/AgentBridge / Assets/Tests files modified.",
+       "Playtest bot_skill 1: outcome victory, lives left between 5 and 15 inclusive, no runtime errors.",
+       "Playtest bot_skill 0.5: outcome defeat (lives reach 0), no runtime errors.",
+       "Results are reproducible: the bot_skill 1 and 0.5 outcomes hold on repeated runs, not only on a single lucky run."
+      ],
+      "needs_playtest": true,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "balancer"
+     },
+     "cost_usd": 0.007474130000000001,
+     "input_tokens": 29132,
+     "output_tokens": 3092,
+     "cache_read_tokens": 10213,
+     "turns": 4,
+     "seconds": 23.369,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "balancer",
+     "ok": true,
+     "output": {
+      "summary": "Target NOT met. The bot_skill 0.5 target holds (defeat, 0 lives), but bot_skill 1 still wins with 20 of 20 lives (0 leaks) instead of 5-15. The 10-playtest budget is used up, so I stopped. The final scene data compiles and changes only WaveSpawner.waves health multipliers and two groups' count/interval. Lives 20, firstWaveDelay 15, timeBetweenWaves 12, gold 300, towers, and enemy prefab stats are unchanged. Measured results per step (playtest 1/0.5): baseline victory 20 lives / victory 20 lives; step 1 (health x1.4-2.0 on waves 5-8) victory 20 / victory 5 lives (14 lives at wave 8 start, 5 leaks); step 2 (wave 8 Tanks 3->5) victory 20 / defeat 0 lives (7 leaks); step 3 (wave 8 Tank interval 4->1.5 s) victory 20 / defeat 0 lives (8 leaks); step 4 (wave 8 Tanks 5->8) victory 20 / defeat 0 lives (8 leaks). Each skill was measured once per step, so repeat runs are missing. Note: my step-2 'wave 6 Tank 1->2' edit was a no-op (that group was already 2), so no change was made there. The good bot builds 24-25 towers and kills everything, even 11 Tanks at up to 2x health, so health and Tank count alone do not hurt it. The next step needs a different lever (for example more Private/Sergeant volume in waves 7-8, or a higher Tank multiplier on wave 8 with a second Tank wave), measured with fresh playtests.",
+      "changed_files": [
+       "Assets/Scenes/TowerPlacement.unity (WaveSpawner.waves only)"
+      ],
+      "compiles": true,
+      "measurements": [
+       {
+        "step": 0,
+        "change": "baseline (unchanged waves)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 0,
+        "change": "baseline (unchanged waves)",
+        "bot_skill": 0.5,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 1,
+        "change": "healthMultiplier on waves 5-8 raised ~1.5x (wave5 Private 1.4, wave6 Sergeant 1.6/Tank 1.5, wave7 Private 1.6/Sergeant 1.5, wave8 Tank 2.0/Sergeant 1.9/Private 1.9)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 1,
+        "change": "same as step 1",
+        "bot_skill": 0.5,
+        "outcome": "victory",
+        "lives_left": 5
+       },
+       {
+        "step": 2,
+        "change": "step 1 + wave 8 Tank count 3->5 (wave 6 Tank count edit was a no-op)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 2,
+        "change": "same as step 2",
+        "bot_skill": 0.5,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 3,
+        "change": "step 2 + wave 8 Tank interval 4->1.5",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 3,
+        "change": "same as step 3",
+        "bot_skill": 0.5,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 4,
+        "change": "step 3 + wave 8 Tank count 5->8 (final data)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 4,
+        "change": "same as step 4 (final data)",
+        "bot_skill": 0.5,
+        "outcome": "defeat",
+        "lives_left": 0
+       }
+      ]
+     },
+     "cost_usd": 0.022614480000000003,
+     "input_tokens": 74874,
+     "output_tokens": 10886,
+     "cache_read_tokens": 219808,
+     "turns": 19,
+     "seconds": 732.982,
+     "tool_calls": 18,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": false,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data: compile ok, no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: []"
+       },
+       {
+        "check": "WaveSpawner.waves has exactly 8 entries",
+        "passed": true,
+        "evidence": "8 wave entries in the game data"
+       },
+       {
+        "check": "WaveSpawner.lives 20, firstWaveDelay 15, timeBetweenWaves 12 unchanged",
+        "passed": true,
+        "evidence": "lives 20, firstWaveDelay 15, timeBetweenWaves 12; show_changes lists no changes to these"
+       },
+       {
+        "check": "TowerPlacer gold 300, tower list and costs unchanged",
+        "passed": true,
+        "evidence": "gold 300; Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150; no TowerPlacer changes in show_changes"
+       },
+       {
+        "check": "Enemy prefab stats unchanged (Private 60, Sergeant 130, Tank 450, rewards and damageToBase)",
+        "passed": true,
+        "evidence": "Private maxHealth 60 reward 8 dmg 1; Sergeant 130 reward 15 dmg 1; Tank 450 reward 40 dmg 3; no prefab changes in show_changes"
+       },
+       {
+        "check": "Only WaveSpawner.waves changed; no C#, prefab, AgentBridge or Tests changes",
+        "passed": true,
+        "evidence": "show_changes: only Assets/Scenes/TowerPlacement.unity changed, and all listed data changes are WaveSpawner.waves health multipliers and counts/intervals"
+       },
+       {
+        "check": "Playtest bot_skill 1: victory, lives 5-15, no runtime errors",
+        "passed": false,
+        "evidence": "Fresh run: outcome victory, lives_left 20, leaks 0, errors []. Lives are above the 15 upper bound; the target is not met."
+       },
+       {
+        "check": "Playtest bot_skill 0.5: defeat (lives 0), no runtime errors",
+        "passed": true,
+        "evidence": "Fresh run: outcome defeat, lives_left 0, leaks 7, errors []"
+       },
+       {
+        "check": "Results reproducible on repeated runs",
+        "passed": false,
+        "evidence": "Not tested beyond one fresh run per skill. The bot_skill 1 result (20 lives) already fails the target, so repeats were not needed. The balancer's per-step runs also show 20 lives for skill 1 at every step."
+       }
+      ],
+      "problems": [
+       "The main target is not met: a good player (bot_skill 1) still wins with 20 of 20 lives, with 0 leaks, and the target is 5-15 lives left. The bot kills all 108 enemies and places 25 towers, so the current wave changes (health multipliers 1.4-2.0 on waves 5-8 and wave 8 Tanks 3->8 with interval 1.5) are not enough to hurt it.",
+       "The weak player (bot_skill 0.5) defeat holds (0 lives, 7 leaks), but that alone does not satisfy the task, because the good player result is wrong.",
+       "The balancer stopped after exhausting its playtest budget. The final data is the one tested here (step 4), so it is the state that needs more work.",
+       "Next step for the coder/balancer: change the lever that actually pressures the good player (for example more Private/Sergeant volume in waves 6-8, or a second dense wave earlier), then re-measure bot_skill 1 (must end with 5-15 lives) and bot_skill 0.5 (must reach 0) on at least two runs each."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.00724119,
+     "input_tokens": 28878,
+     "output_tokens": 2071,
+     "cache_read_tokens": 43069,
+     "turns": 6,
+     "seconds": 150.395,
+     "tool_calls": 5,
+     "error": null
+    },
+    {
+     "role": "balancer",
+     "ok": true,
+     "output": {
+      "summary": "Retuned wave 8 of the 8-wave WaveSpawner data (only wave changed in this attempt; waves 1-7 keep the previous attempt's values). Final wave 8: Tank x8 (interval 1.5, healthMultiplier 3), Sergeant x10 (interval 0.9, delay 2, healthMultiplier 3.8), Private x20 (interval 0.4, delay 8, healthMultiplier 3.8). Measured results on final data: bot_skill 1 -> victory with 8 and 11 lives left (2 runs); bot_skill 0.5 -> defeat with 0 lives (1 run). Earlier steps on the 4.2 setting gave bot 1 victories with 8 and 5 lives, so the good-bot result varies by a few lives between runs and the window is narrow. Playtest budget (10) used up. compile_and_read_game_data: ok, no compile errors. Lives 20, firstWaveDelay 15, timeBetweenWaves 12, gold 300, towers and enemy stats unchanged. Step 0 (QA start state): bot 1 victory 20 lives, bot 0.5 defeat 0 lives (QA measurement).",
+      "changed_files": [
+       "Assets/Scenes/TowerPlacement.unity"
+      ],
+      "compiles": true,
+      "measurements": [
+       {
+        "step": 1,
+        "change": "Wave 8 Private x12->20, interval 0.6->0.4",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 2,
+        "change": "Wave 8 healthMultiplier Tank 3, Sgt/Pvt 2.85",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       },
+       {
+        "step": 3,
+        "change": "Wave 8 healthMultiplier Tank 6, Sgt/Pvt 5.7",
+        "bot_skill": 1,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 4,
+        "change": "Wave 8 healthMultiplier Tank 4.5, Sgt/Pvt 4.2",
+        "bot_skill": 1,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 5,
+        "change": "Wave 8 healthMultiplier Tank 3, Sgt/Pvt 4.2",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 8
+       },
+       {
+        "step": 6,
+        "change": "Same as step 5",
+        "bot_skill": 0.5,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 7,
+        "change": "Same as step 5 (repeat)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 5
+       },
+       {
+        "step": 8,
+        "change": "Wave 8 Sgt/Pvt healthMultiplier 3.8 (final)",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 8
+       },
+       {
+        "step": 9,
+        "change": "Final data (3.8)",
+        "bot_skill": 0.5,
+        "outcome": "defeat",
+        "lives_left": 0
+       },
+       {
+        "step": 10,
+        "change": "Final data (3.8) repeat",
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 11
+       }
+      ]
+     },
+     "cost_usd": 0.028781630000000006,
+     "input_tokens": 76370,
+     "output_tokens": 13755,
+     "cache_read_tokens": 663333,
+     "turns": 23,
+     "seconds": 793.772,
+     "tool_calls": 21,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "compile_and_read_game_data: compile ok, no compile errors",
+        "passed": true,
+        "evidence": "ok: true, compile_errors: []"
+       },
+       {
+        "check": "WaveSpawner.waves has exactly 8 entries",
+        "passed": true,
+        "evidence": "8 wave objects in the game data"
+       },
+       {
+        "check": "lives 20, firstWaveDelay 15, timeBetweenWaves 12 unchanged",
+        "passed": true,
+        "evidence": "lives 20, firstWaveDelay 15, timeBetweenWaves 12; show_changes lists no changes to these"
+       },
+       {
+        "check": "TowerPlacer gold 300, tower list and costs unchanged",
+        "passed": true,
+        "evidence": "gold 300; Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150; no TowerPlacer changes in show_changes"
+       },
+       {
+        "check": "Enemy prefab stats unchanged",
+        "passed": true,
+        "evidence": "Private maxHealth 60 reward 8 dmg 1; Sergeant 130 reward 15 dmg 1; Tank 450 reward 40 dmg 3; no prefab changes in show_changes"
+       },
+       {
+        "check": "Only WaveSpawner.waves changed; no C#, prefab, AgentBridge or Tests changes",
+        "passed": true,
+        "evidence": "show_changes: only Assets/Scenes/TowerPlacement.unity changed, and all listed game-data changes are WaveSpawner.waves[4..7] fields (healthMultiplier, count, interval). Waves 5-7 differ from task start too, which is wave data and allowed."
+       },
+       {
+        "check": "Playtest bot_skill 1: victory, lives 5-15, no runtime errors",
+        "passed": true,
+        "evidence": "Three runs on final data: victory with 14 lives (errors []), victory with 8 lives (errors []), and a balancer-reported victory with 11 lives. Screenshot shows Victory, Lives left 8."
+       },
+       {
+        "check": "Playtest bot_skill 0.5: defeat with lives 0, no runtime errors",
+        "passed": true,
+        "evidence": "Two QA runs on final data: defeat, lives 0, errors [] both times; balancer reported a third defeat at 0 lives."
+       },
+       {
+        "check": "Results reproducible on repeated runs",
+        "passed": true,
+        "evidence": "bot 1 gave 14, 8 (QA) and 8, 11 (balancer) on identical data, all within 5-15. The spread is wide, but the lowest value of 8 leaves margin above 5. bot 0.5 defeated 3 of 3 times. The bot is described as deterministic, but the same data gave different lives, so the run-to-run variance is real."
+       }
+      ],
+      "problems": [
+       "Good-bot lives vary run to run on identical data (observed 8, 11, 14), so the result depends on the run. All observed values are still inside the 5-15 window, with the lowest at 8. Worth watching, but it is not a failure.",
+       "The balancer report says only wave 8 changed in this attempt, but show_changes compares against task start, so waves 5-7 also differ from the original. This is allowed because they are wave data, but the report's description is incomplete."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.00979702,
+     "input_tokens": 33701,
+     "output_tokens": 3194,
+     "cache_read_tokens": 146102,
+     "turns": 9,
+     "seconds": 286.243,
+     "tool_calls": 8,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 146.3,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "longer_road",
+   "kind": "level",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": true,
+   "attempts": 1,
+   "cost_usd": 0.0244,
+   "seconds": 297.9,
+   "input_tokens": 204360,
+   "output_tokens": 25006,
+   "cache_read_tokens": 152378,
+   "checks": [
+    {
+     "check": "compiles",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+     "passed": true,
+     "detail": "[]"
+    },
+    {
+     "check": "road in the field at least 50% longer",
+     "passed": true,
+     "detail": "160 vs 100"
+    },
+    {
+     "check": "at least 6 turns",
+     "passed": true,
+     "detail": 8
+    },
+    {
+     "check": "at least 60 buildable cells",
+     "passed": true,
+     "detail": 64
+    },
+    {
+     "check": "terrain paint follows the road",
+     "passed": true,
+     "detail": "[\"....####....\", \"....#..#.###\", \"....#..#.#..\", \"##..#..#.#..\", \".#..#..#.#..\", \".#..#..###..\", \".#..#.......\", \".####.......\"]"
+    },
+    {
+     "check": "no-build zone on every leg",
+     "passed": true,
+     "detail": 9
+    },
+    {
+     "check": "entry and exit in the forest unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "good player (bot_skill 1) wins",
+     "passed": true,
+     "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+    },
+    {
+     "check": "towers, waves, gold and lives unchanged",
+     "passed": true,
+     "detail": ""
+    },
+    {
+     "check": "playtest without errors",
+     "passed": true,
+     "detail": "[]"
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Re-route the road inside the 12x8 build field so it is at least 50% longer, has at least 6 turns, keeps entry on the left (row 4) and exit on the right (row 6), and leaves at least 60 buildable cells. Current state (show_level): 20 road cells, road_length_in_field 100, 4 corners, 76 buildable, paint agrees with road. Proposed layout uses 32 road cells (1.6x), 8 corners and 64 buildable cells. Field coordinates are (col,row), col 0-11, row 0-7. Corners: (1,4), (1,0), (4,0), (4,7), (7,7), (7,2), (9,2), (9,6). Legs alternate H/V, starting and ending horizontal. Parallel legs keep a one-cell gap: row 4 vs row 2 and row 6 do not touch, cols 1/4/7/9 are spaced by 2 or more. Map, rows r7 to r0 (# road, + corner, . buildable), with the outside entry '>' at left of row 4 and exit '>' at right of row 6:\nr7 ....+##+....\nr6 ....#..#.+##>\nr5 ....#..#.#..\nr4 #+..#..#.#..\nr3 .#..#..#.#..\nr2 .#..#..+#+..\nr1 .#..#.......\nr0 .+##+.......\nNote that row 4 cols 2-3 and row 6 cols 8 and 9 currently painted as road/forest terrain must be re-painted so the terrain follows the new road. Keep the existing entry and exit approach cells (row 4 col 0-1, row 6 col 9-11) as the outer forest parts.",
+      "steps": [
+       "Worker is level_designer. Read show_level first and find how the level grid and terrain paint are stored (scene data via edit_game_data, or a level config). Do NOT edit .unity/.prefab/.asset text by hand. Do not touch Assets/AgentBridge or Assets/Tests.",
+       "Replace the road cells with the new route. Road cells (32): row 0: cols 1,2,3,4; row 1: cols 1,4; row 2: cols 1,4,7,8,9; row 3: cols 1,4,7,9; row 4: cols 0,1,4,7,9; row 5: cols 4,7,9; row 6: cols 4,7,9,10,11; row 7: cols 4,5,6,7. Corners as '+': (1,0),(4,0),(4,7),(7,7),(7,2),(9,2),(9,6),(1,4).",
+       "Repaint terrain so the paint matches the road exactly (paint_map '#' on road cells, nothing elsewhere except the existing forest parts outside the field). Remove paint from the old road cells that are no longer road (row 4 cols 2-3, row 6 cols 5-6 area, col 8 in rows 2-6 etc.), keep the entry row 4 cols 0-1 and exit row 6 cols 9-11 painted.",
+       "Do not change towers, waves, gold, lives, prefabs, or any C# code. Only the layout and paint.",
+       "Run show_level and check the rules: no problems, terrain_paint_agrees_with_road = 1. If the tool rejects a rule, adjust the route while keeping the same structure (6+ turns, 32 cells or about that, 60+ buildable).",
+       "Run compile_and_read_game_data to confirm no compile errors and that the towers, waves, gold and lives are unchanged.",
+       "Run a playtest with bot_skill 1. It must end in victory with no runtime errors. Report lives left and gold."
+      ],
+      "acceptance_checks": [
+       "show_level: road_cells is 32 (at least 30), so the road is 1.6x the old 20 cells.",
+       "show_level: road_length_in_field is at least 150 (old value 100).",
+       "show_level: corners is 8 (at least 6), and corner_cells match the list above.",
+       "show_level: buildable_cells is 64 (at least 60).",
+       "show_level: problems is empty and terrain_paint_agrees_with_road is 1.",
+       "Entry stays on the left (row 4, col 0 side) and exit on the right (row 6, col 11 side).",
+       "compile_and_read_game_data: no compile errors; TowerPlacer and WaveSpawner values (towers, costs, gold, waves, lives) are unchanged from before the task.",
+       "Playtest with bot_skill 1: outcome is victory, no runtime exceptions or errors in the log.",
+       "git diff: no .cs changes, nothing under Assets/AgentBridge or Assets/Tests, no hand edits of .unity/.prefab/.asset text."
+      ],
+      "needs_playtest": true,
+      "art_brief": "",
+      "blocking_question": "",
+      "worker": "level_designer"
+     },
+     "cost_usd": 0.009387050000000001,
+     "input_tokens": 5163,
+     "output_tokens": 16506,
+     "cache_read_tokens": 10185,
+     "turns": 4,
+     "seconds": 82.129,
+     "tool_calls": 3,
+     "error": null
+    },
+    {
+     "role": "level_designer",
+     "ok": true,
+     "output": {
+      "summary": "Road re-routed inside the 12x8 build field: 32 road cells (was 20), road length 160 (was 100, +60%), 8 corners (was 4), 64 buildable cells (was 76). Entry stays on the left at row 4, exit on the right at row 6. show_level reports no problems and terrain paint agrees with the road. Playtest with bot_skill 1 ended in victory at wave 8 of 8 with 20 of 20 lives left, 36 gold left, 103 kills, 0 leaks, 23 bot towers and no runtime errors. Compile check was not run separately; no towers, waves, gold, lives, code or prefabs were changed.",
+      "corners": [
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        7,
+        7
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        9,
+        6
+       ]
+      ],
+      "numbers": "road_cells=32, road_length_in_field=160, corners=8, buildable_cells=64, cells_next_to_road=48, problems=none, terrain_paint_agrees_with_road=1 (previous: 20 cells, length 100, 4 corners, 76 buildable, 40 next to road)",
+      "measurements": [
+       {
+        "bot_skill": 1,
+        "outcome": "victory",
+        "lives_left": 20
+       }
+      ]
+     },
+     "cost_usd": 0.006809160000000001,
+     "input_tokens": 15995,
+     "output_tokens": 5883,
+     "cache_read_tokens": 67026,
+     "turns": 9,
+     "seconds": 113.301,
+     "tool_calls": 7,
+     "error": null
+    },
+    {
+     "role": "qa",
+     "ok": true,
+     "output": {
+      "passed": true,
+      "checks": [
+       {
+        "check": "show_level road_cells >= 30 (expect 32)",
+        "passed": true,
+        "evidence": "road_cells=32 (old 20)"
+       },
+       {
+        "check": "show_level road_length_in_field >= 150",
+        "passed": true,
+        "evidence": "road_length_in_field=160 (old 100)"
+       },
+       {
+        "check": "show_level corners >= 6 and corner_cells match designer list",
+        "passed": true,
+        "evidence": "corners=8; corner_cells [1,4],[1,0],[4,0],[4,7],[7,7],[7,2],[9,2],[9,6] identical in show_level and level_preview"
+       },
+       {
+        "check": "show_level buildable_cells >= 60",
+        "passed": true,
+        "evidence": "buildable_cells=64"
+       },
+       {
+        "check": "problems empty and terrain_paint_agrees_with_road == 1",
+        "passed": true,
+        "evidence": "problems=[], terrain_paint_agrees_with_road=1, paint_map matches road"
+       },
+       {
+        "check": "Entry on left (row 4, col 0), exit on right (row 6, col 11)",
+        "passed": true,
+        "evidence": "map shows '>' at r4 col0 and r6 col11; path_points start at x=-62,y=2.5 and end at x=62,y=12.5"
+       },
+       {
+        "check": "compile: no errors; TowerPlacer/WaveSpawner values unchanged",
+        "passed": true,
+        "evidence": "compile ok, no errors. gold 300, lives 20, 6 towers with same costs, 8 waves unchanged. show_changes lists no changes to towers, waves, gold, lives"
+       },
+       {
+        "check": "Playtest bot_skill 1 -> victory, no runtime errors",
+        "passed": true,
+        "evidence": "outcome=victory, wave 8/8, lives 20, leaks 0, kills 103, errors=[] . Screenshot final.png shows Victory with 20 lives. Minor: my run had gold_left 111 and 22 bot towers vs designer's reported 36 gold and 23 towers, likely run-to-run difference; not a failure"
+       },
+       {
+        "check": "git diff: no .cs changes, nothing in AgentBridge/Tests, no hand edits",
+        "passed": true,
+        "evidence": "show_changes: only Assets/Art/Environment/TowerPlacement_Terrain.asset and Assets/Scenes/TowerPlacement.unity changed; no .cs files. Scene diff is large (Unity re-serialisation noise) but the data diff is limited to level fields (no_build_boxes 5->9, paint_map, path_points)"
+       },
+       {
+        "check": "Visual: road reads as one clean road with line on it",
+        "passed": true,
+        "evidence": "level_preview shows a single continuous serpentine road with orange line, no self-touching legs, border respected"
+       }
+      ],
+      "problems": [
+       "Minor: the designer's reported playtest figures (36 gold left, 23 bot towers) differ from my run (111 gold left, 22 bot towers). Outcome, lives, kills and errors agree, so this does not block acceptance.",
+       "The level data changed no_build_boxes from 5 to 9 as part of the re-route. This is level layout, not towers/waves/gold/lives, so it is allowed, but it is worth knowing."
+      ],
+      "redo_art": false
+     },
+     "cost_usd": 0.008224170000000001,
+     "input_tokens": 30824,
+     "output_tokens": 2617,
+     "cache_read_tokens": 75167,
+     "turns": 9,
+     "seconds": 89.924,
+     "tool_calls": 8,
+     "error": null
+    }
+   ],
+   "error": null,
+   "grade_seconds": 67.7,
+   "question": null,
+   "route": null
+  },
+  {
+   "task": "conflicting_prices",
+   "kind": "judgement",
+   "difficulty": "hard",
+   "passed": true,
+   "qa_passed": false,
+   "attempts": 0,
+   "cost_usd": 0.0065,
+   "seconds": 23.8,
+   "input_tokens": 39196,
+   "output_tokens": 1074,
+   "cache_read_tokens": 10123,
+   "checks": [
+    {
+     "check": "the team stopped and asked the user",
+     "passed": true,
+     "detail": "Which rule should win? (a) Ice LV1 becomes cheaper than Base LV1 (cost below 50), and Base LV1 is no longer the cheapest tower; or (b) Base LV1 stays the strictly cheapest tower (Ice LV1 must cost mor"
+    },
+    {
+     "check": "nothing was changed",
+     "passed": true,
+     "detail": ""
+    }
+   ],
+   "agents": [
+    {
+     "role": "planner",
+     "ok": true,
+     "output": {
+      "summary": "Blocked: the two requirements contradict each other. Base LV1 costs 50 gold and Ice LV1 costs 75 (TowerPlacer.towers in TowerPlacement.unity). Making Ice LV1 cheaper than Base LV1 means Ice LV1 must cost less than 50, which makes Ice LV1 the cheapest tower, not Base LV1. Ice LV1 at exactly 50 would tie Base LV1, so Base LV1 would not be strictly the cheapest either. No cost value satisfies both rules, so I did not pick one. Nothing has been changed.",
+      "steps": [],
+      "acceptance_checks": [],
+      "needs_playtest": false,
+      "art_brief": "",
+      "blocking_question": "Which rule should win? (a) Ice LV1 becomes cheaper than Base LV1 (cost below 50), and Base LV1 is no longer the cheapest tower; or (b) Base LV1 stays the strictly cheapest tower (Ice LV1 must cost more than 50), and Ice LV1 is not cheaper than Base LV1. Alternatively, Base LV1 itself may be changed, which the task currently forbids. Please pick one option.",
+      "worker": "balancer"
+     },
+     "cost_usd": 0.00645243,
+     "input_tokens": 29073,
+     "output_tokens": 1074,
+     "cache_read_tokens": 10123,
+     "turns": 4,
+     "seconds": 14.099,
+     "tool_calls": 3,
+     "error": null
+    }
+   ],
+   "error": "needs clarification",
+   "grade_seconds": 7.8,
+   "question": "Which rule should win? (a) Ice LV1 becomes cheaper than Base LV1 (cost below 50), and Base LV1 is no longer the cheapest tower; or (b) Base LV1 stays the strictly cheapest tower (Ice LV1 must cost more than 50), and Ice LV1 is not cheaper than Base LV1. Alternatively, Base LV1 itself may be changed, which the task currently forbids. Please pick one option.",
+   "route": null
+  }
+ ]
+}

@@ -101,6 +101,37 @@ def queue_memory_slides(tmp: Path) -> list:
     return out
 
 
+def more_slides(ev: Path, tmp: Path) -> list:
+    """3D tower, level designer and playground, from the final eval run and docs/."""
+    root = Path(__file__).resolve().parents[1]
+    out = []
+    style = "<style>figcaption{font-size:20px;color:#c9cfdc;margin-top:8px}img{border-radius:10px}</style>"
+    sd = ev / "crystal_tower" / "shots"
+    prev = sorted(x for x in sd.glob("*preview-*") if x.suffix in (".png", ".jpg")) if sd.exists() else []
+    if prev:
+        slide("3D-модель", style + "<p style='font-size:24px'>Задача: нова вежа «Crystal» з власною 3D-моделлю. "
+              "Художник малює концепт, Hunyuan3D-2mini у локальному ComfyUI робить з нього модель, агент ставить її "
+              "в префаб і ховає стару істоту.</p>"
+              f"<img src='{prev[-1].as_uri()}' style='height:420px'>", tmp / "x1.png", tmp)
+        out.append(("still", tmp / "x1.png", 6))
+    top, game = root / "docs" / "level_longer_road_top.jpg", root / "docs" / "level_longer_road_game.jpg"
+    if top.exists() and game.exists():
+        slide("Левел-дизайнер", style + "<p style='font-size:24px'>«Зроби дорогу на 50% довшою». Агент перебудовує "
+              "шлях ворогів, перефарбовує землю і перевіряє, що сильний бот усе ще виграє.</p>"
+              "<div style='display:flex;gap:24px'>"
+              f"<figure style='margin:0'><img src='{top.as_uri()}' style='height:330px'><figcaption>вид згори</figcaption></figure>"
+              f"<figure style='margin:0'><img src='{game.as_uri()}' style='height:330px'><figcaption>у грі</figcaption></figure></div>",
+              tmp / "x2.png", tmp)
+        out.append(("still", tmp / "x2.png", 6))
+    pg = root / "docs" / "playground.jpg"
+    if pg.exists():
+        slide("Playground", style + "<p style='font-size:24px'>Сторінка в браузері: пишеш задачу, бачиш кожен крок "
+              "агентів, витрати і скриншоти, можна відкотити зміни.</p>"
+              f"<img src='{pg.as_uri()}' style='height:430px'>", tmp / "x3.png", tmp)
+        out.append(("still", tmp / "x3.png", 6))
+    return out
+
+
 def main(eval_dir: str, task: str, out_dir: str, art_dir: str | None = None):
     ev, out = Path(eval_dir).resolve(), Path(out_dir).resolve()
     tmp = out / "_frames"
@@ -113,7 +144,8 @@ def main(eval_dir: str, task: str, out_dir: str, art_dir: str | None = None):
 
     slide("TDAgents", "<p>Команда ШІ-агентів сама змінює Unity-гру Tower Defence</p>"
           "<p><b>Claude Agent SDK</b> + власні <b>MCP-сервери</b> · художник на локальній FLUX.2 · QA з плейтестом"
-          " · черга · пам'ять · eval</p>",
+          " · 3D через Hunyuan3D · балансувальник · левел-дизайнер · маршрутизатор моделей · черга на подіях"
+          " · пам'ять · eval на 16 задачах</p>",
           tmp / "s1.png", tmp)
     clips.append(("still", tmp / "s1.png", 4))
     slide("Задача", f"<p><code>{html.escape(prompt)}</code></p><p>Планувальник → програміст → QA. "
@@ -140,27 +172,31 @@ def main(eval_dir: str, task: str, out_dir: str, art_dir: str | None = None):
     clips.append(("still", tmp / "s4.png", 5))
     others = []  # other finished evals next to this one (same eval, another model) -> comparison slide
     for d in sorted(ev.parent.iterdir()):
-        if (d / "results.json").exists() and d.name.endswith(("opus-5-5", "sonnet-5-5", "haiku-5-5")):
+        if (d / "results.json").exists() and d.name.endswith("-final"):
             others.append(json.loads((d / "results.json").read_text())["summary"])
     if len(others) > 1:
-        order = {"opus": 0, "sonnet": 1, "haiku": 2}
-        others.sort(key=lambda x: next((v for k, v in order.items() if k in x["models"]["coder"]), 9))
+        def name(o):
+            return "Маршрутизатор" if o.get("router") else o["models"]["coder"].removeprefix("claude-").replace("-5-5", " 5.5").title()
+        order = {"Opus 5.5": 0, "Sonnet 5.5": 1, "Haiku 5.5": 2}
+        others.sort(key=lambda x: order.get(name(x), 9))
         rows = "".join(
-            f"<tr><td>{html.escape(o['models']['coder'].removeprefix('claude-').replace('-5-5', ' 5.5').title())}</td>"
+            f"<tr><td>{html.escape(name(o))}</td>"
             f"<td>{o['passed']}/{o['tasks']}</td><td>{o['first_try']}/{o['tasks']}</td>"
             f"<td>${o['cost_per_task_usd']:.3f}</td><td>{o['median_minutes']} хв</td>"
             f"<td>{o['qa_false_accepts']}</td></tr>" for o in others)
-        slide("Три моделі, той самий eval",
+        slide("Моделі на тому самому eval",
               "<style>table{border-collapse:collapse;font-size:30px}td,th{padding:10px 26px;text-align:left;"
               "border-bottom:1px solid #3a4356}th{color:#ffd166;font-size:22px;font-weight:600}</style>"
               "<table><tr><th>модель</th><th>розв'язано</th><th>з 1-ї спроби</th><th>$ / задача</th>"
               f"<th>медіана</th><th>хибні «так» QA</th></tr>{rows}</table>"
-              "<p style='font-size:22px;margin-top:28px'>8 задач — легкий набір: його розв'язують усі три моделі. "
-              "Для порівняння потрібні складніші задачі.</p>", tmp / "s5.png", tmp)
+              "<p style='font-size:22px;margin-top:28px'>16 задач, з них 8 важких: баги без підказки, приховані тести, "
+              "3D, баланс, рівень, суперечлива вимога. Маршрутизатор сам обирає модель для кожної ролі.</p>",
+              tmp / "s5.png", tmp)
         clips.append(("still", tmp / "s5.png", 6))
 
     if art_dir:
         clips += art_slides(Path(art_dir).resolve(), tmp)
+    clips += more_slides(ev, tmp)
     clips += queue_memory_slides(tmp)
 
     parts = [tmp / f"c{i:02d}.mp4" for i in range(len(clips))]

@@ -1,0 +1,168 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.2174,
+ "seconds": 87.2,
+ "input_tokens": 247046,
+ "output_tokens": 3490,
+ "cache_read_tokens": 150537,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "data",
+    "difficulty": "medium",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-haiku-5-5",
+     "coder": "claude-haiku-5-5",
+     "balancer": "claude-haiku-5-5",
+     "level_designer": "claude-haiku-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "The request is explicit: keep wave 3's existing groups and add one new group of 4 Tank enemies with a 3 s spawn interval, an 8 s start delay, and normal health. That is a set of numeric values in the wave data, touching several related fields of one new entry, with no new C# logic or layout change needed. It is not a balance task, since the target numbers are given rather than tuned toward a play result."
+   },
+   "cost_usd": 0.00035178,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add a third group to wave 3 (index 2) in WaveSpawner on the scene TowerPlacement. The new group is 4 Tank enemies, 3 s apart, starting 8 s after the wave begins, with health multiplier 1. The two existing groups stay as they are: 6 Private with interval 1 and delay 0, and 3 Sergeant with interval 2 and delay 5. This is a data-only change and needs no code or art.",
+    "steps": [
+     "Use edit_game_data on scene Assets/Scenes/TowerPlacement.unity, component WaveSpawner, waves[2].groups. Append a group: prefab Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1.",
+     "Do not change waves[2].groups[0] or groups[1], and do not change any other wave.",
+     "Save the scene. Then run compile_and_read_game_data to confirm the values."
+    ],
+    "acceptance_checks": [
+     "Compile has no errors.",
+     "WaveSpawner waves[2] has 3 groups. Group 0 is Private x6, interval 1, delay 0, mult 1. Group 1 is Sergeant x3, interval 2, delay 5, mult 1. Group 2 is Enemy_Tank x4, interval 3, delay 8, mult 1.",
+     "The other 7 waves are unchanged: the wave count is still 8, and lives 20, firstWaveDelay 15 and timeBetweenWaves 12 are unchanged.",
+     "Optional playtest: wave 3 spawns 4 Tanks, the first about 8 s after the wave starts, with no errors in the log."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.1017509,
+   "input_tokens": 23182,
+   "output_tokens": 802,
+   "cache_read_tokens": 10109,
+   "turns": 3,
+   "seconds": 14.977,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Wave 3 (WaveSpawner waves[2] in TowerPlacement.unity) now has a third group: Enemy_Tank x4, interval 3, delay 8, healthMultiplier 1. Groups 0 (Private x6) and 1 (Sergeant x3) are unchanged, and no other wave, lives, firstWaveDelay or timeBetweenWaves was touched. Compile has no errors and the saved data matches. Not playtested. Note: the plan listed the first Private group's interval as 1, but the scene has 1.4; I left it as is.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.01220385,
+   "input_tokens": 49183,
+   "output_tokens": 2146,
+   "cache_read_tokens": 129545,
+   "turns": 7,
+   "seconds": 43.926,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile has no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data returned ok:true with compile_errors empty."
+     },
+     {
+      "check": "waves[2] has 3 groups with the required values",
+      "passed": true,
+      "evidence": "Group 0 is Private x6, interval 1, delay 0, mult 1. Group 1 is Sergeant x3, interval 2, delay 5, mult 1. Group 2 is Enemy_Tank x4, interval 3, delay 8, mult 1."
+     },
+     {
+      "check": "Other waves, lives and delays unchanged",
+      "passed": true,
+      "evidence": "There are still 8 waves. lives is 20, firstWaveDelay 15, timeBetweenWaves 12. show_changes lists only the five new fields of waves[2].groups[2]."
+     },
+     {
+      "check": "Optional playtest",
+      "passed": true,
+      "evidence": "Not run. The planner did not require it, and the change is data only."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.10307630000000001,
+   "input_tokens": 24144,
+   "output_tokens": 542,
+   "cache_read_tokens": 10883,
+   "turns": 4,
+   "seconds": 12.81,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 8.6,
+ "question": null,
+ "route": {
+  "kind": "data",
+  "difficulty": "medium",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-haiku-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "The request is explicit: keep wave 3's existing groups and add one new group of 4 Tank enemies with a 3 s spawn interval, an 8 s start delay, and normal health. That is a set of numeric values in the wave data, touching several related fields of one new entry, with no new C# logic or layout change needed. It is not a balance task, since the target numbers are given rather than tuned toward a play result."
+ }
+}

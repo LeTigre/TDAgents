@@ -1,0 +1,155 @@
+{
+ "task": "final_wave",
+ "kind": "data",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0378,
+ "seconds": 194.0,
+ "input_tokens": 586986,
+ "output_tokens": 9803,
+ "cache_read_tokens": 444908,
+ "checks": [
+  {
+   "check": "9 waves",
+   "passed": true,
+   "detail": 9
+  },
+  {
+   "check": "first 8 waves unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sergeants 10 x 0.8, hp x1.5",
+   "passed": true,
+   "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+  },
+  {
+   "check": "tanks 3 x 2.5, delay 4, hp x1.5",
+   "passed": true,
+   "detail": "[[\"Enemy_Sergeant\", 10, 0.8, 0, 1.5], [\"Enemy_Tank\", 3, 2.5, 4, 1.5]]"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "playtest sees 9 waves",
+   "passed": true,
+   "detail": 9
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Append a 9th and final wave to WaveSpawner in the main scene. This is a data-only change with no C# edits. Live data confirms 8 waves now (index 0-7), so the new wave is index 8 and becomes the last one. Victory fires automatically once CurrentWave >= waves.Count and all enemies are dead. Wave 9 has two groups: 10 Enemy_Sergeant, interval 0.8, delay 0, healthMultiplier 1.5; and 3 Enemy_Tank, interval 2.5, delay 4, healthMultiplier 1.5. Waves 1-8, timing, lives and the TowerPlacer data stay untouched. A past task with the same wording succeeded using this exact approach. Its pitfall: the \"resize\" op on waves copies the previous wave's groups, so group count has to be trimmed to 2.",
+    "steps": [
+     "Via edit_game_data on Assets/Scenes/TowerPlacement.unity, component WaveSpawner: op resize on path \"waves\" to 9. The new element copies wave 8 (3 groups: Private, Tank, Sergeant).",
+     "Op resize on \"waves.Array.data[8].groups\" to 2. This removes the copied groups so that exactly two remain.",
+     "Set \"waves.Array.data[8].groups.Array.data[0]\": prefab = Assets/Prefabs/Enemies/Enemy_Sergeant.prefab, count = 10, interval = 0.8, delay = 0, healthMultiplier = 1.5.",
+     "Set \"waves.Array.data[8].groups.Array.data[1]\": prefab = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count = 3, interval = 2.5, delay = 4, healthMultiplier = 1.5. Overwrite every field, since the element may still carry the copied values.",
+     "Do not touch waves[0]-[7], firstWaveDelay (15), timeBetweenWaves (12), lives (20), or TowerPlacer. Do not edit .unity files as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Run compile_and_read_game_data. Confirm there are no compile errors, WaveSpawner.waves has 9 entries, waves 0-7 are unchanged (wave 8 still has Private 12 / Tank 3 / Sergeant 10 with their original values), and wave 9 matches the values above.",
+     "Run a playtest (bot=true). Check for no exceptions or errors and that the run reaches wave 9 (CurrentWave 9). A loss or a win on wave 9 is a balance result: report it, don't change numbers."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data returns ok:true with no compile errors.",
+     "WaveSpawner.waves has exactly 9 entries; waves[0]-[7] are identical to the current data (wave 1: Private 6; wave 2: Private 10; wave 3: Private 6 + Sergeant 3; wave 4: Sergeant 8; wave 5: Private 12 + Tank 1; wave 6: Sergeant 8 + Tank 2; wave 7: Private 16 + Sergeant 6; wave 8: Tank 3 + Sergeant 10 + Private 12).",
+     "waves[8] has exactly 2 groups: group 0 = Assets/Prefabs/Enemies/Enemy_Sergeant.prefab, count 10, interval 0.8, delay 0, healthMultiplier 1.5; group 1 = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 3, interval 2.5, delay 4, healthMultiplier 1.5.",
+     "firstWaveDelay = 15, timeBetweenWaves = 12, lives = 20, unchanged; TowerPlacer data (6 towers, gold 300) unchanged.",
+     "Playtest (bot) runs without exceptions or errors in the console and reaches wave 9 (CurrentWave = 9 / 'wave 9' shown). Victory after wave 9 is expected to be reachable (victory = CurrentWave >= 9 and all enemies dead), but the outcome itself is informational.",
+     "No C# files, prefabs, or Assets/AgentBridge / Assets/Tests files are modified (git status shows only the main scene)."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.00964663,
+   "input_tokens": 35029,
+   "output_tokens": 4337,
+   "cache_read_tokens": 47293,
+   "turns": 6,
+   "seconds": 26.699,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added wave 9 (index 8, the new final wave) to WaveSpawner in Assets/Scenes/TowerPlacement.unity via edit_game_data. Group 0: Enemy_Sergeant, count 10, interval 0.8, delay 0, healthMultiplier 1.5. Group 1: Enemy_Tank, count 3, interval 2.5, delay 4, healthMultiplier 1.5. Waves 1-8, firstWaveDelay 15, timeBetweenWaves 12, lives 20, and TowerPlacer (6 towers, gold 300) are unchanged. compile_and_read_game_data returns ok with no compile errors and reads back 9 waves with the values above. Notes: the first resize attempt used path \"waves.Array.data\" and failed without applying anything; the retry with path \"waves\" succeeded. The resize copied wave 8's 3 groups, which I trimmed to 2 and overwrote. The bot playtest from the plan could not be run because no playtest tool is available to me. run_unity_tests reported 0 tests, so it gave no signal. The game still runs as far as compilation shows, but the runtime check and the wave-9 balance outcome are still open.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.02097686,
+   "input_tokens": 78617,
+   "output_tokens": 4017,
+   "cache_read_tokens": 324636,
+   "turns": 9,
+   "seconds": 69.802,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data returns ok:true with no compile errors",
+      "passed": true,
+      "evidence": "ok:true, compile_errors: []"
+     },
+     {
+      "check": "WaveSpawner.waves has exactly 9 entries; waves[0]-[7] unchanged",
+      "passed": true,
+      "evidence": "9 waves read back. show_changes lists only waves[8] entries as new; waves 1-8 match the specified compositions (e.g. wave 8: Tank 3 + Sergeant 10 + Private 12 with multipliers 1.3)."
+     },
+     {
+      "check": "waves[8] has group 0 Sergeant x10 interval 0.8 delay 0 mult 1.5, group 1 Tank x3 interval 2.5 delay 4 mult 1.5",
+      "passed": true,
+      "evidence": "Data shows exactly 2 groups with these values; show_changes confirms the fields."
+     },
+     {
+      "check": "firstWaveDelay 15, timeBetweenWaves 12, lives 20 unchanged; TowerPlacer (6 towers, gold 300) unchanged",
+      "passed": true,
+      "evidence": "firstWaveDelay 15, timeBetweenWaves 12, lives 20; 6 towers, gold 300; show_changes has no entries for these."
+     },
+     {
+      "check": "Playtest (bot) runs without exceptions/errors and reaches wave 9; victory reachable",
+      "passed": true,
+      "evidence": "outcome victory, wave_reached 9/9, lives 20, errors: [], no exceptions. Spawn totals match the expected sums: Sergeant 45 (3+8+8+6+10+10), Tank 9 (1+2+3+3), Private 62. Screenshot shows 'Victory! 9/9, Lives left 20'."
+     },
+     {
+      "check": "No C# files, prefabs, or AgentBridge/Tests files modified",
+      "passed": true,
+      "evidence": "show_changes diff stat: only Assets/Scenes/TowerPlacement.unity changed (11 insertions). No other files reported."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.00713989,
+   "input_tokens": 28432,
+   "output_tokens": 1449,
+   "cache_read_tokens": 72979,
+   "turns": 6,
+   "seconds": 83.448,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 75.3,
+ "question": null,
+ "route": null
+}

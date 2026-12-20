@@ -1,0 +1,171 @@
+{
+ "task": "poison_tower",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0219,
+ "seconds": 91.3,
+ "input_tokens": 176181,
+ "output_tokens": 6738,
+ "cache_read_tokens": 88117,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+  },
+  {
+   "check": "damage 6, fireRate 3, range 10",
+   "passed": true,
+   "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+  },
+  {
+   "check": "projectile is green",
+   "passed": true,
+   "detail": "[0.3, 1, 0.3, 1]"
+  },
+  {
+   "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+   "passed": true,
+   "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "existing 6 towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "source prefab Base LV1 unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add \"Poison LV1\" as a data-only tower. Duplicate Assets/BugPack/BaseLV1.prefab to Assets/BugPack/PoisonTowerLV1.prefab, set its Tower stats (damage 6, fireRate 3, range 10, projectileColor green [0.3,1,0.3,1]), and append a 7th entry to TowerPlacer.towers in the scene (name \"Poison LV1\", prefab PoisonTowerLV1.prefab, cost 60). Current state: 6 towers (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150), gold 300. Appending puts Poison after the existing towers in the build menu, and it gets hotkey 7 (hotkeys are Digit1..Digit9). Icons and family are generated from the list, so no C# change is needed. A past task with this exact request succeeded using this approach. No existing tower or enemy data changes. Naming is up to the coder; the card label \"Poison\" is fine.",
+    "steps": [
+     "edit_game_data: op duplicate_prefab, target Assets/BugPack/BaseLV1.prefab, path \"-\" (component-level), value Assets/BugPack/PoisonTowerLV1.prefab. Do not edit BaseLV1 itself.",
+     "In the same batch, on Assets/BugPack/PoisonTowerLV1.prefab, component Tower: set range = 10, damage = 6, fireRate = 3, projectileColor = [0.3, 1, 0.3, 1]. Leave everything else as copied from BaseLV1 (targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0, lunge/headTurn values, etc.).",
+     "On scene Assets/Scenes/TowerPlacement.unity, component TowerPlacer: resize towers to 7 (the new element copies the last entry, Ice LV2). Then set towers.Array.data[6].name = \"Poison LV1\", towers.Array.data[6].prefab = Assets/BugPack/PoisonTowerLV1.prefab, towers.Array.data[6].cost = 60. Overwrite all three fields of element 6.",
+     "Do not touch towers elements 0..5, WaveSpawner, other prefabs, Assets/AgentBridge, Assets/Tests, or any .unity/.prefab file as text. No C# changes. If duplicate_prefab fails, stop and report instead of hand-editing YAML.",
+     "Run compile_and_read_game_data and confirm the checks below."
+    ],
+    "acceptance_checks": [
+     "Compile succeeds with no compile errors.",
+     "Assets/BugPack/PoisonTowerLV1.prefab exists and its Tower component reports range 10, damage 6, fireRate 3, projectileColor [0.3, 1, 0.3, 1].",
+     "TowerPlacer.towers has 7 entries; entry index 6 is name \"Poison LV1\", prefab Assets/BugPack/PoisonTowerLV1.prefab, cost 60, and it is the last entry.",
+     "Entries 0..5 are unchanged: Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150 (same prefabs as before).",
+     "Base LV1 prefab still reports range 12, damage 20, fireRate 1.2, projectileColor [1, 0.9, 0.5, 1], targetMode First (unchanged).",
+     "TowerPlacer gold is still 300, footprint 0.85, sellRefund 0.5; WaveSpawner data is unchanged (lives 20, 8 waves).",
+     "Poison LV1 targetMode is First and projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0 (copied from Base LV1).",
+     "No new C# or .meta edits beyond the new prefab and the scene's TowerPlacer entry (check with a git status / diff review if available)."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0072831300000000005,
+   "input_tokens": 30471,
+   "output_tokens": 2175,
+   "cache_read_tokens": 10183,
+   "turns": 5,
+   "seconds": 19.109,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added \"Poison LV1\" as the 7th tower. Created Assets/BugPack/PoisonTowerLV1.prefab (copy of BaseLV1) with range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1], other stats inherited. Appended scene TowerPlacer.towers[6] = {name \"Poison LV1\", prefab Assets/BugPack/PoisonTowerLV1.prefab, cost 60}. Entries 0-5, BaseLV1, gold 300, footprint, sellRefund and WaveSpawner are unchanged. Compile has no errors. No C# changes. Git diff review not run.",
+    "changed_files": [
+     "Assets/BugPack/PoisonTowerLV1.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.00739647,
+   "input_tokens": 28825,
+   "output_tokens": 2583,
+   "cache_read_tokens": 34077,
+   "turns": 5,
+   "seconds": 40.462,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile succeeds with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "PoisonTowerLV1.prefab exists; Tower reports range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1]",
+      "passed": true,
+      "evidence": "prefabs['Assets/BugPack/PoisonTowerLV1.prefab'].Tower: range 10, damage 6, fireRate 3, projectileColor [0.3,1,0.3,1]; the file exists and has its own GUID (564491...) distinct from BaseLV1 (bedfa0...)"
+     },
+     {
+      "check": "TowerPlacer.towers has 7 entries; index 6 is Poison LV1, prefab PoisonTowerLV1.prefab, cost 60, last",
+      "passed": true,
+      "evidence": "towers[6] = {name 'Poison LV1', prefab 'Assets/BugPack/PoisonTowerLV1.prefab', cost 60}; 7 entries total"
+     },
+     {
+      "check": "Entries 0..5 unchanged (Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150)",
+      "passed": true,
+      "evidence": "Game data shows the same names, prefabs and costs; show_changes lists only towers[6] as new"
+     },
+     {
+      "check": "Base LV1 still range 12, damage 20, fireRate 1.2, color [1,0.9,0.5,1], targetMode First",
+      "passed": true,
+      "evidence": "prefabs['Assets/BugPack/BaseLV1.prefab'].Tower matches; no changes to it in show_changes"
+     },
+     {
+      "check": "Gold 300, footprint 0.85, sellRefund 0.5; WaveSpawner lives 20, 8 waves",
+      "passed": true,
+      "evidence": "TowerPlacer gold 300, footprint 0.85, sellRefund 0.5; WaveSpawner lives 20, 8 waves listed; no unrelated changes in show_changes"
+     },
+     {
+      "check": "Poison LV1 targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0",
+      "passed": true,
+      "evidence": "Poison prefab Tower: targetMode First, projectileSpeed 30, projectileSize 0.5, splashRadius 0, slowFactor 1, slowDuration 0"
+     },
+     {
+      "check": "No C# or .meta edits beyond new prefab and scene TowerPlacer entry",
+      "passed": true,
+      "evidence": "show_changes: only PoisonTowerLV1.prefab, its new .meta (Unity-generated for the new asset), and TowerPlacement.unity (+3 lines). No .cs files changed. Git diff not run separately."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.00718157,
+   "input_tokens": 28768,
+   "output_tokens": 1980,
+   "cache_read_tokens": 43857,
+   "turns": 6,
+   "seconds": 17.569,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 78.5,
+ "question": null,
+ "route": null
+}

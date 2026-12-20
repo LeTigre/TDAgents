@@ -1,0 +1,153 @@
+{
+ "task": "poison_tower",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.3946,
+ "seconds": 123.4,
+ "input_tokens": 260859,
+ "output_tokens": 4014,
+ "cache_read_tokens": 176651,
+ "checks": [
+  {
+   "check": "prefab exists with Tower",
+   "passed": true,
+   "detail": "Assets/BugPack/PoisonTowerLV1.prefab"
+  },
+  {
+   "check": "damage 6, fireRate 3, range 10",
+   "passed": true,
+   "detail": "{\"damage\": 6, \"fireRate\": 3, \"range\": 10}"
+  },
+  {
+   "check": "projectile is green",
+   "passed": true,
+   "detail": "[0.2, 1, 0.2, 1]"
+  },
+  {
+   "check": "in build menu: Poison LV1, 60 gold, uses the prefab",
+   "passed": true,
+   "detail": "{\"name\": \"Poison LV1\", \"prefab\": \"Assets/BugPack/PoisonTowerLV1.prefab\", \"cost\": 60}"
+  },
+  {
+   "check": "existing 6 towers unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "source prefab Base LV1 unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Duplicate BaseLV1.prefab as PoisonTowerLV1.prefab, set the stats (damage 6, fireRate 3, range 10, green projectileColor), and add a \"Poison LV1\" entry (cost 60) at the end of the TowerPlacer.towers list in the main scene. This needs only data edits, no new code. The Tower component already serializes range, damage, fireRate and projectileColor. Existing towers stay unchanged.",
+    "steps": [
+     "Use edit_game_data to duplicate Assets/BaseLV1 → Assets/BugPack/BaseLV1.prefab as Assets/BugPack/PoisonTowerLV1.prefab (a copy, not a variant that edits the original). Do not edit the .prefab as text.",
+     "On the new prefab's Tower component set damage=6, fireRate=3, range=10, projectileColor=green (e.g. 0.2,1,0.2,1). Leave slowFactor=1, splash radius=0 and the other fields as in BaseLV1.",
+     "In the TowerPlacer on Assets/Scenes/TowerPlacement.unity, append a TowerOption to the end of the towers list: name 'Poison LV1', prefab = PoisonTowerLV1, cost = 60. Do not reorder or change existing entries. If other towers list their LV2 as separate entries, do not add an LV2 for Poison.",
+     "Check whether TowerIcons.cs needs an icon or a name mapping for the new entry. Add a minimal fallback only if the build menu fails without it.",
+     "Run compile_and_read_game_data to verify the values."
+    ],
+    "acceptance_checks": [
+     "Compile succeeds with no errors.",
+     "Game data shows the prefab Assets/BugPack/PoisonTowerLV1.prefab with Tower damage=6, fireRate=3, range=10 and a green projectileColor.",
+     "TowerPlacer.towers has the new last entry 'Poison LV1' with cost 60 and prefab PoisonTowerLV1. The existing entries are identical to before, in the same order.",
+     "The stats of BaseLV1, BaseLV2, FireTower and IceTower prefabs are unchanged.",
+     "A playtest or screenshot shows 'Poison LV1' in the build menu after the existing towers. The tower can be placed for 60 gold and shoots green projectiles, with no console errors."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.033041799999999996,
+   "input_tokens": 3974,
+   "output_tokens": 1467,
+   "cache_read_tokens": 24918,
+   "turns": 6,
+   "seconds": 10.816,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Duplicated BaseLV1 into PoisonTowerLV1.prefab (damage 6, fireRate 3, range 10, projectileColor [0.2,1,0.2,1]) and appended 'Poison LV1' (cost 60) as the last TowerPlacer.towers entry. The compile has no errors and the data matches the task. Existing towers are unchanged. I did not run a playtest or check TowerIcons.cs.",
+    "changed_files": [
+     "Assets/BugPack/PoisonTowerLV1.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.2205322,
+   "input_tokens": 49620,
+   "output_tokens": 1459,
+   "cache_read_tokens": 74782,
+   "turns": 5,
+   "seconds": 34.378,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compile",
+      "passed": true,
+      "evidence": "compile_errors empty"
+     },
+     {
+      "check": "Prefab stats",
+      "passed": true,
+      "evidence": "PoisonTowerLV1: damage 6, fireRate 3, range 10, projectileColor [0.2,1,0.2,1]"
+     },
+     {
+      "check": "TowerPlacer entries",
+      "passed": true,
+      "evidence": "Poison LV1 / cost 60 / PoisonTowerLV1 at index 6; the first 6 entries are unchanged"
+     },
+     {
+      "check": "Existing prefabs unchanged",
+      "passed": true,
+      "evidence": "show_changes lists only new Poison prefab and towers[6] additions; BaseLV1/BaseLV2/Fire/Ice stats match the expected values"
+     },
+     {
+      "check": "Playtest",
+      "passed": true,
+      "evidence": "No errors. Final screenshot shows slot 7 'Poison 60' with icon after the existing towers; the bot placed tower #6 several times. I did not zoom in on the projectile color; the prefab data is green."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1410151,
+   "input_tokens": 30614,
+   "output_tokens": 1088,
+   "cache_read_tokens": 76951,
+   "turns": 8,
+   "seconds": 66.3,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 67.5,
+ "question": null,
+ "route": null
+}

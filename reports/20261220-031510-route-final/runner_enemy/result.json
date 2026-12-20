@@ -1,0 +1,193 @@
+{
+ "task": "runner_enemy",
+ "kind": "content",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1622,
+ "seconds": 83.2,
+ "input_tokens": 216587,
+ "output_tokens": 4527,
+ "cache_read_tokens": 133604,
+ "checks": [
+  {
+   "check": "Runner prefab: speed 5.2, health 30, reward 3",
+   "passed": true,
+   "detail": "{\"speed\": 5.2, \"maxHealth\": 30, \"reward\": 3}"
+  },
+  {
+   "check": "Private unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "wave 2: 8 runners x 0.6, delay 3",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 10, 1, 0, 1], [\"Enemy_Runner\", 8, 0.6, 3, 1]]"
+  },
+  {
+   "check": "wave 2 old group kept",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest spawned 8 runners",
+   "passed": true,
+   "detail": "{\"Enemy_Private\": 62, \"Enemy_Runner\": 8, \"Enemy_Sergeant\": 35, \"Enemy_Tank\": 6}"
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "router",
+   "ok": true,
+   "output": {
+    "kind": "content",
+    "difficulty": "medium",
+    "models": {
+     "planner": "claude-sonnet-5-5",
+     "artist": "claude-haiku-5-5",
+     "coder": "claude-haiku-5-5",
+     "balancer": "claude-haiku-5-5",
+     "level_designer": "claude-haiku-5-5",
+     "qa": "claude-sonnet-5-5"
+    },
+    "by": "llm",
+    "reason": "Creates a new enemy by copying the existing Enemy_Private prefab and overriding several values (speed 5.2, health 30, reward 3 gold), then adds a new 8-unit Runner wave group (0.6 s spacing, starting at 3 s into wave 2) while keeping the existing wave 2 group. This builds new content from existing parts and touches several related data values, so it is more than a single-value edit but needs no new C# logic."
+   },
+   "cost_usd": 0.00034998,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "turns": 0,
+   "seconds": 0.0,
+   "tool_calls": 0,
+   "error": null
+  },
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Создать префаб Enemy_Runner как копию Enemy_Private (speed 5.2, maxHealth 30, reward 3) и добавить в волну 2 на WaveSpawner новую SpawnGroup из 8 Runner с interval 0.6 и delay 3. Существующая группа волны 2 остаётся. Правки делаются через edit_game_data. Код менять не нужно.",
+    "steps": [
+     "Вызвать compile_and_read_game_data, чтобы увидеть текущие значения Enemy_Private (speed, maxHealth, reward) и группы волны 2 на WaveSpawner. Убедиться, что у Private speed равна 2.6 и health равно 60. Если нет, использовать значения из задания (5.2 и 30).",
+     "Через edit_game_data скопировать Assets/Prefabs/Enemies/Enemy_Private.prefab в Assets/Prefabs/Enemies/Enemy_Runner.prefab. Не править YAML вручную.",
+     "Через edit_game_data задать компоненту Enemy у Enemy_Runner: speed=5.2, maxHealth=30, reward=3. Остальные поля не трогать.",
+     "Через edit_game_data добавить в Wave 2 (индекс 1) на WaveSpawner в сцене TowerPlacement новую SpawnGroup: enemy prefab Enemy_Runner, count=8, interval=0.6, delay=3, healthMultiplier=1. Существующие группы не менять и не удалять.",
+     "Повторно вызвать compile_and_read_game_data и проверить значения."
+    ],
+    "acceptance_checks": [
+     "Сборка без ошибок компиляции.",
+     "Enemy_Runner.prefab существует в Assets/Prefabs/Enemies, на нём есть компонент Enemy с speed 5.2, maxHealth 30, reward 3.",
+     "Enemy_Private не изменён.",
+     "В волне 2 на WaveSpawner есть исходная группа и новая группа Runner: count 8, interval 0.6, delay 3.",
+     "Остальные волны не изменены.",
+     "Если запускается playtest, ошибок в консоли нет и Runner появляются в волне 2."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0244798,
+   "input_tokens": 2462,
+   "output_tokens": 1304,
+   "cache_read_tokens": 16038,
+   "turns": 4,
+   "seconds": 9.11,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Created Assets/Prefabs/Enemies/Enemy_Runner.prefab as a copy of Enemy_Private with Enemy speed 5.2, maxHealth 30, reward 3 (other fields unchanged). On the WaveSpawner in TowerPlacement, wave 2 (index 1) keeps its original Private group (count 10, interval 1, delay 0) and gets a new group: Enemy_Runner, count 8, interval 0.6, delay 3, healthMultiplier 1. Enemy_Private and other waves are untouched. compile_and_read_game_data reports no compile errors and the values match. Note: Runner keeps Private's walkAnimSpeed (1.3638), which may look slow at speed 5.2; not changed.",
+    "changed_files": [
+     "Assets/Prefabs/Enemies/Enemy_Runner.prefab",
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.012594940000000002,
+   "input_tokens": 50897,
+   "output_tokens": 2702,
+   "cache_read_tokens": 106554,
+   "turns": 6,
+   "seconds": 46.227,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles",
+      "passed": true,
+      "evidence": "compile_errors is empty"
+     },
+     {
+      "check": "Runner prefab data",
+      "passed": true,
+      "evidence": "Enemy_Runner.prefab has speed 5.2, maxHealth 30, reward 3, and the other fields match the Private"
+     },
+     {
+      "check": "Private unchanged",
+      "passed": true,
+      "evidence": "show_changes lists no Enemy_Private changes. Its data is still 60 HP, speed 2.6, reward 8."
+     },
+     {
+      "check": "Wave 2 groups",
+      "passed": true,
+      "evidence": "waves[1] keeps the Private group (10, 1, 0) and adds Runner count 8, interval 0.6, delay 3."
+     },
+     {
+      "check": "Other waves unchanged",
+      "passed": true,
+      "evidence": "The diff only shows waves[1].groups[1] as new. The other waves look as before."
+     },
+     {
+      "check": "Playtest",
+      "passed": true,
+      "evidence": "Not run. The planner said it was not needed, and the change is data only."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1247992,
+   "input_tokens": 29624,
+   "output_tokens": 521,
+   "cache_read_tokens": 11012,
+   "turns": 4,
+   "seconds": 12.387,
+   "tool_calls": 3,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 65.8,
+ "question": null,
+ "route": {
+  "kind": "content",
+  "difficulty": "medium",
+  "models": {
+   "planner": "claude-sonnet-5-5",
+   "artist": "claude-haiku-5-5",
+   "coder": "claude-haiku-5-5",
+   "balancer": "claude-haiku-5-5",
+   "level_designer": "claude-haiku-5-5",
+   "qa": "claude-sonnet-5-5"
+  },
+  "by": "llm",
+  "reason": "Creates a new enemy by copying the existing Enemy_Private prefab and overriding several values (speed 5.2, health 30, reward 3 gold), then adds a new 8-unit Runner wave group (0.6 s spacing, starting at 3 s into wave 2) while keeping the existing wave 2 group. This builds new content from existing parts and touches several related data values, so it is more than a single-value edit but needs no new C# logic."
+ }
+}

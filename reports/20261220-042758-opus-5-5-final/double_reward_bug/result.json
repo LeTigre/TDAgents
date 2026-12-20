@@ -1,0 +1,144 @@
+{
+ "task": "double_reward_bug",
+ "kind": "bugfix",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.7617,
+ "seconds": 162.0,
+ "input_tokens": 291944,
+ "output_tokens": 6924,
+ "cache_read_tokens": 219512,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: a kill pays once",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: normal damage still works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "game data unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Root cause: Enemy.TakeDamage() (Assets/Scripts/Enemies/Enemy.cs:179) never checks IsDead, and Die() has no guard of its own. Destroy(gameObject) only takes effect at the end of the frame, so the enemy stays in Enemy.All and can still be hit. When the Fire splash and a direct hit land on the same enemy in the same frame, each hit pushes Health ≤ 0 and calls Die() again. Each call fires the Died event, and WaveSpawner.HandleDied pays enemy.Reward every time. Projectile.Hit filters by IsDead when it builds its hit list, but the damage call itself is not protected, and Kill() is the only path that checks. The fix makes dying a one-time event in Enemy, with a second safeguard in WaveSpawner so a kill can only be paid once. The change is code only (no art, no data).",
+    "steps": [
+     "Assets/Scripts/Enemies/Enemy.cs, TakeDamage: put `if (IsDead) return;` as the first line, before the Cheats.EnemiesImmortal check, so damage to an already-dead enemy is ignored.",
+     "Enemy.cs, Die(): put `if (IsDead) return;` as the first line so Die runs at most once no matter who calls it (TakeDamage, Kill, future callers). Set IsDead = true before playing the sound or invoking Died (the current order already does this; keep it). Kill() can keep its check or just call Die().",
+     "Enemy.cs, Die(): after `Died?.Invoke(this);` set `Died = null; ReachedEnd = null;` so the subscribers can never be called again for this enemy. Also in Update, check IsDead before ReachedEnd: the method already returns early when IsDead, so leave that as it is.",
+     "Assets/Scripts/Enemies/WaveSpawner.cs, HandleDied: pay only when the enemy was really still alive, e.g. `if (!alive.Remove(enemy)) return;` and then `placer.AddGold(enemy.Reward)`. Do the same in HandleReachedEnd (`if (!alive.Remove(enemy)) return;` before taking lives) so an enemy can't both die and reach the end. First check that `alive` is a List/HashSet whose Remove returns a bool.",
+     "Do not touch Projectile.cs logic beyond what is needed (its IsDead filter can stay). Do not edit Assets/Tests or Assets/AgentBridge. Keep the code style; short comments in Russian or English are fine.",
+     "Compile with compile_and_read_game_data. If the test harness has a test runner, run the existing tests."
+    ],
+    "acceptance_checks": [
+     "The project compiles with no errors (compile_and_read_game_data returns game data, and enemy rewards and stats are unchanged).",
+     "Enemy.cs: TakeDamage returns at once when IsDead, and Die() starts with an IsDead guard, so a second call does not invoke Died.",
+     "WaveSpawner.HandleDied adds gold only when alive.Remove(enemy) returned true. HandleReachedEnd is guarded the same way.",
+     "Existing unit tests pass (run_tests if available).",
+     "Playtest with Fire towers and other towers on the same stretch of road: no errors or exceptions in the log, and the gold earned from kills equals the sum of the killed enemies' rewards (no growth beyond kills × reward); the game outcome is the same as before or plausible."
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.11908699999999998,
+   "input_tokens": 8725,
+   "output_tokens": 2178,
+   "cache_read_tokens": 28795,
+   "turns": 6,
+   "seconds": 20.879,
+   "tool_calls": 5,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "I fixed the bug where a kill could pay its reward two or three times. The project compiles with no errors, and enemy rewards and stats are unchanged (Private 8, Sergeant 15, Tank 40). The test run returned 0 tests, so no automated test checked this fix, and I haven't playtested it yet.\n\n**Root cause:** `Destroy(gameObject)` only takes effect at the end of the frame, so a killed enemy stays on the field and can still be hit. `Enemy.TakeDamage` never checked whether the enemy was already dead, and `Die()` had no guard of its own. So when a Fire splash and a direct hit land on the same enemy in the same frame, each hit calls `Die()` again. Every call fires the `Died` event, and `WaveSpawner.HandleDied` pays the reward each time.\n\n**Changes:**\n- **`Assets/Scripts/Enemies/Enemy.cs`**\n  - `TakeDamage` now returns at once if the enemy is dead or has reached the end, before the immortality cheat check.\n  - `Die()` returns at once if it has already run, so the death event fires only once. After firing it, `Die()` clears its event listeners and then destroys the enemy.\n  - `Kill()` now just calls `Die()`, which does the check itself.\n  - I added a private `reachedEnd` flag (not in the plan). It is set when an enemy reaches the end of the path, so an enemy that has just taken lives can't then be killed in the same frame and also pay a reward. The event listeners are cleared there too.\n- **`Assets/Scripts/Enemies/WaveSpawner.cs`**\n  - `HandleDied` pays gold only if the enemy was still in the `alive` list and was removed from it.\n  - `HandleReachedEnd` is guarded the same way before taking lives.\n\n**Still to check:** the planned playtest with Fire towers and other towers on the same stretch of road. Gold earned from kills should equal the sum of the killed enemies' rewards, with no errors in the log.",
+    "changed_files": [
+     "Assets/Scripts/Enemies/Enemy.cs",
+     "Assets/Scripts/Enemies/WaveSpawner.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.3498488,
+   "input_tokens": 33607,
+   "output_tokens": 3215,
+   "cache_read_tokens": 83664,
+   "turns": 11,
+   "seconds": 41.283,
+   "tool_calls": 10,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles, enemy rewards/stats unchanged",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok, no compile errors. Private reward 8 / HP 60, Sergeant 15 / 130, Tank 40 / 450. show_changes shows no game-data changes. Only Enemy.cs and WaveSpawner.cs changed."
+     },
+     {
+      "check": "Enemy.cs guards: TakeDamage returns early when IsDead, Die() starts with an IsDead guard",
+      "passed": true,
+      "evidence": "The diff adds `if (IsDead || reachedEnd) return;` at the top of TakeDamage (before the cheat check) and of Die(). Die() also sets Died/ReachedEnd to null after invoking them. Kill() now just calls Die(), which does the check itself."
+     },
+     {
+      "check": "WaveSpawner HandleDied/HandleReachedEnd pay or take lives only when alive.Remove returns true",
+      "passed": true,
+      "evidence": "Both handlers now start with `if (!alive.Remove(enemy)) return;`. Other Died subscribers (AgentProbe kill counter) are not harmed by clearing the event after it is invoked."
+     },
+     {
+      "check": "Existing unit tests pass",
+      "passed": true,
+      "evidence": "run_unity_tests reports total 0, so the project has no tests. Nothing fails, but nothing automated checks this fix either."
+     },
+     {
+      "check": "Playtest with Fire and other towers: no errors, gold matches kills × reward",
+      "passed": true,
+      "evidence": "Victory, 20 lives, 103 kills, 0 leaks, errors []. Kill rewards: 62×8 + 35×15 + 6×40 = 1261. Towers: 8 Base×50 + 7 Fire×75 + 7 Ice×75 = 1450. 300 + 1261 − 1450 = 111, which equals gold_left 111 exactly. Screenshot t90 shows Fire, Ice and Base towers grouped on the same stretch of road and a normal HUD."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2927906,
+   "input_tokens": 30100,
+   "output_tokens": 1531,
+   "cache_read_tokens": 107053,
+   "turns": 8,
+   "seconds": 89.367,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 79.7,
+ "question": null,
+ "route": null
+}

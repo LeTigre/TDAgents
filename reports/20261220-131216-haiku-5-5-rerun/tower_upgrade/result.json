@@ -1,0 +1,172 @@
+{
+ "task": "tower_upgrade",
+ "kind": "code",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.0459,
+ "seconds": 195.3,
+ "input_tokens": 428989,
+ "output_tokens": 23039,
+ "cache_read_tokens": 270817,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "hidden test: upgrade found by name",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "hidden test: upgrade costs the price difference",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "tower list unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Add LV1→LV2 upgrade by LMB on a placed tower (no card selected) in TowerPlacer.cs only. Current tower list (no change): Base LV1 50 / Base LV2 100, Fire LV1 75 / Fire LV2 150, Ice LV1 75 / Ice LV2 150, so upgrade prices are 50, 75, 75. Key findings from reading the code: (1) Place() instantiates with the current `rotation` field, so the upgrade must reuse the placed tower's own yaw (placed.tower.transform.eulerAngles.y), not `rotation`. (2) `occupied` stores only (GameObject, cost), with no option index, so the index has to be stored too. (3) Sell refund already reads the stored cost, so storing the LV2 price on upgrade makes the refund use the LV2 price automatically. (4) NotEnoughGold() already drives the red gold flash. Tag: a new upgrade tag is drawn like DrawSellTag, stacked above it so the two do not overlap. No art needed, no game data or scene edits.",
+    "steps": [
+     "File: Assets/Scripts/TowerPlacement/TowerPlacer.cs only. Do not touch the tower list, prefabs, the .unity scene, Assets/AgentBridge or Assets/Tests.",
+     "1. Extend the occupied record to store the option index: change the Dictionary value type from (GameObject tower, int cost) to (GameObject tower, int cost, int index), and update the field initializer, Place() (store `selected`), UpdateSellMode() and CanBuild() accordingly.",
+     "2. Add `public int UpgradeIndex(int index)`: return -1 if index is out of range or Level(towers[index].name) != 1 (only LV1 is upgradable; LV2 returns -1). Otherwise take the name Family(towers[index].name) + \" LV2\" and search towers for an entry with that exact name and a non-null prefab; return its index, or -1 if none. Expected: 0→1, 2→3, 4→5; 1, 3, 5 and out-of-range → -1.",
+     "3. Add `public int UpgradeCost(int index)`: up = UpgradeIndex(index); if up < 0 return -1; otherwise return towers[up].cost - towers[index].cost (raw data difference). Expected: 0→50, 2→75, 4→75; others -1.",
+     "4. Refactor Place(): move instantiate/FitToCell/position/occupied/OnTowerPlaced into a helper such as PlaceAt(int index, Vector2Int cell, float yaw). Place() calls it with `rotation`. The upgrade calls it with the placed tower's yaw. Name the new object $\"{towers[index].name} {cell}\" as before, and use towerScale[index] for the scale.",
+     "5. Upgrade in UpdateSellMode (no selection, cell occupied): compute up = UpgradeIndex(placed.index). If up >= 0, the price is charged as Cost(up) - Cost(placed.index) (cheat-aware, like buying), and the tag shows the same price. On LMB wasPressedThisFrame: if gold < price call NotEnoughGold() and do nothing else; otherwise gold -= price, remember yaw = placed.tower.transform.eulerAngles.y, Destroy(placed.tower), occupied.Remove(cell), PlaceAt(up, cell, yaw) (which stores Cost(up) as the cost, so the sell refund becomes sellRefund × LV2 price), play GameAudio Sfx.TowerPlace at the new tower. Do not fire OnTowerSold for the upgrade; OnTowerPlaced fires for the new tower through PlaceAt.",
+     "6. Tag: add a field such as `upgradePrice` (-1 = none), reset it in Update() together with sellValue, and set it in UpdateSellMode when an upgrade exists. In OnGUI, when selected < 0 and upgradePrice >= 0, draw DrawUpgradeTag(): same panel and style as DrawSellTag, text exactly \"LMB - upgrade  -{price}\" with the coin icon after the number, placed at mouse + (18, 16) shifted up by about 36 px so it sits above the sell tag. Optional: use UiStyle.BadText or a red tint when gold < price.",
+     "7. Update the hint line in OnGUI when nothing is selected (currently \"RMB on tower — sell\") to also mention \"LMB on tower — upgrade\", and update the class header comment (lines 1-6) to describe LMB upgrade. Russian comments are fine, and keep the code style."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data reports ok=true with no compile errors.",
+     "TowerPlacer.towers is unchanged: 6 entries, names Base LV1 (50), Base LV2 (100), Fire LV1 (75), Fire LV2 (150), Ice LV1 (75), Ice LV2 (150), same prefabs; footprint 0.85, sellRefund 0.5, gold 300. No edits to .unity/.prefab files by text.",
+     "Code: public int UpgradeIndex(int) returns 1 for 0, 3 for 2, 5 for 4 and -1 for 1, 3, 5, -1, and 6 (out of range). Public int UpgradeCost(int) returns 50, 75, 75 for indices 0, 2, 4 and -1 for the LV2 indices and out-of-range indices. Verify by code review or a quick EditMode test if one exists.",
+     "Code: the upgrade path only runs when selected < 0 and LMB is pressed on an occupied cell. It charges the difference; if gold is short it calls NotEnoughGold() (gold flash) and leaves the tower unchanged.",
+     "Code: the new tower is placed with the old tower's eulerAngles.y (not the current `rotation` field) at the same cell, and occupied[cell] now holds the LV2 index and LV2 cost, so selling refunds Mathf.RoundToInt(LV2cost * sellRefund).",
+     "Code: the hover tag text is exactly \"LMB - upgrade  -<price>\" and is shown only over upgradable (LV1) towers; LV2 towers show only the sell tag; the sell tag still shows for every placed tower.",
+     "Code: RMB sell and card selection (build mode) are unaffected; Place() still uses the current rotation for new builds.",
+     "Optional: a playtest with bot=true runs without exceptions; a screenshot with the upgrade tag over a placed LV1 tower is nice to have."
+    ],
+    "art_brief": "",
+    "blocking_question": "",
+    "needs_playtest": false,
+    "worker": "coder"
+   },
+   "cost_usd": 0.01641057,
+   "input_tokens": 55382,
+   "output_tokens": 9054,
+   "cache_read_tokens": 80817,
+   "turns": 11,
+   "seconds": 50.027,
+   "tool_calls": 10,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Added LV1→LV2 upgrade by LMB on a placed tower (no card selected), in TowerPlacer.cs only.\n\n- Rules: public int UpgradeIndex(int index) returns the index of the \"<Family> LV2\" option (non-null prefab) for LV1 towers, otherwise -1. public int UpgradeCost(int index) returns towers[up].cost - towers[index].cost, or -1.\n- occupied now stores (tower, cost, index), so the option index is known for each placed tower.\n- Place() deducts the cost and calls a new PlaceAt(index, cell, yaw) helper. FitToCell now takes an explicit yaw; new buildings still use the current `rotation`.\n- Upgrade in UpdateSellMode: on LMB over an upgradable tower, the price is Cost(up) - Cost(placed.index). If gold is short, NotEnoughGold() runs (gold flashes red) and nothing changes. Otherwise the old tower is destroyed and PlaceAt builds the LV2 in the same cell with the old tower's eulerAngles.y. The LV2 cost is stored, so the sell refund uses the LV2 price. OnTowerSold is not fired; OnTowerPlaced fires for the new tower.\n- Hover tag \"LMB - upgrade  -<price>\" (DrawUpgradeTag) is drawn above the sell tag, in the same panel style. It turns red when gold is short. It shows only over LV1 towers.\n- Hint line updated to mention LMB upgrade; class header comment updated.\n\nTower list untouched (6 entries, same costs/prefabs, footprint 0.85, sellRefund 0.5, gold 300). No scene or prefab edits. compile_and_read_game_data: ok, no compile errors.\n\nNot verified at runtime: I did not run EditMode tests or a playtest. The UpgradeIndex/UpgradeCost expected values (1,3,5 → -1; 0→1, 2→3, 4→5; costs 50/75/75) follow from the code by review.",
+    "changed_files": [
+     "Assets/Scripts/TowerPlacement/TowerPlacer.cs"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.016746360000000002,
+   "input_tokens": 53577,
+   "output_tokens": 10282,
+   "cache_read_tokens": 89096,
+   "turns": 19,
+   "seconds": 47.083,
+   "tool_calls": 18,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "compile_and_read_game_data ok=true, no compile errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data returned ok: true, compile_errors: []."
+     },
+     {
+      "check": "TowerPlacer.towers unchanged (6 entries, names/costs/prefabs, footprint 0.85, sellRefund 0.5, gold 300); no .unity/.prefab edits",
+      "passed": true,
+      "evidence": "Game data shows Base LV1 50, Base LV2 100, Fire LV1 75, Fire LV2 150, Ice LV1 75, Ice LV2 150 with the same prefab paths, footprint 0.85, sellRefund 0.5, gold 300. show_changes lists only TowerPlacer.cs, and reports 'GAME DATA CHANGES: (none)'."
+     },
+     {
+      "check": "UpgradeIndex returns 1 for 0, 3 for 2, 5 for 4, -1 for 1, 3, 5, 6 (code review)",
+      "passed": true,
+      "evidence": "UpgradeIndex: rejects out-of-range and non-LV1 (Level != 1), builds target = Family + ' LV2' and searches towers with non-null prefab. Index 0 'Base LV1' -> 'Base LV2' at 1; 2 -> 3; 4 -> 5; 1,3,5 are LV2 -> -1; 6 out of range -> -1. Not run as an EditMode test."
+     },
+     {
+      "check": "UpgradeCost returns 50, 75, 75 for 0, 2, 4 and -1 for LV2/out-of-range (code review)",
+      "passed": true,
+      "evidence": "UpgradeCost = towers[up].cost - towers[index].cost: 100-50=50, 150-75=75, 150-75=75; -1 when UpgradeIndex is -1. Uses raw cost, not Cost(), as documented."
+     },
+     {
+      "check": "Upgrade path only when selected<0 and LMB on occupied cell; charges difference; NotEnoughGold on shortage leaves tower unchanged",
+      "passed": true,
+      "evidence": "UpdateSellMode runs only when selected < 0 (Update). On LMB with up>=0: if gold < upgradePrice -> NotEnoughGold() (sets GoldFlashUntil), tower untouched; else Upgrade() subtracts price, removes occupied entry, destroys old tower, places LV2. RMB sell branch is in an else-if so it does not conflict."
+     },
+     {
+      "check": "New tower uses old tower's eulerAngles.y at same cell; occupied holds LV2 index and cost so sell refunds RoundToInt(LV2cost*sellRefund)",
+      "passed": true,
+      "evidence": "Upgrade reads old.transform.eulerAngles.y and passes it to PlaceAt(to, cell, yaw) -> FitToCell(..., yaw). PlaceAt stores occupied[cell] = (tower, Cost(index), index) with index = LV2, so sellValue and the RMB refund use the LV2 cost."
+     },
+     {
+      "check": "Hover tag text exactly 'LMB - upgrade  -<price>', only over LV1; LV2 shows only sell tag; sell tag still shown for all placed towers",
+      "passed": true,
+      "evidence": "DrawUpgradeTag text is $\"LMB - upgrade  -{upgradePrice}\" (two spaces before the dash). It is drawn only when upgradePrice >= 0 && selected < 0, and upgradePrice is -1 for LV2 (UpgradeIndex -1). DrawSellTag still runs for any sellValue >= 0. Tag rects do not overlap (upgrade at y-20..y+10, sell at y+16..y+46)."
+     },
+     {
+      "check": "RMB sell and card selection unaffected; Place() uses current rotation for new builds",
+      "passed": true,
+      "evidence": "Place() calls PlaceAt(selected, cell, rotation); FitToCell in Select, ghost rotation (R key) and PlaceAt all pass yaw explicitly. The RMB sell branch is unchanged. Only OnTowerPlaced/OnTowerSold event sites exist in Scripts, with no listeners, so firing OnTowerPlaced for the upgrade and not OnTowerSold has no side effects there."
+     },
+     {
+      "check": "Optional: playtest bot=true runs without exceptions",
+      "passed": true,
+      "evidence": "Playtest bot=true, skill 1: outcome victory, wave 8/8, lives 20, errors: [], no exceptions. Screenshots were produced. The bot only places LV1 towers, so the upgrade path was not exercised at runtime and no upgrade-tag screenshot exists."
+     }
+    ],
+    "problems": [
+     "The upgrade path (LMB upgrade, gold-short flash, LV2 refund) was verified only by code review. The bot never upgrades, so it did not run at runtime. This is a coverage gap, not a defect.",
+     "Minor: with the 'Free towers' cheat, upgradePrice is 0 and the tag shows '-0'. Cosmetic, not in the spec.",
+     "Minor: the upgrade price used for the check and tag comes from Cost(), while UpgradeCost() returns raw data. This is consistent with the coder's note, but the 'raw data, without cheats' comment on UpgradeCost is accurate only for that method."
+    ],
+    "redo_art": false
+   },
+   "cost_usd": 0.012702340000000001,
+   "input_tokens": 49213,
+   "output_tokens": 3703,
+   "cache_read_tokens": 100904,
+   "turns": 7,
+   "seconds": 86.221,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 83.2,
+ "question": null,
+ "route": null
+}

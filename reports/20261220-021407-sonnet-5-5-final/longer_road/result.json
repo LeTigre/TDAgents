@@ -1,0 +1,230 @@
+{
+ "task": "longer_road",
+ "kind": "level",
+ "difficulty": "hard",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.1136,
+ "seconds": 214.1,
+ "input_tokens": 74507,
+ "output_tokens": 3682,
+ "cache_read_tokens": 56716,
+ "checks": [
+  {
+   "check": "compiles",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "layout follows the rules (no crossing, real turns, entry/exit rows)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "road in the field at least 50% longer",
+   "passed": true,
+   "detail": "170 vs 100"
+  },
+  {
+   "check": "at least 6 turns",
+   "passed": true,
+   "detail": 10
+  },
+  {
+   "check": "at least 60 buildable cells",
+   "passed": true,
+   "detail": 62
+  },
+  {
+   "check": "terrain paint follows the road",
+   "passed": true,
+   "detail": "[\".###........\", \".#.#.....###\", \".#.#.###.#..\", \"##.#.#.#.#..\", \"...#.#.#.#..\", \"...#.#.###..\", \"...#.#......\", \"...###......\"]"
+  },
+  {
+   "check": "no-build zone on every leg",
+   "passed": true,
+   "detail": 11
+  },
+  {
+   "check": "entry and exit in the forest unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "good player (bot_skill 1) wins",
+   "passed": true,
+   "detail": "{\"outcome\": \"victory\", \"lives_left\": 20, \"wave_reached\": 8}"
+  },
+  {
+   "check": "towers, waves, gold and lives unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "playtest without errors",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Redesign the road in the 12x8 build field (level_designer). The entry stays at the left on row 4 and the exit at the right on row 6. The road in the field is now 100 long (20 cells, 4 turns). It must reach at least 150, which is about 30 or more road cells. It also needs at least 6 turns and at least 60 buildable cells, so no more than about 36 road cells (96 cells minus 60). Aim for 31 to 35 cells, a serpentine with 6 to 8 corners. Towers, waves, gold, lives and code stay unchanged.",
+    "steps": [
+     "Call show_level to get the current layout and the rules. Rules: the first corner is on the entry row and the last corner on the exit row. Legs alternate horizontal and vertical, starting and ending horizontal. The road keeps a one-cell gap from itself. All road cells are inside the grid.",
+     "Use the level-editing tool the level designer has to change the road corners, and repaint the terrain to match. Keep the entry at the left on row 4 and the exit at the right on row 6. Do not touch the forest parts.",
+     "Example idea: from the left entry on row 4, go east a few cells, then up toward row 7. Go east, then down toward row 0. Go east, then up again to row 6. Go east to the exit. Each vertical leg should be long (4 to 7 cells), with vertical legs 2 columns apart so a one-cell gap remains. That gives 6 or more corners. Adjust so the last horizontal leg lies on row 6 and ends at the right edge.",
+     "Run show_level again. Check that road_length_in_field is at least 150, corners is at least 6, buildable_cells is at least 60, problems is empty and terrain_paint_agrees_with_road is 1.",
+     "Run a playtest with bot_skill 1. It must win. If it loses, shorten the road a bit or make it pass closer to the buildable cells. Do not change towers, waves, gold or lives."
+    ],
+    "acceptance_checks": [
+     "show_level: road_length_in_field >= 150 (the old value was 100)",
+     "show_level: corners >= 6",
+     "show_level: buildable_cells >= 60",
+     "show_level: problems is empty and terrain_paint_agrees_with_road = 1",
+     "The entry is still at the left on row 4 and the exit at the right on row 6",
+     "Compile is clean, and tower, wave, gold and lives data are identical to before",
+     "Playtest with bot_skill 1 is a win"
+    ],
+    "needs_playtest": true,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "level_designer"
+   },
+   "cost_usd": 0.0193664,
+   "input_tokens": 1507,
+   "output_tokens": 1233,
+   "cache_read_tokens": 10164,
+   "turns": 3,
+   "seconds": 18.088,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "level_designer",
+   "ok": true,
+   "output": {
+    "summary": "I redesigned the road as a serpentine. The entry is still on the left at row 4 and the exit on the right at row 6. The road in the field grew from 100 to 170, which is +70%. It has 10 corners, up from 4. There are 62 buildable cells and 44 cells next to the road. show_level reports no problems and the terrain paint matches the road. I did not look at the level_preview PNG; I only called the tool. The one playtest at bot_skill 1 was a victory with 20 of 20 lives left. Towers, waves, gold, lives and code are unchanged.",
+    "corners": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      9,
+      6
+     ]
+    ],
+    "numbers": "road_length_in_field 170 (was 100), road_cells 34, corners 10, buildable_cells 62, cells_next_to_road 44, problems none, terrain_paint_agrees_with_road 1",
+    "measurements": [
+     {
+      "bot_skill": 1,
+      "outcome": "victory",
+      "lives_left": 20
+     }
+    ]
+   },
+   "cost_usd": 0.061702400000000004,
+   "input_tokens": 10330,
+   "output_tokens": 1772,
+   "cache_read_tokens": 26824,
+   "turns": 7,
+   "seconds": 95.163,
+   "tool_calls": 6,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "road length >=150",
+      "passed": true,
+      "evidence": "170"
+     },
+     {
+      "check": "corners >=6",
+      "passed": true,
+      "evidence": "10"
+     },
+     {
+      "check": "buildable >=60",
+      "passed": true,
+      "evidence": "62"
+     },
+     {
+      "check": "no problems, paint agrees",
+      "passed": true,
+      "evidence": "problems empty, paint=1; preview shows a clean serpentine road under the line"
+     },
+     {
+      "check": "entry row 4 left, exit row 6 right",
+      "passed": true,
+      "evidence": "map shows > at r4 left and > at r6 right"
+     },
+     {
+      "check": "only level data changed",
+      "passed": true,
+      "evidence": "show_changes lists only level path_points, paint_map and no_build_boxes; no tower, wave, gold, lives or code changes"
+     },
+     {
+      "check": "playtest bot_skill 1 win",
+      "passed": true,
+      "evidence": "victory, 20/20 lives, no errors"
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.0325468,
+   "input_tokens": 5954,
+   "output_tokens": 677,
+   "cache_read_tokens": 19728,
+   "turns": 7,
+   "seconds": 88.034,
+   "tool_calls": 6,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 68.0,
+ "question": null,
+ "route": null
+}

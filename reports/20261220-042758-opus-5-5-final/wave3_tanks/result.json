@@ -1,0 +1,155 @@
+{
+ "task": "wave3_tanks",
+ "kind": "data",
+ "difficulty": "easy",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.7365,
+ "seconds": 131.0,
+ "input_tokens": 193507,
+ "output_tokens": 3557,
+ "cache_read_tokens": 113151,
+ "checks": [
+  {
+   "check": "old wave 3 groups kept",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "new tank group 4 x 3s, delay 8",
+   "passed": true,
+   "detail": "[[\"Enemy_Private\", 6, 1, 0, 1], [\"Enemy_Sergeant\", 3, 2, 5, 1], [\"Enemy_Tank\", 4, 3, 8, 1]]"
+  },
+  {
+   "check": "wave 3 has 3 groups",
+   "passed": true,
+   "detail": 3
+  },
+  {
+   "check": "other waves unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "This is a data-only change and needs no C# edits. Wave 3 is WaveSpawner.waves[2] in Assets/Scenes/TowerPlacement.unity. I read the current data: it has 2 groups. Group 0 is Enemy_Private: count 6, interval 1, delay 0, healthMultiplier 1. Group 1 is Enemy_Sergeant: count 3, interval 2, delay 5, healthMultiplier 1. Add a third group with Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1. Enemy_Tank exists: maxHealth 450, speed 1.8, reward 40, damageToBase 3. The project has 8 waves (indices 0-7). Delay counts from the start of the wave, so the tanks appear at 8, 11, 14 and 17 s into wave 3. This is the same as a past task that passed on the first try.",
+    "steps": [
+     "Make one mcp__unity__edit_game_data call on target \"scene\", component \"WaveSpawner\". Edit 1: path \"waves.Array.data[2].groups\", op \"resize\", value \"3\". The new element is a copy of the Sergeant group, so set every field in edit 2.",
+     "Edit 2: set these paths under \"waves.Array.data[2].groups.Array.data[2]\": prefab = \"Assets/Prefabs/Enemies/Enemy_Tank.prefab\", count = 4, interval = 3, delay = 8, healthMultiplier = 1.",
+     "Leave groups 0 and 1 of wave 3 exactly as they are: Private 6/1/0/1 and Sergeant 3/2/5/1.",
+     "Do not change any other wave (indices 0, 1, 3-7), firstWaveDelay (15), timeBetweenWaves (12), lives (20) or TowerPlacer. Do not edit the .unity file as text. Do not touch Assets/AgentBridge or Assets/Tests.",
+     "Run mcp__unity__compile_and_read_game_data once afterwards to confirm the result."
+    ],
+    "acceptance_checks": [
+     "compile_and_read_game_data returns ok with no compile errors.",
+     "WaveSpawner.waves still has 8 entries.",
+     "waves[2].groups has exactly 3 entries.",
+     "waves[2].groups[0] = Enemy_Private, count 6, interval 1, delay 0, healthMultiplier 1 (unchanged).",
+     "waves[2].groups[1] = Enemy_Sergeant, count 3, interval 2, delay 5, healthMultiplier 1 (unchanged).",
+     "waves[2].groups[2] = Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1.",
+     "All other waves, firstWaveDelay = 15, timeBetweenWaves = 12, lives = 20 and TowerPlacer gold = 300 are unchanged.",
+     "Optional: a bot playtest runs without runtime errors and gets past wave 3. Win or lose is a balance result and does not count as a failure."
+    ],
+    "needs_playtest": false,
+    "art_brief": "",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.25356819999999997,
+   "input_tokens": 27197,
+   "output_tokens": 1605,
+   "cache_read_tokens": 19581,
+   "turns": 5,
+   "seconds": 20.619,
+   "tool_calls": 4,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Wave 3 now has a third group of 4 Tank enemies. The project compiles with no errors, and I read the data back from Unity to confirm the result. I didn't run a playtest, so I haven't checked whether wave 3 is now hard enough.\n\n- **Change:** wave 3 (waves[2] on the WaveSpawner in the main scene) has 3 groups instead of 2. The new group is 4 Enemy_Tank, 3 seconds apart, starting 8 seconds into the wave, at normal health (multiplier 1). The tanks appear at 8, 11, 14 and 17 seconds.\n- **Unchanged:** the two existing groups in wave 3 are the same as before: 6 Privates (1 s apart, starting at 0 s) and 3 Sergeants (2 s apart, starting at 5 s). The other 7 waves are also unchanged, along with the 15 s first-wave delay, the 12 s between waves, 20 lives, the tower list and 300 starting gold.\n- **How:** I made the change with edit_game_data and did not edit the scene file as text. No code changed.",
+    "changed_files": [
+     "Assets/Scenes/TowerPlacement.unity"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.22921319999999998,
+   "input_tokens": 25751,
+   "output_tokens": 938,
+   "cache_read_tokens": 22346,
+   "turns": 4,
+   "seconds": 23.113,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Compiles with no errors",
+      "passed": true,
+      "evidence": "compile_and_read_game_data: ok=true, compile_errors=[]"
+     },
+     {
+      "check": "WaveSpawner.waves still has 8 entries",
+      "passed": true,
+      "evidence": "The waves array has 8 entries."
+     },
+     {
+      "check": "waves[2].groups has exactly 3 entries",
+      "passed": true,
+      "evidence": "The groups are Private, Sergeant and Tank."
+     },
+     {
+      "check": "waves[2].groups[0] unchanged",
+      "passed": true,
+      "evidence": "Enemy_Private, count 6, interval 1, delay 0, healthMultiplier 1"
+     },
+     {
+      "check": "waves[2].groups[1] unchanged",
+      "passed": true,
+      "evidence": "Enemy_Sergeant, count 3, interval 2, delay 5, healthMultiplier 1"
+     },
+     {
+      "check": "waves[2].groups[2] is the new Tank group",
+      "passed": true,
+      "evidence": "Assets/Prefabs/Enemies/Enemy_Tank.prefab, count 4, interval 3, delay 8, healthMultiplier 1"
+     },
+     {
+      "check": "Nothing else changed",
+      "passed": true,
+      "evidence": "show_changes lists only the 5 new fields of waves[2].groups[2]. firstWaveDelay is 15, timeBetweenWaves 12, lives 20 and gold 300. No code diff."
+     },
+     {
+      "check": "Bot playtest has no runtime errors and gets past wave 3",
+      "passed": true,
+      "evidence": "Victory with 20 lives left and errors=[]. 10 Enemy_Tank spawned, which is 4 from wave 3 plus 1+2+3 from later waves, so the new group spawns. The t90 screenshot shows wave 3/8 running normally."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.2537568,
+   "input_tokens": 27408,
+   "output_tokens": 1014,
+   "cache_read_tokens": 71224,
+   "turns": 6,
+   "seconds": 76.428,
+   "tool_calls": 5,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 7.4,
+ "question": null,
+ "route": null
+}

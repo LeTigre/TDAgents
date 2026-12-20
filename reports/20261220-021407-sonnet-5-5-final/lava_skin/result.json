@@ -1,0 +1,201 @@
+{
+ "task": "lava_skin",
+ "kind": "art",
+ "difficulty": "medium",
+ "passed": true,
+ "qa_passed": true,
+ "attempts": 1,
+ "cost_usd": 0.4286,
+ "seconds": 189.6,
+ "input_tokens": 304848,
+ "output_tokens": 4892,
+ "cache_read_tokens": 215306,
+ "checks": [
+  {
+   "check": "tower body uses a new material in Assets/Art/Generated",
+   "passed": true,
+   "detail": "Assets/Art/Generated/FireLV1_Lava.mat"
+  },
+  {
+   "check": "material is a copy of the Fire LV1 one (same shader)",
+   "passed": true,
+   "detail": "Universal Render Pipeline/Lit"
+  },
+  {
+   "check": "its base map is a generated PNG imported by Unity",
+   "passed": true,
+   "detail": "Assets/Art/Generated/FireLV1_Lava.png"
+  },
+  {
+   "check": "texture at least 512x512",
+   "passed": true,
+   "detail": "{\"width\": 1024, \"height\": 1024, \"mean_rgb\": [61, 48, 41], \"stddev\": 27.1}"
+  },
+  {
+   "check": "texture is not flat (contrast)",
+   "passed": true,
+   "detail": 27.1
+  },
+  {
+   "check": "texture looks hot: red > blue, red > green",
+   "passed": true,
+   "detail": "[61, 48, 41]"
+  },
+  {
+   "check": "texture tiles (edges match)",
+   "passed": true,
+   "detail": 3.4
+  },
+  {
+   "check": "hand keeps its material",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "original material unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "other prefabs unchanged",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Fire LV1 stats unchanged",
+   "passed": true,
+   "detail": ""
+  }
+ ],
+ "agents": [
+  {
+   "role": "planner",
+   "ok": true,
+   "output": {
+    "summary": "Give the Fire LV1 tower body a new lava material. Only the FireTowerLV1 prefab's body renderer changes. The original material, the other towers, the flames and all stats stay as they are.",
+    "steps": [
+     "Artist: look at the renderers and materials of Assets/BugPack/FireTowerLV1.prefab. Find the body renderer (not the LV1Flames particle effect and not the flaming hand).",
+     "Artist: generate a seamless, tileable lava texture, at least 512x512. It should show dark cooled basalt rock with a network of glowing orange-yellow cracks. Save it as Assets/Art/Generated/FireLV1_Lava.png.",
+     "Artist: copy the tower's current body material into Assets/Art/Generated/FireLV1_Lava.mat. Do not edit the original. Set _BaseMap to the lava texture and keep the base colour white.",
+     "Artist: make an emission mask from the lava texture with make_emission_mask so only the cracks glow. Set it as _EmissionMap and set _EmissionColor to orange, about (1.0, 0.4, 0.05) with an intensity of around 2. Enable emission on the material.",
+     "Artist: assign the new material only to the body renderer slot(s) in FireTowerLV1. Leave the hand and flame materials unchanged. Do not touch FireTowerLV2 or other towers.",
+     "Coder is not needed unless the tooling requires it. No stat or script changes."
+    ],
+    "acceptance_checks": [
+     "Assets/Art/Generated/ contains a lava texture of at least 512x512 and a new lava material that references it.",
+     "FireTowerLV1 body renderer uses the new material. The hand and flame materials are unchanged.",
+     "The original body material asset is unchanged. FireTowerLV2 and the other tower prefabs still use their old materials.",
+     "compile_and_read_game_data returns no errors and the tower stats (damage, range, cost) are identical to before.",
+     "A screenshot of the Fire LV1 tower shows a dark rock body with glowing orange cracks and the flaming hand still looking as before."
+    ],
+    "needs_playtest": false,
+    "art_brief": "Texture: seamless/tileable lava, 1024x1024 (not below 512x512). Dark charcoal-black cooled basalt plates separated by a network of glowing orange-to-yellow cracks. Top-down flat texture with no perspective, no text and no border. File: Assets/Art/Generated/FireLV1_Lava.png. Material: Assets/Art/Generated/FireLV1_Lava.mat, copied from the current FireTowerLV1 body material. Set _BaseMap to the texture. Make an emission mask with make_emission_mask so only the cracks glow, and set it as _EmissionMap with _EmissionColor orange (about 1.0, 0.4, 0.05). Assign the material to the body renderer of Assets/BugPack/FireTowerLV1.prefab only. The flaming hand, the flame particles, the original material and the other towers stay unchanged.",
+    "blocking_question": "",
+    "worker": "coder"
+   },
+   "cost_usd": 0.0255944,
+   "input_tokens": 2385,
+   "output_tokens": 1448,
+   "cache_read_tokens": 15864,
+   "turns": 4,
+   "seconds": 11.007,
+   "tool_calls": 3,
+   "error": null
+  },
+  {
+   "role": "artist",
+   "ok": true,
+   "output": {
+    "summary": "The Fire LV1 tower body now uses a lava material: dark basalt plates with glowing orange cracks. The preview shows the cracks glowing on the body and the red flaming hand unchanged. I made one texture and kept the first result. The original material M_LV1FireTower_Tower, the other towers and all stats are untouched.\n\nKept image: Assets/Art/Generated/FireLV1_Lava.png, 1024x1024, mean RGB [61, 48, 41], stddev 27.1, seam_error 3.4 (edges match), seed 555201, generated with tileable=true.\n\nEmission mask: Assets/Art/Generated/FireLV1_Lava_Emission.png, white_share 0.056, so only the cracks glow.\n\nMaterial: Assets/Art/Generated/FireLV1_Lava.mat, copied from M_LV1FireTower_Tower. It has _BaseMap set to the lava texture, _BumpMap and _MetallicGlossMap cleared, _EmissionMap set to the mask, and _EmissionColor [1.0, 0.4, 0.05, 1].\n\nThe material is assigned only to renderer Unwrap_FireTowerLV1 (the body) in Assets/BugPack/FireTowerLV1.prefab. I did not change the hand renderer Unwrap_FireTowerLV1.001 or the flame particles.",
+    "images": [
+     {
+      "path": "Assets/Art/Generated/FireLV1_Lava.png",
+      "prompt": "seamless tileable texture, top-down flat, molten lava: dark charcoal-black cooled basalt plates separated by a network of glowing orange-to-yellow cracks, stylized hand-painted game texture, even lighting, no text, no logo, no border"
+     }
+    ],
+    "applied_to": [
+     "Assets/Art/Generated/FireLV1_Lava.mat",
+     "Assets/BugPack/FireTowerLV1.prefab"
+    ]
+   },
+   "cost_usd": 0.16565690000000002,
+   "input_tokens": 33153,
+   "output_tokens": 1998,
+   "cache_read_tokens": 130889,
+   "turns": 9,
+   "seconds": 129.113,
+   "tool_calls": 8,
+   "error": null
+  },
+  {
+   "role": "coder",
+   "ok": true,
+   "output": {
+    "summary": "Checked the project with compile_and_read_game_data. It compiled with no errors. I made no changes of my own, because the artist's work was already in place. FireTowerLV1's body renderer (Unwrap_FireTowerLV1) uses Assets/Art/Generated/FireLV1_Lava.mat. That material uses the 1024x1024 lava texture as its base map and the emission mask as its emission map. Emission is on, with colour (1, 0.4, 0.05). The hand still uses M_LV1FireTower_Hand. The original M_LV1FireTower_Tower and the other towers' materials are unchanged. The tower stats, costs and wave data are unchanged. I did not take a screenshot or run a playtest.",
+    "changed_files": [
+     "Assets/Art/Generated/FireLV1_Lava.png",
+     "Assets/Art/Generated/FireLV1_Lava_Emission.png",
+     "Assets/Art/Generated/FireLV1_Lava.mat",
+     "Assets/BugPack/FireTowerLV1.prefab"
+    ],
+    "compiles": true
+   },
+   "cost_usd": 0.1078945,
+   "input_tokens": 25415,
+   "output_tokens": 484,
+   "cache_read_tokens": 14025,
+   "turns": 3,
+   "seconds": 11.894,
+   "tool_calls": 2,
+   "error": null
+  },
+  {
+   "role": "qa",
+   "ok": true,
+   "output": {
+    "passed": true,
+    "checks": [
+     {
+      "check": "Lava texture ≥512 and material referencing it",
+      "passed": true,
+      "evidence": "FireLV1_Lava.png is 1024x1024 and tiles cleanly. FireLV1_Lava.mat has _BaseMap set to it, plus an emission mask."
+     },
+     {
+      "check": "FireLV1 body uses new material; hand unchanged",
+      "passed": true,
+      "evidence": "Unwrap_FireTowerLV1 uses FireLV1_Lava.mat. Unwrap_FireTowerLV1.001 still uses M_LV1FireTower_Hand."
+     },
+     {
+      "check": "Original material and other prefabs unchanged",
+      "passed": true,
+      "evidence": "M_LV1FireTower_Tower is unchanged and absent from show_changes. FireTowerLV2, Base and Ice prefabs have their original materials."
+     },
+     {
+      "check": "Compiles; stats unchanged",
+      "passed": true,
+      "evidence": "compile_errors is empty. FireTowerLV1 stats: range 10, damage 22, rate 0.6, cost 75. The show_changes data diff contains only the material and renderer changes."
+     },
+     {
+      "check": "Screenshot shows dark rock with glowing orange cracks, hand unchanged",
+      "passed": true,
+      "evidence": "preview_prefab shows a black rock body with glowing orange cracks and the red hand as before."
+     }
+    ],
+    "problems": [],
+    "redo_art": false
+   },
+   "cost_usd": 0.1294128,
+   "input_tokens": 28589,
+   "output_tokens": 962,
+   "cache_read_tokens": 54528,
+   "turns": 8,
+   "seconds": 22.944,
+   "tool_calls": 7,
+   "error": null
+  }
+ ],
+ "error": null,
+ "grade_seconds": 8.7,
+ "question": null,
+ "route": null
+}
