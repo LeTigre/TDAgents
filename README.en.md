@@ -333,6 +333,15 @@ and CI need Unity in batchmode, starting from the same state every time. The ima
 art tasks can be repeated with a fixed seed and do not depend on someone else's service. The Unity project
 itself is not in this repository: it uses Asset Store packages whose license does not allow publishing them.
 
+The game uses plain GameObjects: logic lives in MonoBehaviours and data in component fields in the scene and
+prefabs. The bridge reads and edits those fields through `SerializedObject`. A project on Entities (ECS) would
+need a reworked bridge. There, authoring components in subscenes hold the data, and it reaches the game only
+after baking. `edit_game_data` would edit the authoring components, and `compile_and_read_game_data` would read
+the baked entities through `EntityManager`, so QA checks the same data the game will start with. The coder would
+write `IComponentData` and Burst-compiled `ISystem`s, which cannot use managed types, and its prompt would need
+its own rules and an example system. The playtest bot and the hidden tests would read game state through
+`EntityQuery`. The orchestrator, the queue, QA and the evals would stay the same.
+
 ## Running it
 
 macOS on Apple Silicon, Python 3.11+, Unity 6 (tested with 6000.6.2f1), a Claude subscription or an API key,
