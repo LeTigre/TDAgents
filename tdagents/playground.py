@@ -28,7 +28,7 @@ from .tracing import Tracer, load
 from .viewer import COLORS, _copy_shots, write_html
 
 ROLES = ["planner", "artist", "coder", "balancer", "level_designer", "qa"]
-MODEL_CHOICES = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"]
+MODEL_CHOICES = ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"]
 SHOT_TOOLS = ("playtest", "preview_prefab", "generate_image", "generate_model", "level_preview")
 
 

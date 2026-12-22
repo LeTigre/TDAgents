@@ -358,7 +358,7 @@ scripts/login.sh && scripts/setup_workspace.sh /path/to/UnityProject
 ```
 
 ```bash
-.venv/bin/python -m tdagents.eval --model claude-sonnet-5-5 --label sonnet-5-5
+.venv/bin/python -m tdagents.eval --model claude-sonnet-5-6 --label sonnet-5-6
 ```
 
 ```bash

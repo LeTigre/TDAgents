@@ -2,7 +2,7 @@
 result independently, and writes runs/<eval_id>/report.md + index.html.
 
   python -m tdagents.eval                      # all tasks
-  python -m tdagents.eval --tasks ice_cheaper,lives_bug --model claude-sonnet-5-5
+  python -m tdagents.eval --tasks ice_cheaper,lives_bug --model claude-sonnet-5-6
   python -m tdagents.eval --check-graders      # graders must FAIL on the untouched project
 """
 from __future__ import annotations

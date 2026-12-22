@@ -9,8 +9,8 @@ from tdagents.taskqueue import Queue, is_infra_error, model_for_try, run_workers
 
 
 def test_model_chain():
-    chain = ["claude-haiku-5-5", "claude-sonnet-5-5"]
-    assert [model_for_try(chain, t) for t in (1, 2, 3)] == ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]
+    chain = ["claude-haiku-5-5", "claude-sonnet-5-6"]
+    assert [model_for_try(chain, t) for t in (1, 2, 3)] == ["claude-haiku-5-5", "claude-sonnet-5-6", "claude-sonnet-5-6"]
     assert is_infra_error("ProcessError: rate_limit_error 429") and not is_infra_error("QA did not accept the work")
 
 
@@ -69,13 +69,13 @@ def test_workers_run_in_parallel_with_fallback_and_retry(tmp_path, monkeypatch):
     monkeypatch.setattr(orch, "run_agent", fn)
     q = Queue(tmp_path / "q.db")
     for t in plan:
-        q.add(t, ["claude-haiku-5-5", "claude-sonnet-5-5"])
+        q.add(t, ["claude-haiku-5-5", "claude-sonnet-5-6"])
     monkeypatch.setattr("tdagents.taskqueue.BACKOFF_S", 0)
     asyncio.run(run_workers(2, q, until_empty=True))
     jobs = {j["task"]: j for j in q.jobs()}
     assert jobs["easy"]["status"] == "done" and jobs["easy"]["tries"] == 1
     assert jobs["hard"]["status"] == "done" and jobs["hard"]["tries"] == 2
-    assert json.loads(jobs["hard"]["history"])[1]["model"] == "claude-sonnet-5-5"   # fallback to the stronger model
+    assert json.loads(jobs["hard"]["history"])[1]["model"] == "claude-sonnet-5-6"   # fallback to the stronger model
     assert jobs["flaky"]["status"] == "done"                                         # crash -> retried
     assert jobs["impossible"]["status"] == "failed" and jobs["impossible"]["tries"] == 2
     assert jobs["easy"]["branch"] == "queue/job-%d" % jobs["easy"]["id"]
@@ -83,7 +83,7 @@ def test_workers_run_in_parallel_with_fallback_and_retry(tmp_path, monkeypatch):
     assert workers == {"w1", "w2"}                                                   # both workers did work
     hard_models = [m for t, r, m in calls if t == "hard" and r == "coder"]
     # try 1: three QA rounds on Haiku inside the orchestrator, then try 2 goes to Sonnet
-    assert hard_models == ["claude-haiku-5-5"] * 3 + ["claude-sonnet-5-5"]
+    assert hard_models == ["claude-haiku-5-5"] * 3 + ["claude-sonnet-5-6"]
 
 
 

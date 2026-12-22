@@ -11,7 +11,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-HAIKU, SONNET, OPUS = "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"
+HAIKU, SONNET, OPUS = "claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"
 TIERS = [HAIKU, SONNET, OPUS]
 
 # difficulty -> models per role. Planner and QA decide what "done" means, so they get the stronger model

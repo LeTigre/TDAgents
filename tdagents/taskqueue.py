@@ -1,6 +1,6 @@
 """Task queue: many requests, several agent teams working at the same time.
 
-  python -m tdagents.taskqueue add "Make the Ice LV1 tower cost 60" --models claude-haiku-5-5,claude-sonnet-5-5
+  python -m tdagents.taskqueue add "Make the Ice LV1 tower cost 60" --models claude-haiku-5-5,claude-sonnet-5-6
   python -m tdagents.taskqueue add --eval ice_cheaper,runner_enemy      # eval tasks as jobs
   python -m tdagents.taskqueue work -n 2                                 # 2 workers until the queue is empty
   python -m tdagents.taskqueue status
@@ -41,7 +41,7 @@ from pathlib import Path
 from . import config, events
 
 DB_PATH = Path(os.environ.get("TD_QUEUE_DB", config.ROOT / "memory" / "queue.db"))
-DEFAULT_CHAIN = os.environ.get("TD_QUEUE_MODELS", "claude-haiku-5-5,claude-sonnet-5-5").split(",")
+DEFAULT_CHAIN = os.environ.get("TD_QUEUE_MODELS", "claude-haiku-5-5,claude-sonnet-5-6").split(",")
 LEASE_S = 600
 BACKOFF_S = 30          # wait before retrying after an infrastructure error
 INFRA_WORDS = ("rate_limit", "rate limit", "overloaded", "529", "api_error", "timeout", "connection", "Exception")

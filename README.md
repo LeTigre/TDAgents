@@ -296,7 +296,7 @@ Unity. Сторінка написана на стандартній біблі�
   наступній (Sonnet). Технічні збої (виняток, rate limit, перевантаження API) повторюються через 30 секунд.
 
 ```bash
-.venv/bin/python -m tdagents.taskqueue add --eval ice_cheaper,wave3_tanks --models claude-haiku-5-5,claude-sonnet-5-5
+.venv/bin/python -m tdagents.taskqueue add --eval ice_cheaper,wave3_tanks --models claude-haiku-5-5,claude-sonnet-5-6
 .venv/bin/python -m tdagents.taskqueue work -n 2
 .venv/bin/python -m tdagents.taskqueue status
 ```
@@ -485,7 +485,7 @@ Eval з однією моделлю на всі ролі (моделі окре�
 `TD_MODEL_CODER`, `TD_MODEL_QA`):
 
 ```bash
-.venv/bin/python -m tdagents.eval --model claude-sonnet-5-5 --label sonnet-5-5
+.venv/bin/python -m tdagents.eval --model claude-sonnet-5-6 --label sonnet-5-6
 ```
 
 ```bash

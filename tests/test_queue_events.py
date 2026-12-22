@@ -22,14 +22,14 @@ def test_every_state_change_writes_an_event_in_the_same_transaction(tmp_path):
     q = Queue(tmp_path / "q.db")
     seen = []
     q.bus.subscribe(seen.append)
-    jid = q.add("t", ["claude-haiku-5-5", "claude-sonnet-5-5"])
+    jid = q.add("t", ["claude-haiku-5-5", "claude-sonnet-5-6"])
     job = q.claim("w1")
     assert q.finish(job, False, {"model": "claude-haiku-5-5", "error": "QA did not accept"}, retry=True) == "queued"
     job = q.claim("w1")
-    q.finish(job, True, {"model": "claude-sonnet-5-5", "cost_usd": 0.02}, branch="queue/job-1")
+    q.finish(job, True, {"model": "claude-sonnet-5-6", "cost_usd": 0.02}, branch="queue/job-1")
     assert types(q, jid) == ["job.queued", "job.claimed", "job.retry", "job.claimed", "job.done"]
     retry = q.events()[2]["data"]
-    assert retry["next_model"] == "claude-sonnet-5-5" and retry["try"] == 1
+    assert retry["next_model"] == "claude-sonnet-5-6" and retry["try"] == 1
     assert [e["id"] for e in seen] == [e["id"] for e in q.events()]        # subscribers got the same events
     assert q.events()[-1]["data"]["branch"] == "queue/job-1"
 

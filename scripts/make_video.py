@@ -164,7 +164,7 @@ def main(eval_dir: str, task: str, out_dir: str, art_dir: str | None = None):
     clips.append(("still", tmp / "s3.png", 5))
     shot((ev / "index.html").as_uri(), tmp / "eval.png")
     clips.append(("still", tmp / "eval.png", 7))
-    model = s["models"]["coder"].removeprefix("claude-").replace("-5-5", " 5.5").title()
+    model = s["models"]["coder"].removeprefix("claude-").replace("-5-5", " 5.5").replace("-5-6", " 5.6").title()
     slide(f"Підсумок eval · {model}", f"<p><b>{s['passed']} з {s['tasks']}</b> задач розв'язано, {s['first_try']} з першої спроби</p>"
           f"<p>${s['cost_per_task_usd']} і ~{s['median_minutes']} хв на задачу (медіана)</p>"
           f"<p>Вердикт QA збігся з незалежною перевіркою у {s['qa_agreement'] * 100:.0f}% задач</p>",
@@ -176,8 +176,8 @@ def main(eval_dir: str, task: str, out_dir: str, art_dir: str | None = None):
             others.append(json.loads((d / "results.json").read_text())["summary"])
     if len(others) > 1:
         def name(o):
-            return "Маршрутизатор" if o.get("router") else o["models"]["coder"].removeprefix("claude-").replace("-5-5", " 5.5").title()
-        order = {"Opus 5.5": 0, "Sonnet 5.5": 1, "Haiku 5.5": 2}
+            return "Маршрутизатор" if o.get("router") else o["models"]["coder"].removeprefix("claude-").replace("-5-5", " 5.5").replace("-5-6", " 5.6").title()
+        order = {"Opus 5.6": 0, "Opus 5.5": 1, "Sonnet 5.6": 2, "Sonnet 5.5": 3, "Haiku 5.5": 4}
         others.sort(key=lambda x: order.get(name(x), 9))
         rows = "".join(
             f"<tr><td>{html.escape(name(o))}</td>"

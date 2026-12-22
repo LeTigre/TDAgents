@@ -18,10 +18,10 @@ MAIN_SCENE = "Assets/Scenes/TowerPlacement.unity"
 
 # Models per role (override with TD_MODEL_<ROLE>).
 MODELS = {
-    "planner": os.environ.get("TD_MODEL_PLANNER", "claude-opus-5-5"),
-    "artist": os.environ.get("TD_MODEL_ARTIST", "claude-opus-5-5"),
-    "coder": os.environ.get("TD_MODEL_CODER", "claude-opus-5-5"),
-    "balancer": os.environ.get("TD_MODEL_BALANCER", "claude-opus-5-5"),
-    "level_designer": os.environ.get("TD_MODEL_LEVEL_DESIGNER", "claude-opus-5-5"),
-    "qa": os.environ.get("TD_MODEL_QA", "claude-opus-5-5"),
+    "planner": os.environ.get("TD_MODEL_PLANNER", "claude-opus-5-6"),
+    "artist": os.environ.get("TD_MODEL_ARTIST", "claude-opus-5-6"),
+    "coder": os.environ.get("TD_MODEL_CODER", "claude-opus-5-6"),
+    "balancer": os.environ.get("TD_MODEL_BALANCER", "claude-opus-5-6"),
+    "level_designer": os.environ.get("TD_MODEL_LEVEL_DESIGNER", "claude-opus-5-6"),
+    "qa": os.environ.get("TD_MODEL_QA", "claude-opus-5-6"),
 }

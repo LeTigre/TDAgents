@@ -82,7 +82,7 @@ Vary them a lot: the voice ({'; '.join(VOICES[split])}), the length (from 5 word
 game they touch, how exact they are. Some should be borderline (could be argued to be another kind) but still mostly
 "{kind}". Do not number them, do not mention the kind or the difficulty in the text."""
     async with sem:
-        out = await llm_json(prompt, GEN_SCHEMA, "claude-sonnet-5-5")
+        out = await llm_json(prompt, GEN_SCHEMA, "claude-sonnet-5-6")
     return [{"text": t["text"].strip(), "cell_kind": kind, "cell_difficulty": t["difficulty"], "split": split}
             for t in out["tasks"] if t["text"].strip()]
 
@@ -97,7 +97,7 @@ Classify each of these {len(batch)} tasks on its own. Return one label per task 
 
 {listing}"""
     async with sem:
-        out = await llm_json(prompt, LABEL_SCHEMA, "claude-opus-5-5")
+        out = await llm_json(prompt, LABEL_SCHEMA, "claude-opus-5-6")
     for lab in out["labels"]:
         if 0 <= lab["i"] < len(batch):
             batch[lab["i"]]["kind"], batch[lab["i"]]["difficulty"] = lab["kind"], lab["difficulty"]
